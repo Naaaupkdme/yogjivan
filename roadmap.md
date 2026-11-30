@@ -17,3 +17,4 @@
 
 - [x] Business-first Sonu bio EN/VI (profile, Home summary, Person schema, llms)
 - [x] Compact Home-only leadership cards (/ and /vi), About layout unchanged
+- [x] Consolidated preview traffic audit: corrected confirmed private-rate copy conflicts; verified consent/navigation/sitemap/profile, 289 tests, rendered EN/VI pages and automatic preview build; tracking architecture and URL structure unchanged

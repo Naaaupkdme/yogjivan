@@ -6,6 +6,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { Leadership } from "@/components/site/Leadership";
 import { sonuSchema } from "@/lib/leadership";
 import { hreflangLinks, PAIR_ABOUT } from "@/lib/locale-routes";
+import { PRIVATE_ONLINE_PRICING_SUMMARY } from "@/lib/facts/pricing";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -89,11 +90,10 @@ function AboutPage() {
             <p className="eyebrow justify-center">Begin Today</p>
             <h2 className="mt-4 text-[clamp(1.9rem,3.8vw,3rem)] leading-tight">Practise the Yog Jivan way.</h2>
             <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-              Start with a private 1-on-1 practice shaped around you, or join a live class. Private
-              pricing and scheduling are arranged by enquiry.
+              Start with a private 1-on-1 practice shaped around you, or join a live class. {PRIVATE_ONLINE_PRICING_SUMMARY}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/private-online-yoga" data-cta-location="about_private_primary" className="btn-gold">Enquire About Private 1-on-1 Yoga</Link>
+              <Link to="/private-online-yoga" data-cta-location="about_private_primary" className="btn-gold">See Private 1-on-1 Rates</Link>
               <Link to="/online-yoga-classes" data-cta-location="about_online_secondary" className="btn-ghost-gold">Live Online Group Classes</Link>
             </div>
           </div>

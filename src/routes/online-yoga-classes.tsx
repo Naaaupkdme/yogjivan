@@ -14,7 +14,7 @@ import { SOCIAL } from "@/lib/social";
 import { TRIAL, ONLINE_CLASS, REFUND_POLICY, HEALTH_DISCLAIMER } from "@/lib/facts";
 import { TEACHER } from "@/lib/facts/teacher";
 import { PUBLIC_TRUST } from "@/lib/facts/trust";
-import { ONLINE_PLANS, formatUSD, perMonth } from "@/lib/facts/pricing";
+import { ONLINE_PLANS, PRIVATE_ONLINE_PRICING_SUMMARY, PRIVATE_PRICING, formatUSD, perMonth } from "@/lib/facts/pricing";
 import { masterImages, masterAlts, socialImageMeta } from "@/lib/images";
 import { waHref } from "@/lib/wa";
 import { QuickEnquiryForm } from "@/components/site/QuickEnquiryForm";
@@ -64,7 +64,7 @@ const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "How much do online yoga classes cost?",
-    a: `Live group memberships are ${ONLINE_PLANS.map((p) => `${formatUSD(p.priceUSD)} for ${p.label.toLowerCase()}`).join(", ")}. Longer plans lower the monthly cost. Private 1-on-1 online sessions are arranged individually and quoted by enquiry, so message us with your goals and preferred times for a plan.`,
+    a: `Live group memberships are ${ONLINE_PLANS.map((p) => `${formatUSD(p.priceUSD)} for ${p.label.toLowerCase()}`).join(", ")}. Longer plans lower the monthly cost. ${PRIVATE_ONLINE_PRICING_SUMMARY} See the private 1-on-1 page for current rates.`,
   },
   {
     q: "Are online yoga classes suitable for complete beginners?",
@@ -170,7 +170,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What does it cost after the free trial?",
-    a: `Live group memberships are ${ONLINE_PLANS.map((p) => `${formatUSD(p.priceUSD)} for ${p.label.toLowerCase()}`).join(", ")}. Private 1-on-1 online sessions are quoted individually.`,
+    a: `Live group memberships are ${ONLINE_PLANS.map((p) => `${formatUSD(p.priceUSD)} for ${p.label.toLowerCase()}`).join(", ")}. ${PRIVATE_ONLINE_PRICING_SUMMARY}`,
   },
   {
     q: "What is included in the free trial?",
@@ -420,7 +420,7 @@ function OnlineYogaClassesPage() {
                   [
                     "Cost",
                     `From ${formatUSD(ONLINE_PLANS[0].priceUSD)} / ${ONLINE_PLANS[0].label.toLowerCase()}`,
-                    "By enquiry",
+                    `From US${formatUSD(PRIVATE_PRICING.singleUSD)} standalone; fixed packages available`,
                     "Varies",
                   ],
                 ].map((row) => (
@@ -589,7 +589,7 @@ function OnlineYogaClassesPage() {
                 </li>
                 <li className="flex gap-3">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
-                  Contact us for private-session plans
+                  Standalone session US{formatUSD(PRIVATE_PRICING.singleUSD)}; fixed packages: {PRIVATE_PRICING.packages.map((p) => p.sessions).join(", ")} sessions
                 </li>
               </ul>
               <Link to="/private-online-yoga" className="btn-ghost-gold mt-6 justify-center">
@@ -691,8 +691,8 @@ function OnlineYogaClassesPage() {
             ))}
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
-            Prices in USD. Private 1-on-1 online sessions and corporate groups are quoted
-            individually — contact us for private-session plans. {REFUND_POLICY.summary}
+            Prices in USD. {PRIVATE_ONLINE_PRICING_SUMMARY} Corporate groups remain quoted
+            individually. {REFUND_POLICY.summary}
           </p>
           <InlineCTA />
         </div>

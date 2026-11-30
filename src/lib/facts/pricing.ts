@@ -56,3 +56,10 @@ export const PRIVATE_PRICING = {
 
 export const PRIVATE_ONLINE_SINGLE_SUMMARY =
   `A standalone private online session costs US${formatUSD(PRIVATE_PRICING.singleUSD)} for ${PRIVATE_PRICING.sessionMinutes} minutes.`;
+
+/** Public fixed rates, with custom plans still available by enquiry. */
+export const PRIVATE_ONLINE_PRICING_SUMMARY =
+  `Private 1-on-1 online yoga costs US${formatUSD(PRIVATE_PRICING.singleUSD)} for a standalone ${PRIVATE_PRICING.sessionMinutes}-minute session. Fixed packages are ${PRIVATE_PRICING.packages.map((p) => `${p.sessions} sessions for US${formatUSD(p.totalUSD)}`).join(", ")}. Custom plans remain available by enquiry.`;
+
+export const PRIVATE_ONLINE_PRICING_SUMMARY_VI =
+  `Yoga 1 kèm 1 online giá ${PRIVATE_PRICING.singleUSD} USD cho buổi lẻ ${PRIVATE_PRICING.sessionMinutes} phút. Các gói cố định: ${PRIVATE_PRICING.packages.map((p) => `${p.sessions} buổi giá ${p.totalUSD} USD`).join(", ")}. Gói theo nhu cầu vẫn được báo giá khi bạn gửi yêu cầu.`;

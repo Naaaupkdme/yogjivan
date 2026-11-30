@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ViHero, ViSection, ViEnquiryCTA, ViPageNav } from "@/components/site/vi/ViParts";
 import { hreflangLinks, PAIR_ONLINE_GROUP, SITE_ORIGIN } from "@/lib/locale-routes";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
-import { ONLINE_PLANS, formatUSD } from "@/lib/facts/pricing";
+import { ONLINE_PLANS, PRIVATE_ONLINE_PRICING_SUMMARY_VI, formatUSD } from "@/lib/facts/pricing";
 import { SAFETY_NOTE_VI } from "@/lib/facts/vi-copy";
 import { CONTACT } from "@/lib/facts/contact";
 
@@ -70,8 +70,11 @@ function ViOnlineGroup() {
           ))}
         </div>
         <p className="text-xs text-foreground/65">
-          Học phí niêm yết bằng USD và áp dụng cho các lớp online nhóm nhỏ. Buổi tập 1 kèm 1 online có mức riêng và
-          được tư vấn trực tiếp.
+          Học phí nhóm niêm yết bằng USD. {PRIVATE_ONLINE_PRICING_SUMMARY_VI}{" "}
+          <a href="/vi/yoga-1-kem-1-online" className="text-[color:var(--gold)] underline underline-offset-4">
+            Xem học phí yoga 1 kèm 1 online
+          </a>
+          .
         </p>
       </ViSection>
 
