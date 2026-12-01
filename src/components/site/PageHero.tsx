@@ -19,6 +19,8 @@ export function PageHero({
   children,
   contrastVeil,
   stackImageOnMobile = true,
+  frame16x9 = false,
+  imageLabel,
 }: {
   eyebrow: string;
   title: string;
@@ -36,9 +38,55 @@ export function PageHero({
   children?: ReactNode;
   contrastVeil?: boolean;
   stackImageOnMobile?: boolean;
+  /** Opt-in: balanced split with an exact 16:9 frame (1440x810 / 768x432 sources). */
+  frame16x9?: boolean;
+  /** Opt-in visible label over the image, e.g. "Illustrative image". */
+  imageLabel?: string;
 }) {
   const hasImage = Boolean(image || image768 || image1400);
   const fallbackSrc = image || image1400 || image768 || "";
+  if (frame16x9) {
+    return (
+      <section className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--hero-indigo)_70%,transparent),transparent_65%)] pt-[calc(var(--hdr-h,64px)+2.5rem)] pb-12 md:pt-[calc(var(--hdr-h,80px)+3.5rem)] md:pb-16">
+        <div className="container-luxe">
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
+            <div className="min-w-0">
+              <p className="eyebrow"><span className="h-px w-10 bg-primary" />{eyebrow}</p>
+              <h1 className="mt-4 fluid-title leading-[1.08] break-words">
+                {title} {accent && <span className="italic text-gold-gradient">{accent}</span>}
+              </h1>
+              {sub && <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/85 md:text-lg">{sub}</p>}
+              {children && <div className="mt-6">{children}</div>}
+            </div>
+            <figure className="min-w-0">
+              <div className="relative overflow-hidden rounded-2xl border border-[color:var(--gold)]/30 bg-card/60 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
+                <picture className="block aspect-video w-full overflow-hidden rounded-xl bg-muted/20">
+                  {image768 && <source media="(max-width: 768px)" srcSet={image768} type="image/webp" width={768} height={432} />}
+                  {image1400 && <source media="(min-width: 769px)" srcSet={image1400} type="image/webp" width={1440} height={810} />}
+                  <img
+                    src={fallbackSrc}
+                    alt={imageAlt}
+                    width={1440}
+                    height={810}
+                    fetchPriority="high"
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                </picture>
+                {imageLabel && (
+                  <span className="absolute bottom-3 left-3 rounded-full bg-[color-mix(in_oklab,var(--onyx)_78%,transparent)] px-2.5 py-1 text-[0.7rem] font-medium text-foreground/90">
+                    {imageLabel}
+                  </span>
+                )}
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
 
   return (
     <section className="relative isolate overflow-hidden pt-[calc(var(--hdr-h,64px)+3rem)] pb-14 md:pt-[calc(var(--hdr-h,80px)+4rem)] md:pb-20">

@@ -2,6 +2,8 @@ import { waHref } from "@/lib/wa";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { hreflangLinks, PAIR_PRIVATE } from "@/lib/locale-routes";
+import { scrollBehavior } from "@/lib/motion";
+import { HeroOfferStrip } from "@/components/site/HeroOfferStrip";
 import { PageHero } from "@/components/site/PageHero";
 import { FurtherReading } from "@/components/site/FurtherReading";
 import { PrivateYogaEnquiryForm } from "@/components/site/PrivateYogaEnquiryForm";
@@ -403,14 +405,14 @@ export const Route = createFileRoute("/private-online-yoga")({
       {
         rel: "preload",
         as: "image",
-        href: "/assets/preview/private-indian-instructor-mobile.webp",
+        href: "/assets/hero/private-online-yoga-live-1to1-768.webp",
         type: "image/webp",
         media: "(max-width: 768px)",
       },
       {
         rel: "preload",
         as: "image",
-        href: "/assets/preview/private-indian-instructor-desktop.webp",
+        href: "/assets/hero/private-online-yoga-live-1to1-1440.webp",
         type: "image/webp",
         media: "(min-width: 769px)",
       },
@@ -473,7 +475,7 @@ function PrivateYogaPage() {
     setSelectedPlan(plan);
     const el = document.getElementById("private-enquiry");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: scrollBehavior() });
       const planSelect = document.getElementById("pv-plan") as HTMLSelectElement | null;
       planSelect?.focus();
     }
@@ -485,49 +487,50 @@ function PrivateYogaPage() {
       <PageHero
         eyebrow="Private Online Yoga · 1-on-1 Sessions"
         title="Private Online Yoga Classes, One-to-One"
-        sub="Yog Jivan offers live, 60-minute private online yoga sessions for one person. A standalone session costs US$25. Choose a single session, a structured package or a custom plan. Practise live with one teacher who can see your movement and offer cues as you go."
-        image768="/assets/preview/private-indian-instructor-mobile.webp"
-        image1400="/assets/preview/private-indian-instructor-desktop.webp"
-        imageWidth={1440}
-        imageHeight={960}
-        imageAspectRatio="3/2"
-        imageAlt="Yoga instructor demonstrating a standing stretch beside a laptop"
+        sub="Live, 60-minute one-to-one yoga sessions online, just you and a Yog Jivan teacher. Your teacher watches your movement on video, offers cues and simpler or stronger options as you go, and shapes each private session around your level and goals."
+        image768="/assets/hero/private-online-yoga-live-1to1-768.webp"
+        image1400="/assets/hero/private-online-yoga-live-1to1-1440.webp"
+        frame16x9
+        imageLabel="Illustrative image"
+        imageAlt="Illustrative image: a woman seated cross-legged on a yoga mat at home, following a teacher on a laptop during a live private online yoga session"
       >
-        <div className="rounded-xl border border-[color:var(--gold)]/30 bg-[color:var(--gold)]/10 px-4 py-2 text-xs font-medium text-[color:var(--gold)] max-w-fit">
-          Single private session · US$25 · 60 minutes · Packages from US{fromUSD}
-        </div>
+        <HeroOfferStrip variant="private" />
         <p className="mt-3 text-xs font-semibold text-foreground/90">
           Every session is led by an experienced, certified Yog Jivan yoga teacher.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-4">
+          <a
+            href="#private-plans"
+            onClick={(e) => {
+              const el = document.getElementById("private-plans");
+              if (el) {
+                e.preventDefault();
+                el.scrollIntoView({ behavior: scrollBehavior() });
+                window.history.pushState(null, "", "#private-plans");
+              }
+            }}
+            data-cta-location="private_yoga_hero"
+            className="btn-gold"
+          >
+            Compare private yoga packages
+          </a>
           <a
             href="#private-enquiry"
             onClick={(e) => {
               const el = document.getElementById("private-enquiry");
               if (el) {
                 e.preventDefault();
-                el.scrollIntoView({ behavior: "smooth" });
+                el.scrollIntoView({ behavior: scrollBehavior() });
                 window.history.pushState(null, "", "#private-enquiry");
                 const nameInput = document.getElementById("pv-name") as HTMLInputElement | null;
                 nameInput?.focus();
               }
             }}
             data-cta-location="private_yoga_hero"
-            className="btn-gold"
+            className="btn-ghost-gold"
           >
             Enquire about private yoga
           </a>
-          <button
-            type="button"
-            onClick={() => {
-              const el = document.getElementById("private-plans");
-              el?.scrollIntoView({ behavior: "smooth" });
-            }}
-            data-cta-location="private_yoga_hero"
-            className="btn-ghost-gold"
-          >
-            View package options
-          </button>
           <a
             href={waHref("private")}
             target="_blank"
@@ -551,57 +554,6 @@ function PrivateYogaPage() {
           Guided in English, Vietnamese or Hindi, subject to teacher availability.
         </p>
       </PageHero>
-
-      {/* REAL-TIME FEEDBACK EXAMPLE */}
-      <section className="section-pad-sm border-b border-border/40 bg-card/20">
-        <div className="container-luxe">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div>
-              <p className="eyebrow"><span className="h-px w-10 bg-[color:var(--gold)]" />Real-time guidance in practice</p>
-              <h2 className="mt-3 font-display text-2xl md:text-3xl leading-snug">
-                How live visual adjustments work
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-                Unlike pre-recorded videos, your teacher actively observes your alignment through video and offers practical adjustments as you move.
-              </p>
-              <div className="mt-6 space-y-4">
-                <div className="glass-soft rounded-2xl p-5 border border-white/10">
-                  <span className="text-[0.68rem] uppercase tracking-wider text-[color:var(--gold)] font-semibold">1. Camera check</span>
-                  <p className="mt-2 text-sm text-foreground/90 font-medium">“Angle your camera slightly downward”</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Your teacher ensures both your feet and pelvis are clearly in frame for standing and floor postures.</p>
-                </div>
-                <div className="glass-soft rounded-2xl p-5 border border-white/10">
-                  <span className="text-[0.68rem] uppercase tracking-wider text-[color:var(--gold)] font-semibold">2. Movement cue</span>
-                  <p className="mt-2 text-sm text-foreground/90 font-medium">“Ease your front knee back over your ankle”</p>
-                  <p className="mt-1 text-xs text-muted-foreground">If a posture feels tight or unstable, the teacher offers a simpler, safer variation adapted to your body.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-2xl border border-[color:var(--gold)]/30 bg-card/60 shadow-lg p-2">
-              <picture>
-                <source
-                  media="(min-width: 769px)"
-                  srcSet="/assets/preview/private-live-guided-practice-desktop.webp"
-                  type="image/webp"
-                />
-                <source
-                  srcSet="/assets/preview/private-live-guided-practice-mobile.webp"
-                  type="image/webp"
-                />
-                <img
-                  src="/assets/preview/private-live-guided-practice-desktop.webp"
-                  alt="Student receiving live posture adjustments during a private online yoga session"
-                  width={1440}
-                  height={960}
-                  loading="lazy"
-                  className="w-full h-auto object-cover aspect-[3/2] rounded-xl"
-                />
-              </picture>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 2 — COMPARE PRIVATE YOGA PLANS */}
       <section id="private-plans" className="section-pad-sm relative isolate scroll-mt-24">
@@ -678,8 +630,8 @@ function PrivateYogaPage() {
                 </div>
 
                 <div className="mt-8 border-t border-white/8 pt-6">
-                  <div className="text-sm font-semibold text-foreground">{plan.pricing}</div>
-                  {"effective" in plan && <div className="mt-1 text-xs font-medium text-[color:var(--gold)]">{plan.effective}</div>}
+                  <div className="font-display text-2xl leading-tight text-foreground">{plan.pricing}</div>
+                  {"effective" in plan && <div className="mt-1 text-sm text-foreground/70">{plan.effective}</div>}
                   {"comparison" in plan && <p className="mt-1 text-[0.7rem] text-muted-foreground">{plan.comparison}</p>}
                   <p className="mt-2 text-xs text-foreground/65">{plan.note}</p>
                   <button
@@ -706,6 +658,57 @@ function PrivateYogaPage() {
             <p className="mt-1 text-xs text-muted-foreground">
               Standard single session reference rates. Every session is led by an experienced, certified Yog Jivan yoga teacher.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* REAL-TIME FEEDBACK EXAMPLE */}
+      <section className="section-pad-sm border-b border-border/40 bg-card/20">
+        <div className="container-luxe">
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div>
+              <p className="eyebrow"><span className="h-px w-10 bg-[color:var(--gold)]" />Real-time guidance in practice</p>
+              <h2 className="mt-3 font-display text-2xl md:text-3xl leading-snug">
+                How live visual adjustments work
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-foreground/80">
+                Unlike pre-recorded videos, your teacher actively observes your alignment through video and offers practical adjustments as you move.
+              </p>
+              <div className="mt-6 space-y-4">
+                <div className="glass-soft rounded-2xl p-5 border border-white/10">
+                  <span className="text-[0.68rem] uppercase tracking-wider text-[color:var(--gold)] font-semibold">1. Camera check</span>
+                  <p className="mt-2 text-sm text-foreground/90 font-medium">“Angle your camera slightly downward”</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Your teacher ensures both your feet and pelvis are clearly in frame for standing and floor postures.</p>
+                </div>
+                <div className="glass-soft rounded-2xl p-5 border border-white/10">
+                  <span className="text-[0.68rem] uppercase tracking-wider text-[color:var(--gold)] font-semibold">2. Movement cue</span>
+                  <p className="mt-2 text-sm text-foreground/90 font-medium">“Ease your front knee back over your ankle”</p>
+                  <p className="mt-1 text-xs text-muted-foreground">If a posture feels tight or unstable, the teacher offers a simpler, safer variation adapted to your body.</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative overflow-hidden rounded-2xl border border-[color:var(--gold)]/30 bg-card/60 shadow-lg p-2">
+              <picture>
+                <source
+                  media="(min-width: 769px)"
+                  srcSet="/assets/preview/private-live-guided-practice-desktop.webp"
+                  type="image/webp"
+                />
+                <source
+                  srcSet="/assets/preview/private-live-guided-practice-mobile.webp"
+                  type="image/webp"
+                />
+                <img
+                  src="/assets/preview/private-live-guided-practice-desktop.webp"
+                  alt="Student receiving live posture adjustments during a private online yoga session"
+                  width={1440}
+                  height={960}
+                  loading="lazy"
+                  className="w-full h-auto object-cover aspect-[3/2] rounded-xl"
+                />
+              </picture>
+            </div>
           </div>
         </div>
       </section>

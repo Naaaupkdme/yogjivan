@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { scrollBehavior } from "@/lib/motion";
+import { HeroOfferStrip } from "@/components/site/HeroOfferStrip";
 import { PageHero } from "@/components/site/PageHero";
 import { ViSection, ViEnquiryCTA, ViPageNav } from "@/components/site/vi/ViParts";
 import { hreflangLinks, PAIR_PRIVATE, SITE_ORIGIN } from "@/lib/locale-routes";
@@ -38,14 +40,14 @@ export const Route = createFileRoute("/vi/yoga-1-kem-1-online")({
       {
         rel: "preload",
         as: "image",
-        href: "/assets/preview/private-indian-instructor-mobile.webp",
+        href: "/assets/hero/private-online-yoga-live-1to1-768.webp",
         type: "image/webp",
         media: "(max-width: 768px)",
       },
       {
         rel: "preload",
         as: "image",
-        href: "/assets/preview/private-indian-instructor-desktop.webp",
+        href: "/assets/hero/private-online-yoga-live-1to1-1440.webp",
         type: "image/webp",
         media: "(min-width: 769px)",
       },
@@ -85,22 +87,22 @@ function ViPrivate() {
       <PageHero
         eyebrow="Yoga 1 Kèm 1 Online · Lớp Học Riêng"
         title="Yoga 1 kèm 1 online"
-        sub="Yog Jivan tổ chức các buổi yoga trực tuyến 1 kèm 1 kéo dài 60 phút. Một buổi lẻ có giá 25 USD. Bạn có thể chọn buổi lẻ, gói tập hoặc lịch tập theo nhu cầu. Tập trực tiếp với một giáo viên theo dõi động tác và hướng dẫn trong suốt buổi."
-        image768="/assets/preview/private-indian-instructor-mobile.webp"
-        image1400="/assets/preview/private-indian-instructor-desktop.webp"
-        imageWidth={1440}
-        imageHeight={960}
-        imageAspectRatio="3/2"
-        imageAlt="Giáo viên yoga minh họa động tác giãn người đứng bên cạnh máy tính xách tay"
+        sub="Buổi yoga trực tuyến 1 kèm 1 trực tiếp, 60 phút, chỉ có bạn và giáo viên Yog Jivan. Giáo viên quan sát động tác qua video, nhắc chỉnh và gợi ý biến thể dễ hơn hoặc khó hơn, xây dựng từng buổi theo trình độ và mục tiêu của bạn."
+        image768="/assets/hero/private-online-yoga-live-1to1-768.webp"
+        image1400="/assets/hero/private-online-yoga-live-1to1-1440.webp"
+        frame16x9
+        imageLabel="Hình ảnh minh họa"
+        imageAlt="Hình ảnh minh họa: một phụ nữ ngồi xếp bằng trên thảm yoga tại nhà, tập theo giáo viên trên máy tính xách tay trong buổi yoga 1 kèm 1 trực tuyến"
       >
-        <div className="rounded-xl border border-[color:var(--gold)]/30 bg-[color:var(--gold)]/10 px-4 py-2 text-xs font-medium text-[color:var(--gold)] max-w-fit">
-          Buổi yoga riêng 60 phút · 25 USD mỗi buổi · Các gói từ {packages[0]?.totalUSD} USD
-        </div>
+        <HeroOfferStrip variant="private" lang="VI" />
         <p className="mt-3 text-xs font-semibold text-foreground/90">
           Mỗi buổi học đều do giáo viên yoga có chứng chỉ và giàu kinh nghiệm thuộc đội ngũ Yog Jivan hướng dẫn.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-4">
-          <a href="#tu-van" className="btn-gold">
+          <a href="#goi-tap" className="btn-gold">
+            Xem các gói tập riêng
+          </a>
+          <a href="#tu-van" className="btn-ghost-gold">
             Gửi yêu cầu tập riêng
           </a>
           <a
@@ -188,7 +190,7 @@ function ViPrivate() {
         <p>{SAFETY_NOTE_VI}</p>
       </ViSection>
 
-      <ViSection heading="Học phí và các gói buổi tập">
+      <ViSection id="goi-tap" heading="Học phí và các gói buổi tập">
         <div className="rounded-2xl border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-5 md:p-6 mb-6">
           <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-[color:var(--gold)]">
             Buổi tập riêng lẻ

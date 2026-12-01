@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { scrollBehavior } from "@/lib/motion";
+import { HeroOfferStrip } from "@/components/site/HeroOfferStrip";
 import { PageHero } from "@/components/site/PageHero";
 import { SharedYogaEnquiryForm } from "@/components/site/SharedYogaEnquiryForm";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -62,14 +64,14 @@ export const Route = createFileRoute("/online-family-yoga")({
       {
         rel: "preload",
         as: "image",
-        href: "/assets/preview/family-standing-upward-reach-mobile.webp",
+        href: "/assets/hero/family-online-yoga-live-household-768.webp",
         type: "image/webp",
         media: "(max-width: 768px)",
       },
       {
         rel: "preload",
         as: "image",
-        href: "/assets/preview/family-standing-upward-reach-desktop.webp",
+        href: "/assets/hero/family-online-yoga-live-household-1440.webp",
         type: "image/webp",
         media: "(min-width: 769px)",
       },
@@ -106,7 +108,7 @@ function FamilyYogaPage() {
     if (pax) setSelectedPax(pax);
     const el = document.getElementById("plan-session");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: scrollBehavior() });
       const planSelect = document.getElementById("shared-plan-select") as HTMLSelectElement | null;
       planSelect?.focus();
     }
@@ -123,17 +125,14 @@ function FamilyYogaPage() {
       <PageHero
         eyebrow="Household & Family Yoga · Live Online"
         title="Private Online Family Yoga for 3 or 4"
-        sub="Live private family yoga for three or four household members. A single live family session costs US$44 total for three people or US$52 total for four. One teacher guides the household together on a shared camera, adapting movement options for each person. An adult can ask separately about the parent–child format."
-        image768="/assets/preview/family-standing-upward-reach-mobile.webp"
-        image1400="/assets/preview/family-standing-upward-reach-desktop.webp"
-        imageWidth={1440}
-        imageHeight={960}
-        imageAspectRatio="3/2"
-        imageAlt="Four household members standing on yoga mats reaching upward together during a private online family yoga class"
+        sub="Live private online yoga for a household of three or four. One teacher guides your family together on a shared camera, adapting movement options for each person. An adult can ask separately about the parent–child format."
+        image768="/assets/hero/family-online-yoga-live-household-768.webp"
+        image1400="/assets/hero/family-online-yoga-live-household-1440.webp"
+        frame16x9
+        imageLabel="Illustrative image"
+        imageAlt="Illustrative image: two adults and a child seated on yoga mats at home, reaching their arms overhead while following a teacher on a laptop"
       >
-        <div className="rounded-xl border border-[color:var(--gold)]/30 bg-[color:var(--gold)]/10 px-4 py-2 text-xs font-medium text-[color:var(--gold)] max-w-fit">
-          3 participants · US$44 total &nbsp;|&nbsp; 4 participants · US$52 total · 60 minutes live
-        </div>
+        <HeroOfferStrip variant="family" />
         <p className="mt-3 text-xs font-semibold text-foreground/90">
           Every session is led by an experienced, certified Yog Jivan yoga teacher.
         </p>
@@ -144,7 +143,7 @@ function FamilyYogaPage() {
               const el = document.getElementById("plan-session");
               if (el) {
                 e.preventDefault();
-                el.scrollIntoView({ behavior: "smooth" });
+                el.scrollIntoView({ behavior: scrollBehavior() });
                 window.history.pushState(null, "", "#plan-session");
                 const target = el?.querySelector<HTMLElement>("input, select, textarea, button") ?? el;
                 window.setTimeout(() => target?.focus({ preventScroll: true }), 350);
@@ -161,7 +160,7 @@ function FamilyYogaPage() {
               const el = document.getElementById("family-plans");
               if (el) {
                 e.preventDefault();
-                el.scrollIntoView({ behavior: "smooth" });
+                el.scrollIntoView({ behavior: scrollBehavior() });
                 window.history.pushState(null, "", "#family-plans");
               }
             }}
@@ -176,7 +175,7 @@ function FamilyYogaPage() {
               const el = document.getElementById("parent-child");
               if (el) {
                 e.preventDefault();
-                el.scrollIntoView({ behavior: "smooth" });
+                el.scrollIntoView({ behavior: scrollBehavior() });
                 window.history.pushState(null, "", "#parent-child");
               }
             }}
@@ -238,7 +237,7 @@ function FamilyYogaPage() {
                   setSelectedFormat("family");
                   setSelectedPax(3);
                   const el = document.getElementById("plan-session");
-                  el?.scrollIntoView({ behavior: "smooth" });
+                  el?.scrollIntoView({ behavior: scrollBehavior() });
                   const target = el?.querySelector<HTMLElement>("input, select, textarea, button") ?? el;
                   window.setTimeout(() => target?.focus({ preventScroll: true }), 350);
                 }}
@@ -280,7 +279,7 @@ function FamilyYogaPage() {
                   setSelectedFormat("family");
                   setSelectedPax(4);
                   const el = document.getElementById("plan-session");
-                  el?.scrollIntoView({ behavior: "smooth" });
+                  el?.scrollIntoView({ behavior: scrollBehavior() });
                   const target = el?.querySelector<HTMLElement>("input, select, textarea, button") ?? el;
                   window.setTimeout(() => target?.focus({ preventScroll: true }), 350);
                 }}
@@ -447,7 +446,7 @@ function FamilyYogaPage() {
                   setSelectedFormat("parent_child");
                   setSelectedPax(2);
                   const el = document.getElementById("plan-session");
-                  el?.scrollIntoView({ behavior: "smooth" });
+                  el?.scrollIntoView({ behavior: scrollBehavior() });
                   const target = el?.querySelector<HTMLElement>("input, select, textarea, button") ?? el;
                   window.setTimeout(() => target?.focus({ preventScroll: true }), 350);
                 }}

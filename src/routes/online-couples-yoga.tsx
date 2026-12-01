@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { scrollBehavior } from "@/lib/motion";
+import { HeroOfferStrip } from "@/components/site/HeroOfferStrip";
 import { PageHero } from "@/components/site/PageHero";
 import { SharedYogaEnquiryForm } from "@/components/site/SharedYogaEnquiryForm";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -70,14 +72,14 @@ export const Route = createFileRoute("/online-couples-yoga")({
       {
         rel: "preload",
         as: "image",
-        href: "/assets/preview/couples-friends-standing-side-reach-mobile.webp",
+        href: "/assets/hero/couples-online-yoga-live-for-two-768.webp",
         type: "image/webp",
         media: "(max-width: 768px)",
       },
       {
         rel: "preload",
         as: "image",
-        href: "/assets/preview/couples-friends-standing-side-reach-desktop.webp",
+        href: "/assets/hero/couples-online-yoga-live-for-two-1440.webp",
         type: "image/webp",
         media: "(min-width: 769px)",
       },
@@ -112,7 +114,7 @@ function CouplesYogaPage() {
     setSelectedPlan(plan);
     const el = document.getElementById("book-session");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: scrollBehavior() });
       const planSelect = document.getElementById("shared-plan-select") as HTMLSelectElement | null;
       planSelect?.focus();
     }
@@ -124,17 +126,14 @@ function CouplesYogaPage() {
       <PageHero
         eyebrow="Partner & Couples Yoga · Live Online"
         title="Live Online Yoga for Two"
-        sub="Private live yoga for two adults. Practise with a partner or friend, with individual movement options and real-time guidance from one dedicated teacher. A single live session costs US$36 total for two adults on a shared camera. Ask the team about joining from separate locations."
-        image768="/assets/preview/couples-friends-standing-side-reach-mobile.webp"
-        image1400="/assets/preview/couples-friends-standing-side-reach-desktop.webp"
-        imageWidth={1440}
-        imageHeight={960}
-        imageAspectRatio="3/2"
-        imageAlt="Two adults practising an active standing stretch side by side on mats during an online yoga session"
+        sub="Private live online yoga for two adults: a partner, friend or family member. One teacher guides you both on a shared camera, with individual movement options and real-time cues for each of you. Ask the team about joining from separate locations."
+        image768="/assets/hero/couples-online-yoga-live-for-two-768.webp"
+        image1400="/assets/hero/couples-online-yoga-live-for-two-1440.webp"
+        frame16x9
+        imageLabel="Illustrative image"
+        imageAlt="Illustrative image: two adults seated on yoga mats at home doing a side stretch together while following a teacher on a laptop"
       >
-        <div className="rounded-xl border border-[color:var(--gold)]/30 bg-[color:var(--gold)]/10 px-4 py-2 text-xs font-medium text-[color:var(--gold)] max-w-fit">
-          US$36 total for two adults (covers both participants — US$18 each) · 60 minutes live
-        </div>
+        <HeroOfferStrip variant="couples" />
         <p className="mt-3 text-xs font-semibold text-foreground/90">
           Every session is led by an experienced, certified Yog Jivan yoga teacher. Friends, partners and household pairs welcome.
         </p>
@@ -145,7 +144,7 @@ function CouplesYogaPage() {
               const el = document.getElementById("book-session");
               if (el) {
                 e.preventDefault();
-                el.scrollIntoView({ behavior: "smooth" });
+                el.scrollIntoView({ behavior: scrollBehavior() });
                 window.history.pushState(null, "", "#book-session");
                 const planSelect = document.getElementById("shared-plan-select") as HTMLSelectElement | null;
                 planSelect?.focus();
@@ -162,7 +161,7 @@ function CouplesYogaPage() {
               const el = document.getElementById("couples-plans");
               if (el) {
                 e.preventDefault();
-                el.scrollIntoView({ behavior: "smooth" });
+                el.scrollIntoView({ behavior: scrollBehavior() });
                 window.history.pushState(null, "", "#couples-plans");
               }
             }}
@@ -177,7 +176,7 @@ function CouplesYogaPage() {
               const el = document.getElementById("how-it-works");
               if (el) {
                 e.preventDefault();
-                el.scrollIntoView({ behavior: "smooth" });
+                el.scrollIntoView({ behavior: scrollBehavior() });
               }
             }}
             data-cta-location="couples_hero"
@@ -255,7 +254,7 @@ function CouplesYogaPage() {
                 type="button"
                 onClick={() => {
                   const el = document.getElementById("book-session");
-                  el?.scrollIntoView({ behavior: "smooth" });
+                  el?.scrollIntoView({ behavior: scrollBehavior() });
                 }}
                 className="btn-gold"
               >
