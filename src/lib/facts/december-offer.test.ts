@@ -78,3 +78,13 @@ describe("shared December Launch Offer (totals cover all participants)", () => {
     expect(getSharedPlanSummary("couples", 2, "Single Session", "december2026")?.headline).toContain("US$36 total");
   });
 });
+
+describe("December offer eligibility", () => {
+  it("states all members, new and existing, in EN and VI", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/components/site/DecemberOfferNote.tsx", "utf8");
+    expect(src).toContain("Open to all members, new and existing.");
+    expect(src).toContain("Áp dụng cho tất cả học viên, cả mới và hiện tại.");
+    expect(src).not.toMatch(/first[- ]time|new (students|members) only/i);
+  });
+});

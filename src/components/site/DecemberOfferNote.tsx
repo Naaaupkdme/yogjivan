@@ -22,6 +22,9 @@ export function DecemberOfferNote({ variant, lang = "EN" }: { variant: "private"
   return (
     <div data-december-offer className="mt-6 rounded-2xl border border-[color:var(--gold)]/40 bg-[color:var(--gold)]/10 p-4 md:p-5">
       <p className="text-sm font-semibold text-[color:var(--gold)]">{name}</p>
+      <p data-offer-eligibility className="mt-1 text-sm font-medium text-foreground">
+        {vi ? "Áp dụng cho tất cả học viên, cả mới và hiện tại." : "Open to all members, new and existing."}
+      </p>
       <p className="mt-1 text-sm leading-relaxed text-foreground/85">{body}</p>
     </div>
   );
