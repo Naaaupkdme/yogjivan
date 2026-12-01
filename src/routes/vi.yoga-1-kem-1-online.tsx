@@ -91,7 +91,6 @@ function ViPrivate() {
         image768="/assets/hero/private-online-yoga-live-1to1-768.webp"
         image1400="/assets/hero/private-online-yoga-live-1to1-1440.webp"
         frame16x9
-        imageLabel="Hình ảnh minh họa"
         imageAlt="Hình ảnh minh họa: một phụ nữ ngồi xếp bằng trên thảm yoga tại nhà, tập theo giáo viên trên máy tính xách tay trong buổi yoga 1 kèm 1 trực tuyến"
       >
         <HeroOfferStrip variant="private" lang="VI" />

@@ -48,23 +48,23 @@ export function HeroOfferStrip({ variant, lang = "EN" }: { variant: "private" | 
     : vi ? "Gói tập riêng" : "Package price";
 
   return (
-    <div data-hero-offer className="w-full max-w-xl rounded-2xl border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_7%,var(--onyx))] p-4 sm:p-5">
-      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-[color:var(--gold)]">{heading}</p>
+    <div data-hero-offer className="w-full max-w-xl rounded-2xl border border-[color:var(--offer-gold)]/45 bg-[color:var(--offer-surface)] p-4 text-[color:var(--offer-fg)] sm:p-5">
+      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-[color:var(--offer-gold)]">{heading}</p>
       <ul className="mt-2 space-y-2">
         {rows.map((r) => (
           <li key={r.label} className="min-w-0">
-            <span className="block text-sm text-foreground/80">{r.label}</span>
-            <span className="block font-display text-2xl leading-tight text-foreground sm:text-[1.7rem]">{r.total}</span>
-            <span className="block text-sm text-foreground/70">{r.per}</span>
+            <span className="block text-sm text-[color:var(--offer-muted)]">{r.label}</span>
+            <span className="block font-display text-2xl leading-tight text-[color:var(--offer-fg)] sm:text-[1.7rem]">{r.total}</span>
+            <span className="block text-sm text-[color:var(--offer-muted)]">{r.per}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-sm text-foreground/85">
+      <p className="mt-3 text-sm text-[color:var(--offer-fg)]">
         {vi ? "Thường học cùng một giáo viên được ghép phù hợp." : "Usually the same matched teacher."}
         {dec && (vi ? " Áp dụng cho tất cả học viên, cả mới và hiện tại." : " Open to all members, new and existing.")}
       </p>
       {dec && (
-        <p className="mt-1 text-xs text-foreground/70">
+        <p className="mt-1 text-xs text-[color:var(--offer-muted)]">
           {vi
             ? `Đến ${DECEMBER_OFFER_DEADLINE_LABEL_VI} · chi tiết ở phần gói tập.`
             : `Until ${DECEMBER_OFFER_DEADLINE_LABEL} · full details with the plans below.`}

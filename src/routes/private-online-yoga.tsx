@@ -491,7 +491,6 @@ function PrivateYogaPage() {
         image768="/assets/hero/private-online-yoga-live-1to1-768.webp"
         image1400="/assets/hero/private-online-yoga-live-1to1-1440.webp"
         frame16x9
-        imageLabel="Illustrative image"
         imageAlt="Illustrative image: a woman seated cross-legged on a yoga mat at home, following a teacher on a laptop during a live private online yoga session"
       >
         <HeroOfferStrip variant="private" />

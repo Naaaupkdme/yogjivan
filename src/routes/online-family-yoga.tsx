@@ -129,7 +129,6 @@ function FamilyYogaPage() {
         image768="/assets/hero/family-online-yoga-live-household-768.webp"
         image1400="/assets/hero/family-online-yoga-live-household-1440.webp"
         frame16x9
-        imageLabel="Illustrative image"
         imageAlt="Illustrative image: two adults and a child seated on yoga mats at home, reaching their arms overhead while following a teacher on a laptop"
       >
         <HeroOfferStrip variant="family" />

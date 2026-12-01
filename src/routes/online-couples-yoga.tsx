@@ -130,7 +130,6 @@ function CouplesYogaPage() {
         image768="/assets/hero/couples-online-yoga-live-for-two-768.webp"
         image1400="/assets/hero/couples-online-yoga-live-for-two-1440.webp"
         frame16x9
-        imageLabel="Illustrative image"
         imageAlt="Illustrative image: two adults seated on yoga mats at home doing a side stretch together while following a teacher on a laptop"
       >
         <HeroOfferStrip variant="couples" />

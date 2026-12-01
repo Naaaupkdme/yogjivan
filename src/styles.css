@@ -57,6 +57,11 @@
   --radius: 0.5rem;
   --onyx: oklch(0.14 0.012 55);
   --hero-indigo: oklch(0.26 0.07 275);
+  /* Offer panel: fixed charcoal surface in every theme so gold/ivory stay readable. */
+  --offer-surface: oklch(0.2 0.01 55);
+  --offer-fg: oklch(0.96 0.012 84);
+  --offer-gold: oklch(0.8 0.09 82);
+  --offer-muted: oklch(0.82 0.015 84);
   --charcoal: oklch(0.19 0.01 55);
   --surface: oklch(0.18 0.01 55);
   --surface-2: oklch(0.22 0.012 55);
