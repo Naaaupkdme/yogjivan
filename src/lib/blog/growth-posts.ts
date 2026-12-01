@@ -631,7 +631,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       },
       {
         q: "How much does a private live session for two cost?",
-        a: "A single 60-minute session is US$36 total for two adults (US$18 each). Multi-session packages are also available: 6 sessions for US$192, 12 sessions for US$349, and 24 sessions for US$669.",
+        a: "A single 60-minute session is US$36 total for two adults (US$18 each). 6-, 12- and 24-session packages are also available; the couples yoga page shows the current totals.",
       },
     ],
     cta: {

@@ -40,26 +40,72 @@ export const STUDIO_PRICING_NOTE =
   "Studio membership rates are shared directly — message us on WhatsApp or Zalo for current pricing.";
 
 /**
- * Private 1-on-1 online pricing (owner-chosen; do not reopen).
- * Page copy on /private-online-yoga and /vi/yoga-1-kem-1-online must match —
- * enforced by src/lib/help/knowledge.test.ts.
+ * Private 1-on-1 online pricing.
+ * Standalone US$25 / 60 min is permanent. Package totals depend on the pricing
+ * phase (owner-confirmed 2026-12-01): the December 2026 launch offer runs until
+ * DECEMBER_OFFER_END_UTC_MS, then the regular package totals apply.
+ * `packages` below = regular (post-December) totals; anything rendering package
+ * totals must go through privatePackagesFor(phase).
  */
 export const PRIVATE_PRICING = {
   sessionMinutes: 60,
   singleUSD: 25,
   packages: [
-    { sessions: 12, totalUSD: 249 },
-    { sessions: 20, totalUSD: 399 },
-    { sessions: 24, totalUSD: 459 },
+    { sessions: 12, totalUSD: 149 },
+    { sessions: 20, totalUSD: 239 },
+    { sessions: 24, totalUSD: 279 },
   ],
 } as const;
+
+/* ---------------- December 2026 launch offer (time-aware) ---------------- */
+
+/** Offer shows until 2027-01-01 00:00 UTC (= 31 Dec 2026 11:59 pm GMT). */
+export const DECEMBER_OFFER_END_UTC_MS = Date.UTC(2027, 0, 1, 0, 0, 0);
+export const DECEMBER_OFFER_DEADLINE_LABEL = "31 December 2026, 11:59 pm UK time (GMT)";
+export const DECEMBER_OFFER_DEADLINE_LABEL_VI = "23:59 ngày 31/12/2026, giờ Anh (GMT)";
+export const PRIVATE_OFFER_NAME = "December Private Yoga Launch Offer";
+export const SHARED_OFFER_NAME = "December Launch Offer";
+
+export type PricingPhase = "december2026" | "regular";
+
+export function pricingPhaseAt(asOfMs: number): PricingPhase {
+  return Number.isFinite(asOfMs) && asOfMs < DECEMBER_OFFER_END_UTC_MS ? "december2026" : "regular";
+}
+
+/**
+ * Server as-of time decides the first render; a later client clock can only
+ * move the page forward to regular prices (never back to the offer), so cached
+ * or long-lived HTML cannot keep showing an expired offer.
+ */
+export function resolvePricingPhase(serverAsOfMs: number, clientNowMs?: number): PricingPhase {
+  if (pricingPhaseAt(serverAsOfMs) === "regular") return "regular";
+  if (clientNowMs !== undefined && pricingPhaseAt(clientNowMs) === "regular") return "regular";
+  return "december2026";
+}
+
+export const PRIVATE_DECEMBER_PACKAGES = [
+  { sessions: 12, totalUSD: 99 },
+  { sessions: 20, totalUSD: 159 },
+  { sessions: 24, totalUSD: 185 },
+] as const;
+
+export type PackagePrice = { readonly sessions: number; readonly totalUSD: number };
+
+export function privatePackagesFor(phase: PricingPhase): readonly PackagePrice[] {
+  return phase === "december2026" ? PRIVATE_DECEMBER_PACKAGES : PRIVATE_PRICING.packages;
+}
+
+/** Rounded per-session price, always 2 decimals (e.g. "8.25"). */
+export function perSessionUSD(totalUSD: number, sessions: number): string {
+  return (Math.round((totalUSD / sessions) * 100) / 100).toFixed(2);
+}
 
 export const PRIVATE_ONLINE_SINGLE_SUMMARY =
   `A standalone private online session costs US${formatUSD(PRIVATE_PRICING.singleUSD)} for ${PRIVATE_PRICING.sessionMinutes} minutes.`;
 
-/** Public fixed rates, with custom plans still available by enquiry. */
+/** Timeless summary: package totals are time-aware and live on the private page only. */
 export const PRIVATE_ONLINE_PRICING_SUMMARY =
-  `Private 1-on-1 online yoga costs US${formatUSD(PRIVATE_PRICING.singleUSD)} for a standalone ${PRIVATE_PRICING.sessionMinutes}-minute session. Fixed packages are ${PRIVATE_PRICING.packages.map((p) => `${p.sessions} sessions for US${formatUSD(p.totalUSD)}`).join(", ")}. Custom plans remain available by enquiry.`;
+  `Private 1-on-1 online yoga costs US${formatUSD(PRIVATE_PRICING.singleUSD)} for a standalone ${PRIVATE_PRICING.sessionMinutes}-minute session. Current totals for 12-, 20- and 24-session packages are shown on the private online yoga page. Custom plans remain available by enquiry.`;
 
 export const PRIVATE_ONLINE_PRICING_SUMMARY_VI =
-  `Yoga 1 kèm 1 online giá ${PRIVATE_PRICING.singleUSD} USD cho buổi lẻ ${PRIVATE_PRICING.sessionMinutes} phút. Các gói cố định: ${PRIVATE_PRICING.packages.map((p) => `${p.sessions} buổi giá ${p.totalUSD} USD`).join(", ")}. Gói theo nhu cầu vẫn được báo giá khi bạn gửi yêu cầu.`;
+  `Yoga 1 kèm 1 online giá ${PRIVATE_PRICING.singleUSD} USD cho buổi lẻ ${PRIVATE_PRICING.sessionMinutes} phút. Giá hiện tại của các gói 12, 20 và 24 buổi được hiển thị trên trang yoga 1 kèm 1 online. Gói theo nhu cầu vẫn được báo giá khi bạn gửi yêu cầu.`;

@@ -46,11 +46,11 @@ export const BOOKING_GUIDES: BlogPost[] = [
       },
       {
         "type": "p",
-        "text": "A single 60-minute session is US$36 total for two adults, or US$18 each if you split it evenly. If you have found six dates together, the six-session package is US$192 total. Six singles cost US$216, so the package saves the pair US$24 across six classes."
+        "text": "A single 60-minute session is US$36 total for two adults, or US$18 each if you split it evenly. If you have found six dates together, six singles cost US$216; compare that with the current six-session package total on the couples yoga page."
       },
       {
         "type": "p",
-        "text": "If only four dates are clear, four singles would total US$144. That is a useful figure to put beside US$192 before committing to six sessions. Four singles here means four separate bookings. Ask the studio to confirm available times and the terms for moving a date before choosing a longer plan. The service page also lists 12-session, 24-session and custom options."
+        "text": "If only four dates are clear, four singles would total US$144. That is a useful figure to put beside the current six-session total before committing to six sessions. Four singles here means four separate bookings. Ask the studio to confirm available times and the terms for moving a date before choosing a longer plan. The service page also lists 12-session, 24-session and custom options."
       },
       {
         "type": "h2",

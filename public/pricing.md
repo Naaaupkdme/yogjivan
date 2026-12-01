@@ -16,19 +16,15 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 
 ## 1-on-1 Private Online Yoga (Solo)
 - Single private session (60 min): $25 (same rate for first or returning sessions)
-- 12-session package: $249 total ($20.75 per session, save $51 vs single rate)
-- 20-session package: $399 total ($19.95 per session, save $101 vs single rate)
-- 24-session package: $459 total ($19.13 per session, save $141 vs single rate)
+- 12-, 20- and 24-session packages: current USD totals (they change with dated offers) are shown at https://www.yogjivan.com/private-online-yoga#private-plans
 - Custom schedules: Tailored frequency and timing on enquiry
 - Includes: Live 60-minute one-to-one video sessions with a dedicated matched teacher kept for continuity, initial posture and mobility onboarding, personalised practice progression, and between-session support
 - Format: Live two-way video worldwide
 
 ## Private Online Couples Yoga (2 adults)
 - Single session (60 min): $36 total ($18 per person)
-- Multi-session packages (package quote by enquiry):
-  - 6-session package: $192 total ($32.00 per session, $16.00/person; save $24 vs single rate)
-  - 12-session package (Recommended plan): $349 total ($29.08 per session, $14.54/person; save $83 vs single rate)
-  - 24-session package (Lowest price per session): $669 total ($27.88 per session, $13.94/person; save $195 vs single rate)
+- Multi-session packages:
+  - 6-, 12- and 24-session packages: current USD totals for both adults are shown at https://www.yogjivan.com/online-couples-yoga
   - Custom schedules: Tailored frequency and timing on enquiry
 - Includes: Live 60-minute private session for two adults practising together on camera, partner-aware adjustments, joint pacing, and guidance from a dedicated matched teacher
 - Format: Live two-way video worldwide
@@ -36,15 +32,11 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 ## Private Online Family Yoga (3 or 4 household members)
 - 3 participants:
   - Single session (60 min): $44 total
-  - 6-session package: $228 total ($38.00 per session; save $36 vs single rate)
-  - 12-session package (Recommended plan): $429 total ($35.75 per session; save $99 vs single rate)
-  - 24-session package (Lowest price per session): $819 total ($34.13 per session; save $237 vs single rate)
+  - 6-, 12- and 24-session packages: current USD totals for all participants are shown at https://www.yogjivan.com/online-family-yoga
   - Custom schedules: Tailored frequency and timing on enquiry
 - 4 participants:
   - Single session (60 min): $52 total
-  - 6-session package: $276 total ($46.00 per session; save $36 vs single rate)
-  - 12-session package (Recommended plan): $519 total ($43.25 per session; save $105 vs single rate)
-  - 24-session package (Lowest price per session): $999 total ($41.63 per session; save $249 vs single rate)
+  - 6-, 12- and 24-session packages: current USD totals for all participants are shown at https://www.yogjivan.com/online-family-yoga
   - Custom schedules: Tailored frequency and timing on enquiry
 - Includes: Live 60-minute shared household yoga session, adaptive sequences for mixed experience levels, and optional parent-child focused structure
 - Format: Live two-way video worldwide

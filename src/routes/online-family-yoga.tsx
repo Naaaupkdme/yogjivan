@@ -6,7 +6,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { socialImageMeta } from "@/lib/images";
 import { breadcrumbSchema, serviceSchema } from "@/lib/schema";
 import { waHref } from "@/lib/wa";
-import { FAMILY_OFFER, PARENT_CHILD_SECTION, FAMILY_3_PLANS, FAMILY_4_PLANS } from "@/lib/facts/shared-offers";
+import { FAMILY_OFFER, PARENT_CHILD_SECTION, FAMILY_3_PLANS, FAMILY_4_PLANS, SHARED_PRICING_TABLE, sharedPackagesFor, sharedPlansFor } from "@/lib/facts/shared-offers";
+import { usePricingPhase } from "@/lib/pricing/phase";
+import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 import { Users, Video, Clock, Globe2, ShieldCheck, Heart, Sparkles, CheckCircle2 } from "lucide-react";
 
 const TITLE = "Online Family & Kids Yoga at Home, Private | Yog Jivan";
@@ -33,7 +35,7 @@ const FAQS = [
   },
   {
     q: "How much does online family yoga cost?",
-    a: "A single 60-minute session is US$44 total for 3 household members, or US$52 total for 4 members. Multi-session plans for 3 participants are 6 sessions for US$228 (US$38.00/session, save US$36), 12 sessions for US$429 (US$35.75/session, save US$99), and 24 sessions for US$819 (US$34.13/session, save US$237). For 4 participants, plans are 6 sessions for US$276 (US$46.00/session, save US$36), 12 sessions for US$519 (US$43.25/session, save US$105), and 24 sessions for US$999 (US$41.63/session, save US$249). Custom schedules are available by enquiry. All participants share one camera feed and practise together.",
+    a: "A single 60-minute session is US$44 total for 3 household members, or US$52 total for 4 members. 6-, 12- and 24-session plans are also available for 3 or 4 participants, with current totals (covering everyone taking part) shown in the plans section of this page. Custom schedules are available by enquiry. All participants share one camera feed and practise together.",
   },
   {
     q: "Can all participants share one camera and device?",
@@ -110,7 +112,10 @@ function FamilyYogaPage() {
     }
   }
 
-  const activeFamilyPlans = selectedPax === 4 ? FAMILY_4_PLANS : FAMILY_3_PLANS;
+  const pricingPhase = usePricingPhase();
+  const activeFamilyPlans = selectedPax === 4
+    ? sharedPlansFor(FAMILY_4_PLANS, "family4", pricingPhase)
+    : sharedPlansFor(FAMILY_3_PLANS, "family3", pricingPhase);
 
   return (
     <>
@@ -529,6 +534,8 @@ function FamilyYogaPage() {
             </div>
           </div>
 
+          <DecemberOfferNote variant="shared" />
+
           {/* MULTI-SESSION PACK CARDS */}
           <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {activeFamilyPlans.map((plan) => (
@@ -592,47 +599,28 @@ function FamilyYogaPage() {
               All prices cover the entire household on a shared camera feed. Standalone single sessions or multi-session plans:
             </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 text-xs">
-              <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-                <p className="font-semibold text-foreground text-sm">3 Participants (Single: US$44 total)</p>
-                <ul className="mt-2 space-y-1.5 text-foreground/80">
-                  <li className="flex justify-between">
-                    <span>6-session plan:</span>
-                    <strong className="text-foreground">US$228 total</strong>
-                  </li>
-                  <li className="text-[0.7rem] text-muted-foreground">US$38.00/session · Save US$36 vs singles</li>
-                  <li className="flex justify-between pt-1 border-t border-white/5">
-                    <span>12-session plan (Recommended):</span>
-                    <strong className="text-foreground">US$429 total</strong>
-                  </li>
-                  <li className="text-[0.7rem] text-muted-foreground">US$35.75/session · Save US$99 vs singles</li>
-                  <li className="flex justify-between pt-1 border-t border-white/5">
-                    <span>24-session plan (Lowest rate):</span>
-                    <strong className="text-foreground">US$819 total</strong>
-                  </li>
-                  <li className="text-[0.7rem] text-muted-foreground">US$34.13/session · Save US$237 vs singles</li>
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-                <p className="font-semibold text-foreground text-sm">4 Participants (Single: US$52 total)</p>
-                <ul className="mt-2 space-y-1.5 text-foreground/80">
-                  <li className="flex justify-between">
-                    <span>6-session plan:</span>
-                    <strong className="text-foreground">US$276 total</strong>
-                  </li>
-                  <li className="text-[0.7rem] text-muted-foreground">US$46.00/session · Save US$36 vs singles</li>
-                  <li className="flex justify-between pt-1 border-t border-white/5">
-                    <span>12-session plan (Recommended):</span>
-                    <strong className="text-foreground">US$519 total</strong>
-                  </li>
-                  <li className="text-[0.7rem] text-muted-foreground">US$43.25/session · Save US$105 vs singles</li>
-                  <li className="flex justify-between pt-1 border-t border-white/5">
-                    <span>24-session plan (Lowest rate):</span>
-                    <strong className="text-foreground">US$999 total</strong>
-                  </li>
-                  <li className="text-[0.7rem] text-muted-foreground">US$41.63/session · Save US$249 vs singles</li>
-                </ul>
-              </div>
+              {(["family3", "family4"] as const).map((kind) => (
+                <div key={kind} className="rounded-xl border border-white/10 bg-black/20 p-4">
+                  <p className="font-semibold text-foreground text-sm">
+                    {SHARED_PRICING_TABLE[kind].pax} Participants (Single: US${SHARED_PRICING_TABLE[kind].singleUSD} total)
+                  </p>
+                  <ul className="mt-2 space-y-1.5 text-foreground/80">
+                    {sharedPackagesFor(kind, pricingPhase).map((row, i) => (
+                      <li key={row.sessions} className={i ? "pt-1 border-t border-white/5" : undefined}>
+                        <div className="flex justify-between">
+                          <span>
+                            {row.sessions}-session plan{row.sessions === 12 ? " (Recommended)" : row.sessions === 24 ? " (Lowest rate)" : ""}:
+                          </span>
+                          <strong className="text-foreground">US${row.totalUSD} total</strong>
+                        </div>
+                        <div className="text-[0.7rem] text-muted-foreground">
+                          US${row.perSessionUSD}/session{row.saveUSD !== undefined ? ` · Save US$${row.saveUSD} vs singles` : ""}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </div>
 

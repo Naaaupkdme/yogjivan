@@ -7,9 +7,13 @@ import { HELP_AI } from "./ask-config";
 
 describe("help knowledge", () => {
   it("EN private price comes from facts", () => {
-    const a = priceAnswer("How much is a private 1-on-1 session?", "EN");
+    const dec = priceAnswer("How much is a private 1-on-1 session?", "EN", Date.UTC(2026, 11, 31, 23, 59, 59));
+    expect(dec.text).toContain("12 sessions US$99, 20 sessions US$159, 24 sessions US$185");
+    expect(dec.text).toContain("December Private Yoga Launch Offer");
+    const a = priceAnswer("How much is a private 1-on-1 session?", "EN", Date.UTC(2027, 0, 1));
     expect(a.text).toContain("US$25");
-    expect(a.text).toContain("12 sessions US$249");
+    expect(a.text).toContain("12 sessions US$149, 20 sessions US$239, 24 sessions US$279");
+    expect(a.text).not.toContain("December");
     expect(a.sources).toContain("private_price");
   });
   it("VI price question detected and answered in Vietnamese", () => {
@@ -57,10 +61,11 @@ describe("help knowledge", () => {
     const vi = readFileSync("src/routes/vi.yoga-1-kem-1-online.tsx", "utf8");
     expect(en).toContain(`US$${PRIVATE_PRICING.singleUSD}`);
     expect(vi).toContain(`${PRIVATE_PRICING.singleUSD} USD`);
-    for (const p of PRIVATE_PRICING.packages) {
-      expect(en).toContain(`US$${p.totalUSD}`);
-      expect(vi).toContain(`${p.totalUSD} USD`);
-    }
+    // Package totals come from the central facts, never typed into the pages.
+    expect(en).toContain("privatePackagesFor(");
+    expect(vi).toContain("privatePackagesFor(");
+    expect(en).not.toMatch(/US\$(99|159|185|149|239|279|249|399|459)\b/);
+    expect(vi).not.toMatch(/\b(99|159|185|149|239|279|249|399|459) USD/);
   });
 });
 describe("group-only price question", () => {

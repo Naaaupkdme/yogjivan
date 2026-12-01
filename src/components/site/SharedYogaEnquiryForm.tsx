@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { usePricingPhase } from "@/lib/pricing/phase";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Check, Loader2, MessageCircle, ShieldCheck, Users } from "lucide-react";
@@ -244,7 +245,8 @@ export function SharedYogaEnquiryForm({
   }
 
   const waIntent = form.format === "couples" ? "couples" : "family";
-  const planSummary = getSharedPlanSummary(form.format, form.participants, form.plan);
+  const pricingPhase = usePricingPhase();
+  const planSummary = getSharedPlanSummary(form.format, form.participants, form.plan, pricingPhase);
 
   if (done) {
     return (

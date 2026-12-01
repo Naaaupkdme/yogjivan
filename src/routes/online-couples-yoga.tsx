@@ -6,7 +6,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { socialImageMeta } from "@/lib/images";
 import { breadcrumbSchema, serviceSchema } from "@/lib/schema";
 import { waHref } from "@/lib/wa";
-import { COUPLES_OFFER, COUPLES_PLANS } from "@/lib/facts/shared-offers";
+import { COUPLES_OFFER, COUPLES_PLANS, sharedPlansFor } from "@/lib/facts/shared-offers";
+import { usePricingPhase } from "@/lib/pricing/phase";
+import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 import { Users, Video, Clock, Globe2, ShieldCheck, HeartHandshake, Sparkles, CheckCircle2 } from "lucide-react";
 
 const TITLE = "Online Couples & Partner Yoga, Private for Two | Yog Jivan";
@@ -41,7 +43,7 @@ const FAQS = [
   },
   {
     q: "How much does online couples yoga cost?",
-    a: "A live 60-minute session is US$36 total for two adults (covers both participants — US$18 each). We also offer multi-session plans: 6 sessions for US$192 (US$32.00/session, save US$24), 12 sessions for US$349 (US$29.08/session, save US$83), and 24 sessions for US$669 (US$27.88/session, save US$195), as well as custom schedules by enquiry. Both adults share one camera feed and practise together.",
+    a: "A live 60-minute session is US$36 total for two adults (covers both participants — US$18 each). We also offer 6-, 12- and 24-session plans, with current totals (covering both adults) shown in the plans section of this page, as well as custom schedules by enquiry. Both adults share one camera feed and practise together.",
   },
   {
     q: "How are sessions booked and scheduled?",
@@ -104,6 +106,7 @@ export const Route = createFileRoute("/online-couples-yoga")({
 
 function CouplesYogaPage() {
   const [selectedPlan, setSelectedPlan] = useState<string>("");
+  const couplesPlans = sharedPlansFor(COUPLES_PLANS, "couples", usePricingPhase());
 
   function handleSelectPlan(plan: string) {
     setSelectedPlan(plan);
@@ -401,9 +404,11 @@ function CouplesYogaPage() {
             </div>
           </div>
 
+          <DecemberOfferNote variant="shared" />
+
           {/* MULTI-SESSION PACK CARDS */}
           <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-            {COUPLES_PLANS.map((plan) => (
+            {couplesPlans.map((plan) => (
               <div
                 key={plan.id}
                 id={plan.id}

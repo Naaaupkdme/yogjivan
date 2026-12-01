@@ -5,6 +5,15 @@ import { hreflangLinks, PAIR_PRIVATE, SITE_ORIGIN } from "@/lib/locale-routes";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import { SAFETY_NOTE_VI } from "@/lib/facts/vi-copy";
 import { CONTACT } from "@/lib/facts/contact";
+import { perSessionUSD, PRIVATE_PRICING, privatePackagesFor } from "@/lib/facts/pricing";
+import { usePricingPhase } from "@/lib/pricing/phase";
+import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
+
+const VI_PACKAGE_CARDS = [
+  { sessions: 12, badge: "Gói 12 buổi", title: "Nền tảng luyện tập", sub: "Phù hợp để làm quen tư thế và xây dựng thói quen.", featured: false },
+  { sessions: 20, badge: "Gói 20 buổi · Phổ biến", title: "Tiến bộ chuyên sâu", sub: "Rèn độ dẻo dai, thể lực và nhịp thở vững vàng.", featured: true },
+  { sessions: 24, badge: "Gói 24 buổi", title: "Đồng hành toàn diện", sub: "Lộ trình cá nhân hóa dài hạn theo mục tiêu riêng.", featured: false },
+] as const;
 
 const CANONICAL = `${SITE_ORIGIN}/vi/yoga-1-kem-1-online`;
 const TITLE = "Yoga 1 Kèm 1 Online | Yog Jivan";
@@ -69,6 +78,8 @@ const STEPS = [
 ];
 
 function ViPrivate() {
+  const phase = usePricingPhase();
+  const packages = privatePackagesFor(phase);
   return (
     <>
       <PageHero
@@ -83,7 +94,7 @@ function ViPrivate() {
         imageAlt="Giáo viên yoga minh họa động tác giãn người đứng bên cạnh máy tính xách tay"
       >
         <div className="rounded-xl border border-[color:var(--gold)]/30 bg-[color:var(--gold)]/10 px-4 py-2 text-xs font-medium text-[color:var(--gold)] max-w-fit">
-          Buổi yoga riêng 60 phút · 25 USD mỗi buổi · Các gói từ 249 USD
+          Buổi yoga riêng 60 phút · 25 USD mỗi buổi · Các gói từ {packages[0]?.totalUSD} USD
         </div>
         <p className="mt-3 text-xs font-semibold text-foreground/90">
           Mỗi buổi học đều do giáo viên yoga có chứng chỉ và giàu kinh nghiệm thuộc đội ngũ Yog Jivan hướng dẫn.
@@ -190,45 +201,51 @@ function ViPrivate() {
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="glass-soft rounded-2xl border border-white/10 p-5 flex flex-col justify-between">
-            <div>
-              <div className="text-xs uppercase tracking-wider text-[color:var(--gold)] font-semibold">Gói 12 buổi</div>
-              <h4 className="mt-2 font-display text-lg text-foreground">Nền tảng luyện tập</h4>
-              <p className="mt-1 text-xs text-muted-foreground">Phù hợp để làm quen tư thế và xây dựng thói quen.</p>
-              <div className="mt-4 text-xl font-display text-foreground">249 USD <span className="text-xs text-muted-foreground font-normal">(20,75 USD/buổi)</span></div>
-              <p className="mt-1 text-xs text-[color:var(--gold)]">Tiết kiệm 51 USD so với đặt lẻ từng buổi</p>
-            </div>
-            <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center justify-center rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-foreground hover:bg-white/20">
-              Tư vấn gói 12 buổi
-            </a>
-          </div>
+        <DecemberOfferNote variant="private" lang="VI" />
 
-          <div className="glass-luxe rounded-2xl border-2 border-[color:var(--gold)]/60 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-5 flex flex-col justify-between shadow-[var(--shadow-gold)]">
-            <div>
-              <div className="text-xs uppercase tracking-wider text-[color:var(--gold)] font-semibold">Gói 20 buổi · Phổ biến</div>
-              <h4 className="mt-2 font-display text-lg text-foreground">Tiến bộ chuyên sâu</h4>
-              <p className="mt-1 text-xs text-muted-foreground">Rèn độ dẻo dai, thể lực và nhịp thở vững vàng.</p>
-              <div className="mt-4 text-xl font-display text-foreground">399 USD <span className="text-xs text-muted-foreground font-normal">(19,95 USD/buổi)</span></div>
-              <p className="mt-1 text-xs text-[color:var(--gold)]">Tiết kiệm 101 USD so với đặt lẻ từng buổi</p>
-            </div>
-            <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-3 py-2 text-xs font-semibold text-black">
-              Tư vấn gói 20 buổi
-            </a>
-          </div>
-
-          <div className="glass-soft rounded-2xl border border-white/10 p-5 flex flex-col justify-between">
-            <div>
-              <div className="text-xs uppercase tracking-wider text-[color:var(--gold)] font-semibold">Gói 24 buổi</div>
-              <h4 className="mt-2 font-display text-lg text-foreground">Đồng hành toàn diện</h4>
-              <p className="mt-1 text-xs text-muted-foreground">Lộ trình cá nhân hóa dài hạn theo mục tiêu riêng.</p>
-              <div className="mt-4 text-xl font-display text-foreground">459 USD <span className="text-xs text-muted-foreground font-normal">(19,13 USD/buổi)</span></div>
-              <p className="mt-1 text-xs text-[color:var(--gold)]">Tiết kiệm 141 USD so với đặt lẻ từng buổi</p>
-            </div>
-            <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center justify-center rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-foreground hover:bg-white/20">
-              Tư vấn gói 24 buổi
-            </a>
-          </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {VI_PACKAGE_CARDS.map((card) => {
+            const p = packages.find((x) => x.sessions === card.sessions);
+            if (!p) return null;
+            const single = PRIVATE_PRICING.singleUSD * p.sessions;
+            return (
+              <div
+                key={card.sessions}
+                className={
+                  card.featured
+                    ? "glass-luxe rounded-2xl border-2 border-[color:var(--gold)]/60 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-5 flex flex-col justify-between shadow-[var(--shadow-gold)]"
+                    : "glass-soft rounded-2xl border border-white/10 p-5 flex flex-col justify-between"
+                }
+              >
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-[color:var(--gold)] font-semibold">{card.badge}</div>
+                  <h4 className="mt-2 font-display text-lg text-foreground">{card.title}</h4>
+                  <p className="mt-1 text-xs text-muted-foreground">{card.sub}</p>
+                  <div className="mt-4 text-xl font-display text-foreground">
+                    {p.totalUSD} USD{" "}
+                    <span className="text-xs text-muted-foreground font-normal">
+                      ({p.sessions} buổi · {perSessionUSD(p.totalUSD, p.sessions).replace(".", ",")} USD/buổi)
+                    </span>
+                  </div>
+                  {phase === "regular" && (
+                    <p className="mt-1 text-xs text-[color:var(--gold)]">Tiết kiệm {single - p.totalUSD} USD so với đặt lẻ từng buổi</p>
+                  )}
+                </div>
+                <a
+                  href={CONTACT.zalo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={
+                    card.featured
+                      ? "mt-4 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-3 py-2 text-xs font-semibold text-black"
+                      : "mt-4 inline-flex items-center justify-center rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-foreground hover:bg-white/20"
+                  }
+                >
+                  Tư vấn gói {card.sessions} buổi
+                </a>
+              </div>
+            );
+          })}
         </div>
 
         <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-center text-xs text-muted-foreground">

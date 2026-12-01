@@ -1,5 +1,13 @@
 // Shared offer definitions and facts for Couples and Family Online Yoga.
 // Sourced from File 14 / Part 3 brief and File 29 pricing updates.
+// Regular package totals below stay unchanged; the December 2026 launch offer
+// (owner-confirmed 2026-12-01) is layered on via sharedPlansFor()/phase args.
+import {
+  DECEMBER_OFFER_DEADLINE_LABEL,
+  SHARED_OFFER_NAME,
+  perSessionUSD,
+  type PricingPhase,
+} from "./pricing";
 
 export const SHARED_PLAN_OPTIONS = [
   "Single Session",
@@ -60,7 +68,66 @@ export const SHARED_PRICING_TABLE = {
   },
 } as const;
 
+export type SharedKind = keyof typeof SHARED_PRICING_TABLE;
+
+/** December Launch Offer totals — cover ALL participants. 6/12/24 sessions. */
+export const SHARED_DECEMBER_PRICES: Record<SharedKind, Record<6 | 12 | 24, number>> = {
+  couples: { 6: 119, 12: 219, 24: 419 },
+  family3: { 6: 149, 12: 269, 24: 499 },
+  family4: { 6: 179, 12: 319, 24: 599 },
+};
+
+export type SharedPackageRow = { sessions: 6 | 12 | 24; totalUSD: number; perSessionUSD: string; saveUSD?: number };
+
+/** Package rows for a shared format in the given phase (regular = unchanged File 29 table). */
+export function sharedPackagesFor(kind: SharedKind, phase: PricingPhase): SharedPackageRow[] {
+  return ([6, 12, 24] as const).map((n) => {
+    if (phase === "december2026") {
+      const t = SHARED_DECEMBER_PRICES[kind][n];
+      return { sessions: n, totalUSD: t, perSessionUSD: perSessionUSD(t, n) };
+    }
+    const r = SHARED_PRICING_TABLE[kind].plans[n];
+    return { sessions: n, totalUSD: r.totalUSD, perSessionUSD: r.perSessionUSD, saveUSD: r.saveUSD };
+  });
+}
+
+/** Plan cards for the phase. December swaps totals/per-session and drops savings claims. */
+export function sharedPlansFor(cards: SharedPlanCard[], kind: SharedKind, phase: PricingPhase): SharedPlanCard[] {
+  if (phase === "regular") return cards;
+  return cards.map((c) => {
+    const n = c.sessions as 6 | 12 | 24;
+    if (n !== 6 && n !== 12 && n !== 24) return c;
+    const t = SHARED_DECEMBER_PRICES[kind][n];
+    const { comparison: _c, discountNote: _d, ...rest } = c;
+    return {
+      ...rest,
+      pricing: c.pricing.replace(/^US\$\d+ total/, `US$${t} total`),
+      effective: c.effective.replace(/US\$[\d.]+/, `US$${perSessionUSD(t, n)}`),
+      note: `${SHARED_OFFER_NAME} until ${DECEMBER_OFFER_DEADLINE_LABEL}. ${c.note}`,
+    };
+  });
+}
+
 export function getSharedPlanSummary(
+  format: "couples" | "family" | "parent_child",
+  participants: number,
+  plan?: string,
+  phase: PricingPhase = "regular",
+): { headline: string; details: string } | null {
+  const base = regularSharedPlanSummary(format, participants, plan);
+  if (!base || phase === "regular" || format === "parent_child" || !plan) return base;
+  const n = ({ "6-Session Plan": 6, "12-Session Plan": 12, "24-Session Plan": 24 } as const)[plan as "6-Session Plan"];
+  if (!n) return base;
+  const kind: SharedKind = format === "couples" ? "couples" : participants === 4 ? "family4" : "family3";
+  const t = SHARED_DECEMBER_PRICES[kind][n];
+  const who = format === "couples" ? "2 adults" : `${participants === 4 ? 4 : 3} participants`;
+  return {
+    headline: `${plan} · US$${t} total for ${who} (${SHARED_OFFER_NAME})`,
+    details: `${n} sessions · US$${perSessionUSD(t, n)} per session for ${format === "couples" ? "both" : "group"} · Offer until ${DECEMBER_OFFER_DEADLINE_LABEL}.`,
+  };
+}
+
+function regularSharedPlanSummary(
   format: "couples" | "family" | "parent_child",
   participants: number,
   plan?: string

@@ -463,7 +463,13 @@ describe("Rendered forms — actual component validation, submission wiring, out
     });
 
     it("PRIVATE_PLANS defines 12, 20, 24-session and Custom packages with proposed launch prices, neutral badges, and conditional continuity", async () => {
-      const { PRIVATE_PLANS } = await import("@/routes/private-online-yoga");
+      const { PRIVATE_PLANS: BASE, privatePlansFor } = await import("@/routes/private-online-yoga");
+      const PRIVATE_PLANS = privatePlansFor("regular");
+      expect(BASE.map((p) => p.planValue)).toEqual(PRIVATE_PLANS.map((p) => p.planValue));
+      const DEC = privatePlansFor("december2026");
+      expect(DEC.map((p) => p.pricing)).toEqual(["US$99 total", "US$159 total", "US$185 total", "Request a custom plan"]);
+      expect(DEC.map((p) => p.effective).slice(0, 3)).toEqual(["US$8.25 / session", "US$7.95 / session", "US$7.71 / session"]);
+      expect(JSON.stringify(DEC.slice(0, 3))).not.toMatch(/save|Compared/i);
       expect(PRIVATE_PLANS.length).toBe(4);
       const sessionCounts = PRIVATE_PLANS.map((p) => p.sessions);
       expect(sessionCounts).toEqual([12, 20, 24, 0]);
@@ -472,9 +478,9 @@ describe("Rendered forms — actual component validation, submission wiring, out
       expect(JSON.stringify(PRIVATE_PLANS)).not.toContain("Most Popular");
 
       // File 16 launch pricing menu
-      expect(PRIVATE_PLANS[0].pricing).toBe("US$249 total");
-      expect(PRIVATE_PLANS[1].pricing).toBe("US$399 total");
-      expect(PRIVATE_PLANS[2].pricing).toBe("US$459 total");
+      expect(PRIVATE_PLANS[0].pricing).toBe("US$149 total");
+      expect(PRIVATE_PLANS[1].pricing).toBe("US$239 total");
+      expect(PRIVATE_PLANS[2].pricing).toBe("US$279 total");
       expect(PRIVATE_PLANS[3].pricing).toBe("Request a custom plan");
 
       PRIVATE_PLANS.forEach((plan) => {

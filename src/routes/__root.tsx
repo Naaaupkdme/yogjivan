@@ -24,6 +24,7 @@ import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { initAnalytics, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
 import { LanguageProvider } from "@/lib/language";
+import { PricingAsOfProvider } from "@/lib/pricing/phase";
 import { isViPath } from "@/lib/locale-routes";
 import { installWaClickHandler } from "@/lib/wa-click-client";
 import { CAPTURE_SCRIPT, installPreHydrationReplay } from "@/lib/pre-hydration-input";
@@ -260,6 +261,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // marketing consent. Do not add either script tag here.
     ],
   }),
+  // Single pricing as-of stamp (server time on SSR) — see src/lib/pricing/phase.tsx.
+  loader: () => ({ pricingAsOf: Date.now() }),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -299,6 +302,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { pricingAsOf } = Route.useLoaderData();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -470,10 +474,12 @@ function RootComponent() {
     return (
       <QueryClientProvider client={queryClient}>
         <LanguageProvider>
+        <PricingAsOfProvider asOf={pricingAsOf}>
           <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
             <Outlet />
             <CookieConsent />
           </div>
+        </PricingAsOfProvider>
         </LanguageProvider>
       </QueryClientProvider>
     );
@@ -482,6 +488,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
+        <PricingAsOfProvider asOf={pricingAsOf}>
         <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
           <SiteHeader />
           <main>
@@ -495,6 +502,7 @@ function RootComponent() {
           <MobileStickyCTA />
           <CookieConsent />
         </div>
+        </PricingAsOfProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );
