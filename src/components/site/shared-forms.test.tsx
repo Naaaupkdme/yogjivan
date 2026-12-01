@@ -246,11 +246,11 @@ describe("SharedYogaEnquiryForm — Couples, Family & Parent-Child", () => {
     vi.setSystemTime(new Date(Date.UTC(2026, 11, 31, 23, 59, 59)));
     try {
       const { rerender } = render(<SharedYogaEnquiryForm initialFormat="couples" plan="12-Session Plan" />);
-      expect(screen.getByText(/12-Session Plan · US\$219 total for 2 adults \(December Launch Offer\)/i)).toBeDefined();
+      expect(screen.getByText(/12-Session Plan · US\$139 total for 2 adults \(December Launch Offer\)/i)).toBeDefined();
       rerender(<SharedYogaEnquiryForm format="family" participants={3} plan="24-Session Plan" />);
-      expect(screen.getByText(/24-Session Plan · US\$499 total for 3 participants/i)).toBeDefined();
+      expect(screen.getByText(/24-Session Plan · US\$339 total for 3 participants/i)).toBeDefined();
       rerender(<SharedYogaEnquiryForm format="family" participants={4} plan="6-Session Plan" />);
-      expect(screen.getByText(/6-Session Plan · US\$179 total for 4 participants/i)).toBeDefined();
+      expect(screen.getByText(/6-Session Plan · US\$115 total for 4 participants/i)).toBeDefined();
     } finally {
       vi.useRealTimers();
     }

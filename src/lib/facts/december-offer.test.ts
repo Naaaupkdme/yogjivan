@@ -50,12 +50,12 @@ describe("solo private packages", () => {
 });
 
 describe("shared December Launch Offer (totals cover all participants)", () => {
-  it("Couples 6/12/24 = $119/$219/$419", () => {
-    expect(totals(sharedPackagesFor("couples", "december2026"))).toEqual([119, 219, 419]);
+  it("Couples 6/12/24 = $75/$139/$259", () => {
+    expect(totals(sharedPackagesFor("couples", "december2026"))).toEqual([75, 139, 259]);
   });
-  it("Family of 3 = $149/$269/$499; Family of 4 = $179/$319/$599", () => {
-    expect(totals(sharedPackagesFor("family3", "december2026"))).toEqual([149, 269, 499]);
-    expect(totals(sharedPackagesFor("family4", "december2026"))).toEqual([179, 319, 599]);
+  it("Family of 3 = $95/$179/$339; Family of 4 = $115/$219/$409", () => {
+    expect(totals(sharedPackagesFor("family3", "december2026"))).toEqual([95, 179, 339]);
+    expect(totals(sharedPackagesFor("family4", "december2026"))).toEqual([115, 219, 409]);
   });
   it("after December falls back to the unchanged regular prices", () => {
     expect(totals(sharedPackagesFor("couples", "regular"))).toEqual([192, 349, 669]);
@@ -68,12 +68,12 @@ describe("shared December Launch Offer (totals cover all participants)", () => {
   it("December cards carry no savings claim and keep plan values", () => {
     const dec = sharedPlansFor(COUPLES_PLANS, "couples", "december2026");
     expect(dec.map((c) => c.planValue)).toEqual(COUPLES_PLANS.map((c) => c.planValue));
-    expect(dec[1]?.pricing).toBe("US$219 total for 2 adults");
+    expect(dec[1]?.pricing).toBe("US$139 total for 2 adults");
     expect(dec.some((c) => c.comparison || c.discountNote)).toBe(false);
     expect(dec[3]?.pricing).toBe("Quote by enquiry");
   });
   it("form summary matches cards for the phase", () => {
-    expect(getSharedPlanSummary("couples", 2, "12-Session Plan", "december2026")?.headline).toContain("US$219 total");
+    expect(getSharedPlanSummary("couples", 2, "12-Session Plan", "december2026")?.headline).toContain("US$139 total");
     expect(getSharedPlanSummary("couples", 2, "12-Session Plan", "regular")?.headline).toContain("US$349 total");
     expect(getSharedPlanSummary("couples", 2, "Single Session", "december2026")?.headline).toContain("US$36 total");
   });
@@ -86,5 +86,15 @@ describe("December offer eligibility", () => {
     expect(src).toContain("Open to all members, new and existing.");
     expect(src).toContain("Áp dụng cho tất cả học viên, cả mới và hiện tại.");
     expect(src).not.toMatch(/first[- ]time|new (students|members) only/i);
+  });
+});
+
+describe("shared December totals expire at the cutoff", () => {
+  it("12-session totals switch at 2027-01-01T00:00:00Z", () => {
+    const at = (ms: number) => sharedPackagesFor("couples", pricingPhaseAt(ms))[1]?.totalUSD;
+    expect(at(Date.UTC(2026, 11, 31, 23, 59, 59, 999))).toBe(139);
+    expect(at(Date.UTC(2027, 0, 1))).toBe(349);
+    expect(sharedPackagesFor("family3", pricingPhaseAt(Date.UTC(2027, 0, 1)))[1]?.totalUSD).toBe(429);
+    expect(sharedPackagesFor("family4", pricingPhaseAt(Date.UTC(2026, 11, 15)))[1]?.totalUSD).toBe(219);
   });
 });

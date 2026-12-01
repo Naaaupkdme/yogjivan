@@ -72,9 +72,9 @@ export type SharedKind = keyof typeof SHARED_PRICING_TABLE;
 
 /** December Launch Offer totals — cover ALL participants. 6/12/24 sessions. */
 export const SHARED_DECEMBER_PRICES: Record<SharedKind, Record<6 | 12 | 24, number>> = {
-  couples: { 6: 119, 12: 219, 24: 419 },
-  family3: { 6: 149, 12: 269, 24: 499 },
-  family4: { 6: 179, 12: 319, 24: 599 },
+  couples: { 6: 75, 12: 139, 24: 259 },
+  family3: { 6: 95, 12: 179, 24: 339 },
+  family4: { 6: 115, 12: 219, 24: 409 },
 };
 
 export type SharedPackageRow = { sessions: 6 | 12 | 24; totalUSD: number; perSessionUSD: string; saveUSD?: number };
