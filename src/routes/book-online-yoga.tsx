@@ -289,7 +289,7 @@ function BookOnlineYogaPage() {
                   {formatUSD(p.priceUSD)}
                 </p>
                 <p className="mt-1 text-[0.65rem] text-muted-foreground">
-                  {formatUSD(perMonth(p))} per month
+                  {p.months === 12 ? "Annual membership" : `${formatUSD(perMonth(p))} per month`}
                 </p>
                 {p.badge && (
                   <p className="mt-2 text-[0.6rem] uppercase tracking-[0.2em] text-[color:var(--gold)]">

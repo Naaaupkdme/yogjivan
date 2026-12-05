@@ -8,14 +8,14 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 - 1 month — $36
 - 3 months — $99 (about $33 per month)
 - 6 months — $180 (about $30 per month)
-- 12 months — $300 (about $25 per month)
+- 12 months — $300 total
 - Includes: Live, small-batch online classes (max 8 students) led personally by Master Anil; teacher-led sequencing; real-time verbal alignment correction
 - Class length: 60 minutes · Camera on required for correction · Languages: English, Vietnamese, Hindi
 - Format: Zoom / Google Meet
 - Best for: Students worldwide wanting consistent, teacher-led practice
 
 ## 1-on-1 Private Online Yoga (Solo)
-- Single private session (60 min): $25 (same rate for first or returning sessions)
+- Request a free 60-minute private yoga demo; the team confirms the time directly. A request is not a confirmed booking.
 - 12-, 20- and 24-session packages: current USD totals (they change with dated offers) are shown at https://www.yogjivan.com/private-online-yoga#private-plans
 - Custom schedules: Tailored frequency and timing on enquiry
 - Includes: Live 60-minute one-to-one video sessions with a dedicated matched teacher kept for continuity, initial posture and mobility onboarding, personalised practice progression, and between-session support

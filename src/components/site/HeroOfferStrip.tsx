@@ -60,7 +60,7 @@ export function HeroOfferStrip({ variant, lang = "EN" }: { variant: "private" | 
         ))}
       </ul>
       <p className="mt-3 text-sm text-[color:var(--offer-fg)]">
-        {vi ? "Thường học cùng một giáo viên được ghép phù hợp." : "Usually the same matched teacher."}
+        {variant === "private" ? (vi ? "Cùng giáo viên đã ghép; điều chỉnh lịch được trao đổi với bạn." : "Same matched teacher; rescheduling is agreed with you.") : (vi ? "Thường học cùng một giáo viên được ghép phù hợp." : "Usually the same matched teacher.")}
         {dec && (vi ? " Áp dụng cho tất cả học viên, cả mới và hiện tại." : " Open to all members, new and existing.")}
       </p>
       {dec && (

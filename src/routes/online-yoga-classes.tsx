@@ -420,7 +420,7 @@ function OnlineYogaClassesPage() {
                   [
                     "Cost",
                     `From ${formatUSD(ONLINE_PLANS[0].priceUSD)} / ${ONLINE_PLANS[0].label.toLowerCase()}`,
-                    `From US${formatUSD(PRIVATE_PRICING.singleUSD)} standalone; fixed packages available`,
+                    "Private packages: see current totals",
                     "Varies",
                   ],
                 ].map((row) => (
@@ -589,7 +589,7 @@ function OnlineYogaClassesPage() {
                 </li>
                 <li className="flex gap-3">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
-                  Standalone session US{formatUSD(PRIVATE_PRICING.singleUSD)}; fixed packages: {PRIVATE_PRICING.packages.map((p) => p.sessions).join(", ")} sessions
+                  Private packages: {PRIVATE_PRICING.packages.map((p) => p.sessions).join(", ")} sessions
                 </li>
               </ul>
               <Link to="/private-online-yoga" className="btn-ghost-gold mt-6 justify-center">
@@ -685,7 +685,7 @@ function OnlineYogaClassesPage() {
                   {formatUSD(p.priceUSD)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {formatUSD(perMonth(p))} per month
+                  {p.months === 12 ? "Annual membership" : `${formatUSD(perMonth(p))} per month`}
                 </p>
               </article>
             ))}

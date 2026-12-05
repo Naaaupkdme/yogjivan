@@ -19,7 +19,7 @@ export const BUYER_POSTS: BlogPost[] = [
     read: "6 min",
     date: "2026-09-26",
     keyTakeaways: [
-      "Yog Jivan live online memberships are $36 for one month, dropping to about $25 a month on the 12-month plan.",
+      "Yog Jivan live online memberships are $36 for one month or $300 total for 12 months.",
       "Every membership includes live 60-minute classes with a maximum of eight students and real-time correction.",
       PRIVATE_ONLINE_SINGLE_SUMMARY,
     ],
@@ -30,7 +30,7 @@ export const BUYER_POSTS: BlogPost[] = [
         "1 month — $36",
         "3 months — $99 (about $33 per month)",
         "6 months — $180 (about $30 per month)",
-        "12 months — $300 (about $25 per month)",
+        "12 months — $300 total",
       ]},
       { type: "p", text: "Prices are in USD. Longer memberships cost less per month because they reflect a commitment to a regular weekly rhythm, which is also what makes practice work." },
       { type: "h2", text: "What the price includes" },
@@ -55,7 +55,7 @@ export const BUYER_POSTS: BlogPost[] = [
       { label: "Live online yoga vs YouTube", to: "/blog/live-online-yoga-vs-youtube" },
     ],
     faqs: [
-      { q: "How much does a live online yoga class cost?", a: "Yog Jivan live online memberships are $36 for one month. The 12-month plan works out to about $25 per month. All plans include live 60-minute classes capped at eight students." },
+      { q: "How much does a live online yoga class cost?", a: "Yog Jivan live online memberships are $36 for one month. The 12-month plan costs $300 total. All plans include live 60-minute classes capped at eight students." },
       { q: "Do you charge for a trial class?", a: "New students start with our introductory offer for the live online group classes. Message us and we will arrange it." },
       { q: "How much is a private 1-on-1 online yoga session?", a: PRIVATE_ONLINE_SINGLE_SUMMARY },
       { q: "Are there refunds?", a: "Memberships are generally non-refundable once activated or after the first class is used, with exceptions for duplicate payment, cancellation by Yog Jivan, service failure and your rights under applicable consumer law." },

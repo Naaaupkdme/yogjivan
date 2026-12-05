@@ -41,3 +41,10 @@ export const VALID_SHARED_FORMATS = new Set(["couples", "family", "parent_child"
 export type SharedYogaFormat = "couples" | "family" | "parent_child";
 
 export const VALID_PARTICIPANT_COUNTS = new Set([2, 3, 4] as const);
+
+/** Demo uses a distinct existing funnel/experience, never a paid plan ID. */
+export function privateRequestDetails(intent: "demo" | "package", details = "") {
+  return intent === "demo"
+    ? { funnel: "private_yoga_demo", preferredExperience: "Free 60-minute private online yoga demo request" }
+    : { funnel: "private_yoga_organic", preferredExperience: details ? `Private 1-on-1 online yoga (${details})` : "Private 1-on-1 online yoga" };
+}

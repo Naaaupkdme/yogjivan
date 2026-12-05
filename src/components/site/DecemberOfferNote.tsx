@@ -14,11 +14,11 @@ export function DecemberOfferNote({ variant, lang = "EN" }: { variant: "private"
   const name = variant === "private" ? PRIVATE_OFFER_NAME : SHARED_OFFER_NAME;
   const body = vi
     ? variant === "private"
-      ? `Giá gói bên dưới là tổng số tiền bằng USD, mỗi buổi 60 phút, thường học cùng một giáo viên được ghép phù hợp. Áp dụng đến ${DECEMBER_OFFER_DEADLINE_LABEL_VI}. Buổi lẻ vẫn là 25 USD.`
+      ? `Giá gói bên dưới là tổng số tiền bằng USD, mỗi buổi 60 phút, học cùng giáo viên đã ghép; đội ngũ trao đổi nếu cần điều chỉnh lịch hoặc giáo viên. Áp dụng đến ${DECEMBER_OFFER_DEADLINE_LABEL_VI}.`
       : `Giá gói là tổng số tiền bằng USD cho tất cả người tham gia. Áp dụng đến ${DECEMBER_OFFER_DEADLINE_LABEL_VI}.`
     : variant === "private"
-      ? `Package prices below are USD totals for 60-minute sessions, usually with the same matched teacher. Available until ${DECEMBER_OFFER_DEADLINE_LABEL}. The standalone session stays US$25.`
-      : `Package prices below are USD totals covering all participants, usually with the same matched teacher. Available until ${DECEMBER_OFFER_DEADLINE_LABEL}.`;
+      ? `Package prices below are USD totals for 60-minute sessions, with the same matched teacher; any scheduling or teacher adjustment is agreed with you. Available until ${DECEMBER_OFFER_DEADLINE_LABEL}.`
+      : `Package prices below are USD totals covering all participants, with the same matched teacher; any scheduling or teacher adjustment is agreed with you. Available until ${DECEMBER_OFFER_DEADLINE_LABEL}.`;
   return (
     <div data-december-offer className="mt-6 rounded-2xl border border-[color:var(--gold)]/40 bg-[color:var(--gold)]/10 p-4 md:p-5">
       <p className="text-sm font-semibold text-[color:var(--gold)]">{name}</p>

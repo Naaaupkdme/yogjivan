@@ -22,7 +22,8 @@ describe("automatic route index", () => {
 
   it("keeps the Programs search description aligned with the standalone private online rate", () => {
     const description = index.find((entry) => entry.p === "/programs")?.d;
-    expect(description).toContain(`US${formatUSD(PRIVATE_PRICING.singleUSD)} for ${PRIVATE_PRICING.sessionMinutes} minutes`);
+    expect(description).not.toContain(`US${formatUSD(PRIVATE_PRICING.singleUSD)}`);
+    expect(description).toContain(`${PRIVATE_PRICING.sessionMinutes}-minute`);
   });
 
   it("excludes redirect, noindex, draft-shop, dynamic and utility routes", () => {

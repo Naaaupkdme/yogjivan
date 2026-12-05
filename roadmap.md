@@ -18,3 +18,5 @@
 - [x] Business-first Sonu bio EN/VI (profile, Home summary, Person schema, llms)
 - [x] Compact Home-only leadership cards (/ and /vi), About layout unchanged
 - [x] Consolidated preview traffic audit: corrected confirmed private-rate copy conflicts; verified consent/navigation/sitemap/profile, 289 tests, rendered EN/VI pages and automatic preview build; tracking architecture and URL structure unchanged
+
+- [x] UK private offer preview: free 60-minute demo intent via existing enquiry; hide public solo single price/annual monthly equivalent; preserve offers; EN/VI UI-only QA and 309 tests (no publish)

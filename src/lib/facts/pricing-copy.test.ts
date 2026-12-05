@@ -8,8 +8,8 @@ import {
 
 describe("public private-rate copy", () => {
   it("states the approved standalone and fixed package amounts in English", () => {
-    expect(PRIVATE_ONLINE_PRICING_SUMMARY).toContain("US$25");
-    expect(PRIVATE_ONLINE_PRICING_SUMMARY).toContain("60-minute");
+    expect(PRIVATE_ONLINE_PRICING_SUMMARY).not.toContain("US$25");
+    expect(PRIVATE_ONLINE_PRICING_SUMMARY).toContain("60 minutes");
     // Package totals are time-aware, so this static summary must not carry any.
     for (const plan of PRIVATE_PRICING.packages) {
       expect(PRIVATE_ONLINE_PRICING_SUMMARY).not.toContain(`US$${plan.totalUSD}`);
@@ -19,7 +19,7 @@ describe("public private-rate copy", () => {
   });
 
   it("states the equivalent approved standalone and fixed package amounts in Vietnamese", () => {
-    expect(PRIVATE_ONLINE_PRICING_SUMMARY_VI).toContain("25 USD");
+    expect(PRIVATE_ONLINE_PRICING_SUMMARY_VI).not.toContain("25 USD");
     expect(PRIVATE_ONLINE_PRICING_SUMMARY_VI).toContain("60 phút");
     expect(PRIVATE_ONLINE_PRICING_SUMMARY_VI).not.toMatch(/\b(99|159|185|149|239|279|249|399|459) USD/);
     expect(PRIVATE_ONLINE_PRICING_SUMMARY_VI).toContain("Gói theo nhu cầu");

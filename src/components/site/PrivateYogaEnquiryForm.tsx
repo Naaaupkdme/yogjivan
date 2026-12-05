@@ -17,6 +17,7 @@ import {
   PRIVATE_LANGUAGE_OPTIONS,
   ALL_ACCEPTED_PRIVATE_PLANS,
   VALID_PLAN_SESSIONS,
+  privateRequestDetails,
 } from "@/lib/leads/private-plans";
 
 export { PRIVATE_PLAN_OPTIONS, PRIVATE_LANGUAGE_OPTIONS };
@@ -103,17 +104,24 @@ const NEXT_STEPS = [
 
 export type PrivateYogaEnquiryFormProps = {
   selectedPlan?: string;
+  selectedIntent?: "demo" | "package";
+  lang?: "EN" | "VI";
   onSelectPlan?: (plan: string) => void;
 };
 
 export function PrivateYogaEnquiryForm({
   selectedPlan,
+  selectedIntent = "package",
+  lang = "EN",
   onSelectPlan,
 }: PrivateYogaEnquiryFormProps = {}) {
   const [form, setForm] = useState<FormState>(() => ({
     ...empty,
     plan: selectedPlan || "",
   }));
+  const vi = lang === "VI";
+  const [intent, setIntent] = useState(selectedIntent);
+  useEffect(() => { setIntent(selectedIntent); }, [selectedIntent]);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [busy, setBusy] = useState(false);
   const submission = useLeadSubmission();
@@ -122,7 +130,7 @@ export function PrivateYogaEnquiryForm({
   const [country, setCountry] = useState<CountryIso2>("vn");
 
   useEffect(() => {
-    if (selectedPlan && selectedPlan !== form.plan) {
+    if (selectedPlan !== undefined && selectedPlan !== form.plan) {
       setForm((s) => ({ ...s, plan: selectedPlan }));
     }
   }, [selectedPlan]);
@@ -155,7 +163,7 @@ export function PrivateYogaEnquiryForm({
 
     try {
       await submission.submit({
-        data: parsed.data,
+        data: { ...parsed.data, requestIntent: intent },
         formId: FORM_ID,
         category: "private_online",
         setBusy,
@@ -176,9 +184,8 @@ export function PrivateYogaEnquiryForm({
               ? `Language: ${validatedLanguage}`
               : null;
           const details = [planDetail, langDetail].filter(Boolean).join(" · ");
-          const preferredExperience = details
-            ? `Private 1-on-1 online yoga (${details})`
-            : "Private 1-on-1 online yoga";
+          const request = privateRequestDetails(intent, details);
+          const preferredExperience = request.preferredExperience;
 
           return {
             name: data.name,
@@ -191,12 +198,12 @@ export function PrivateYogaEnquiryForm({
             status: "submitted",
             source: "website",
             meta: {
-              funnel: "private_yoga_organic",
-              landing_page: "/private-online-yoga",
+              funnel: request.funnel,
+              landing_page: vi ? "/vi/yoga-1-kem-1-online" : "/private-online-yoga",
               lead_event_id: leadEventId,
               market: country,
               timezone: getTimezone(),
-              plan_sessions: validatedPlan,
+              plan_sessions: intent === "demo" ? null : validatedPlan,
               preferred_language: validatedLanguage,
               utm_source: attribution.utm_source ?? null,
               utm_medium: attribution.utm_medium ?? null,
@@ -246,10 +253,10 @@ export function PrivateYogaEnquiryForm({
             <Check className="h-7 w-7 text-emerald-300" />
           </div>
           <h2 className="mt-5 font-display text-2xl leading-tight sm:text-3xl">
-            Request received.
+            {vi ? "Đã nhận yêu cầu." : "Request received."}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-            Here is how a private 1-on-1 enquiry usually moves forward.
+            {vi ? "Đã nhận yêu cầu. Đội ngũ Yog Jivan sẽ xác nhận thời gian với bạn; lịch chưa được tự động xác nhận." : "The Yog Jivan team will confirm the time with you. Your session is not automatically confirmed."}
           </p>
         </div>
 
@@ -299,17 +306,24 @@ export function PrivateYogaEnquiryForm({
     >
       <LeadGuardFields />
       <h2 className="font-display text-2xl leading-tight sm:text-3xl">
-        Enquire about private 1-on-1 yoga
+        {intent === "demo" ? (vi ? "Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút" : "Request a free 60-minute private yoga demo") : (vi ? "Gửi yêu cầu gói yoga riêng" : "Enquire about private 1-on-1 yoga")}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        A standalone online session is US$25. Ask about schedule, packages or a custom plan — no payment is requested on this page.
+        {vi ? "Đội ngũ sẽ xác nhận lịch với bạn. Không yêu cầu thanh toán trên trang này." : "The team confirms scheduling with you. No payment is requested on this page."}
       </p>
 
+      <div className="mt-5">
+        <label htmlFor="pv-intent" className="mb-2 block text-sm">{vi ? "Loại yêu cầu" : "Request type"}</label>
+        <select id="pv-intent" value={intent} onChange={(e) => setIntent(e.target.value === "demo" ? "demo" : "package")} className="w-full rounded-lg border border-border bg-background px-3 py-3 text-sm">
+          <option value="demo">{vi ? "Trải nghiệm yoga riêng miễn phí 60 phút" : "Free 60-minute private yoga demo"}</option>
+          <option value="package">{vi ? "Gói tập trả phí hoặc gói tùy chỉnh" : "Paid package or custom plan enquiry"}</option>
+        </select>
+      </div>
       {/* Compact paired layout from sm upward: Name+WhatsApp, Level+Time, Email+Focus.
           Single column on mobile. Required fields stay Name, WhatsApp and Level only. */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <Field
-          label="Full name *"
+          label={vi ? "Họ và tên *" : "Full name *"}
           value={form.name}
           onChange={(v) => update("name", v)}
           error={errors.name}
@@ -323,7 +337,7 @@ export function PrivateYogaEnquiryForm({
             htmlFor="pv-whatsapp"
             className="mb-2 block text-[0.6rem] uppercase tracking-[0.26em] text-muted-foreground"
           >
-            WhatsApp number *
+            {vi ? "Số WhatsApp *" : "WhatsApp number *"}
           </label>
           <SearchablePhoneInput
             value={form.whatsapp}
@@ -337,7 +351,7 @@ export function PrivateYogaEnquiryForm({
         </div>
 
         <Select
-          label="Your current level *"
+          label={vi ? "Trình độ hiện tại *" : "Your current level *"}
           value={form.level}
           onChange={(v) => update("level", v)}
           error={errors.level}
@@ -346,8 +360,8 @@ export function PrivateYogaEnquiryForm({
           placeholder="Choose one"
         />
 
-        <Select
-          label="Preferred session plan (optional)"
+        {intent === "package" && <Select
+          label={vi ? "Gói tập mong muốn (không bắt buộc)" : "Preferred session plan (optional)"}
           value={form.plan}
           onChange={(v) => {
             update("plan", v);
@@ -357,10 +371,10 @@ export function PrivateYogaEnquiryForm({
           name="pv-plan"
           placeholder="Choose a plan (optional)"
           error={errors.plan}
-        />
+        />}
 
         <Select
-          label="Language preference (optional)"
+          label={vi ? "Ngôn ngữ mong muốn (không bắt buộc)" : "Language preference (optional)"}
           value={form.language}
           onChange={(v) => update("language", v)}
           options={PRIVATE_LANGUAGE_OPTIONS}
@@ -370,7 +384,7 @@ export function PrivateYogaEnquiryForm({
         />
 
         <Select
-          label="Preferred session time (in your local time zone)"
+          label={vi ? "Thời gian mong muốn (giờ địa phương)" : "Preferred session time (in your local time zone)"}
           value={form.time}
           onChange={(v) => update("time", v)}
           options={TIMES}
@@ -379,7 +393,7 @@ export function PrivateYogaEnquiryForm({
         />
 
         <Field
-          label="Email (optional)"
+          label={vi ? "Email (không bắt buộc)" : "Email (optional)"}
           value={form.email}
           onChange={(v) => update("email", v)}
           error={errors.email}
@@ -390,7 +404,7 @@ export function PrivateYogaEnquiryForm({
         />
 
         <Select
-          label="Main focus (optional)"
+          label={vi ? "Mục tiêu chính (không bắt buộc)" : "Main focus (optional)"}
           value={form.focus}
           onChange={(v) => update("focus", v)}
           options={FOCUS}
@@ -401,13 +415,12 @@ export function PrivateYogaEnquiryForm({
 
       <button type="submit" disabled={busy} className="btn-gold mt-6 w-full justify-center">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {busy ? "Sending…" : "Enquire About Private 1-on-1 Yoga"}
+        {busy ? (vi ? "Đang gửi…" : "Sending…") : intent === "demo" ? (vi ? "Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút" : "Request a free 60-minute private yoga demo") : (vi ? "Gửi yêu cầu gói tập riêng" : "Enquire About Private 1-on-1 Yoga")}
       </button>
 
       <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--gold)]" />
-        We only use your details to arrange your sessions. No spam, and you can ask us to delete
-        your details at any time.
+        {vi ? "Chúng tôi chỉ dùng thông tin để sắp xếp buổi tập. Không gửi thư rác; bạn có thể yêu cầu xóa thông tin bất cứ lúc nào." : "We only use your details to arrange your sessions. No spam, and you can ask us to delete your details at any time."}
       </p>
     </form>
   );

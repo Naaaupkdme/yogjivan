@@ -11,7 +11,7 @@ describe("help knowledge", () => {
     expect(dec.text).toContain("12 sessions US$99, 20 sessions US$159, 24 sessions US$185");
     expect(dec.text).toContain("December Private Yoga Launch Offer");
     const a = priceAnswer("How much is a private 1-on-1 session?", "EN", Date.UTC(2027, 0, 1));
-    expect(a.text).toContain("US$25");
+    expect(a.text).not.toContain("US$25");
     expect(a.text).toContain("12 sessions US$149, 20 sessions US$239, 24 sessions US$279");
     expect(a.text).not.toContain("December");
     expect(a.sources).toContain("private_price");
@@ -20,13 +20,13 @@ describe("help knowledge", () => {
     const q = "Yoga 1 kèm 1 giá bao nhiêu?";
     expect(isPriceQuestion(q)).toBe(true);
     expect(detectLang(q, "EN")).toBe("VI");
-    expect(priceAnswer(q, "VI").text).toContain("25 USD/buổi");
+    expect(priceAnswer(q, "VI").text).not.toContain("25 USD/buổi");
   });
   it("Hindi price question detected and answered in Hindi", () => {
     const q = "प्राइवेट क्लास की फीस कितनी है?";
     expect(isPriceQuestion(q)).toBe(true);
     expect(detectLang(q, "EN")).toBe("HI");
-    expect(priceAnswer(q, "HI").text).toContain("US$25 प्रति सेशन");
+    expect(priceAnswer(q, "HI").text).not.toContain("US$25 प्रति सेशन");
   });
   it("group price lists all current plans", () => {
     const t = priceAnswer("group membership price", "EN").text;
@@ -59,8 +59,8 @@ describe("help knowledge", () => {
   it("private page copy matches the shared private pricing facts", () => {
     const en = readFileSync("src/routes/private-online-yoga.tsx", "utf8");
     const vi = readFileSync("src/routes/vi.yoga-1-kem-1-online.tsx", "utf8");
-    expect(en).toContain(`US$${PRIVATE_PRICING.singleUSD}`);
-    expect(vi).toContain(`${PRIVATE_PRICING.singleUSD} USD`);
+    expect(en).not.toContain(`US$${PRIVATE_PRICING.singleUSD}`);
+    expect(vi).not.toContain(`${PRIVATE_PRICING.singleUSD} USD`);
     // Package totals come from the central facts, never typed into the pages.
     expect(en).toContain("privatePackagesFor(");
     expect(vi).toContain("privatePackagesFor(");

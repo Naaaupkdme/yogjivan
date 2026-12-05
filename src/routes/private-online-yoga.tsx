@@ -39,12 +39,12 @@ import liveGuidanceFloor from "@/assets/paid/live-guidance-floor.webp.asset.json
 
 const PT_TITLE = "Private Online Yoga Classes, 1-to-1 | Yog Jivan";
 const PT_DESC =
-  "Private 1-on-1 online yoga with a certified Yog Jivan teacher: level assessment, live corrections and a personal practice plan. 60-minute session US$25, packages available.";
+  "Private 1-on-1 online yoga with a certified Yog Jivan teacher: level assessment, live corrections and a personal practice plan. Request a free 60-minute private yoga demo; private packages available.";
 const PT_URL = "https://www.yogjivan.com/private-online-yoga";
 
 /** AEO/GEO direct-answer capsule. Fact-first and chunkable. */
 const DIRECT_ANSWER =
-  "Yog Jivan offers live, 60-minute private online yoga sessions for one person. A standalone session costs US$25. Choose a single session, a structured package of 12, 20 or 24 sessions (current totals are shown in the plans section) or a custom plan. You are matched with a dedicated teacher based on your level and goals, and sessions are generally kept with that same teacher for continuity. Booking, scheduling and payment are arranged directly on WhatsApp.";
+  "Yog Jivan offers live, 60-minute private online yoga sessions for one person. Request a free 60-minute private yoga demo, or choose a structured package of 12, 20 or 24 sessions (current totals are shown in the plans section) or a custom plan. You are matched with a dedicated teacher based on your level and goals, and sessions are generally kept with that same teacher for continuity. Booking, scheduling and payment are arranged directly on WhatsApp.";
 
 /** Short, self-contained answers (40–60 words) for search and answer engines. */
 const QUICK_ANSWERS: { q: string; a: string }[] = [
@@ -54,7 +54,7 @@ const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "How much does private online yoga cost?",
-    a: "Every standalone 60-minute private session is US$25, whether booking your first class or returning. Packages of 12, 20 and 24 sessions are available, with current totals shown in the plans section of this page, or custom counts by enquiry.",
+    a: "Request a free 60-minute private yoga demo. Paid packages of 12, 20 and 24 sessions are available, with current totals shown in the plans section of this page, or custom counts by enquiry.",
   },
   {
     q: "Is private online yoga better than a group class?",
@@ -97,7 +97,7 @@ export const PRIVATE_PLANS = [
     subtitle: "Ideal for beginners or those resetting their alignment",
     points: [
       "12 live 1-on-1 private video sessions (60 min each)",
-      "Matched Yog Jivan teacher, generally kept for practice continuity",
+      "Same matched teacher; rescheduling or any teacher adjustment agreed with you",
       "Essential posture foundations, breathwork & safe modifications",
       "Pacing & times arranged around your local time zone",
     ],
@@ -115,7 +115,7 @@ export const PRIVATE_PLANS = [
     subtitle: "For consistent habit formation, mobility & deeper technique",
     points: [
       "20 live 1-on-1 private video sessions (60 min each)",
-      "Matched Yog Jivan teacher, generally kept for practice continuity",
+      "Same matched teacher; rescheduling or any teacher adjustment agreed with you",
       "Refine transitions, posture depth, stamina and balance",
       "Adaptive progression that builds directly on previous sessions",
     ],
@@ -132,7 +132,7 @@ export const PRIVATE_PLANS = [
     subtitle: "Complete personal practice evolution across every stage",
     points: [
       "24 live 1-on-1 private video sessions (60 min each)",
-      "Matched Yog Jivan teacher, generally kept for practice continuity",
+      "Same matched teacher; rescheduling or any teacher adjustment agreed with you",
       "Advanced technique, inversions or targeted personal focus",
       "Full personal practice curriculum evolving session by session",
     ],
@@ -150,7 +150,7 @@ export const PRIVATE_PLANS = [
     points: [
       "Custom session count and schedule tailored to your availability",
       "Tell us what you have in mind; we will confirm teacher, schedule & quote on WhatsApp",
-      "Matched Yog Jivan teacher, generally kept for practice continuity",
+      "Same matched teacher; rescheduling or any teacher adjustment agreed with you",
       "Sessions guided live on 1-on-1 video worldwide (60 min each)",
     ],
     pricing: "Request a custom plan",
@@ -171,14 +171,10 @@ export function privatePlansFor(phase: PricingPhase) {
   return PRIVATE_PLANS.map((plan) => {
     const p = pk.find((x) => x.sessions === plan.sessions);
     if (!p) return { pricing: "", effective: "", note: "", ...plan };
-    const single = PRIVATE_PRICING.singleUSD * p.sessions;
     return {
       ...plan,
       pricing: `US${formatUSD(p.totalUSD)} total`,
       effective: `US$${perSessionUSD(p.totalUSD, p.sessions)} / session`,
-      ...(phase === "regular"
-        ? { comparison: `Compared with US$${single} at single-session rate (save US$${single - p.totalUSD})` }
-        : {}),
       note: `Payable total US${formatUSD(p.totalUSD)}. Schedule agreed directly.`,
     };
   });
@@ -267,7 +263,7 @@ const COMPARISON = [
       "Generally the same matched teacher for continuity",
       "Your pace and your goals",
       "Live feedback as you move",
-      "US$25 standalone or fixed 12/20/24-session packages",
+      "Free demo request or paid 12/20/24-session packages",
       "Scheduling and booking arranged on WhatsApp",
     ],
   },
@@ -313,7 +309,7 @@ const SESSION_DETAILS = [
   { t: "Languages", d: "Teacher matching is available across English, Vietnamese and Hindi, subject to availability. Tell us your preference in your enquiry." },
   { t: "Camera & setup", d: "Camera on, positioned so your full body is visible from the side. A mat, clear floor space and optional blocks, strap or a chair." },
   { t: "Suitability", d: "Beginner, intermediate and advanced practitioners." },
-  { t: "Pricing", d: "US$25 per standalone 60-minute session. Packages of 12, 20 and 24 sessions, with current totals in the plans section. Custom plans quoted by enquiry." },
+  { t: "Pricing", d: "Packages of 12, 20 and 24 sessions, with current totals in the plans section. Custom plans quoted by enquiry." },
   { t: "Scheduling", d: "Arranged on WhatsApp around your time zone and preferred days." },
 ];
 
@@ -444,7 +440,7 @@ export const Route = createFileRoute("/private-online-yoga")({
           name: "Private Online Yoga Classes (1-on-1)",
           serviceType: "Online Private Yoga Session",
           description:
-            "Live 60-minute one-to-one online yoga sessions taught by the Yog Jivan teaching team. Matched teacher for continuity across beginner, intermediate and advanced practice. Standalone session US$25; packages of 12, 20 and 24 sessions available. Booking and scheduling arranged on WhatsApp.",
+            "Live 60-minute one-to-one online yoga sessions taught by the Yog Jivan teaching team. Matched teacher for continuity across beginner, intermediate and advanced practice. packages of 12, 20 and 24 sessions available. Booking and scheduling arranged on WhatsApp.",
           areaServed: "Worldwide",
           url: "/private-online-yoga",
         })),
@@ -467,11 +463,13 @@ export const Route = createFileRoute("/private-online-yoga")({
 
 function PrivateYogaPage() {
   const [selectedPlan, setSelectedPlan] = useState<string>("");
+  const [requestIntent, setRequestIntent] = useState<"demo" | "package">("demo");
   const pricingPhase = usePricingPhase();
   const plans = privatePlansFor(pricingPhase);
   const fromUSD = formatUSD(privatePackagesFor(pricingPhase)[0]?.totalUSD ?? PRIVATE_PRICING.packages[0].totalUSD);
 
   function handleSelectPlan(plan: string) {
+    setRequestIntent("package");
     setSelectedPlan(plan);
     const el = document.getElementById("private-enquiry");
     if (el) {
@@ -516,6 +514,8 @@ function PrivateYogaPage() {
           <a
             href="#private-enquiry"
             onClick={(e) => {
+              setRequestIntent("demo");
+              setSelectedPlan("");
               const el = document.getElementById("private-enquiry");
               if (el) {
                 e.preventDefault();
@@ -528,7 +528,7 @@ function PrivateYogaPage() {
             data-cta-location="private_yoga_hero"
             className="btn-ghost-gold"
           >
-            Enquire about private yoga
+            Request a free 60-minute private yoga demo
           </a>
           <a
             href={waHref("private")}
@@ -562,7 +562,7 @@ function PrivateYogaPage() {
             Compare private yoga plans
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground/80 md:text-base">
-            Choose one session to get started, or choose a 12-, 20- or 24-session plan if you want a regular practice.
+            Request a free 60-minute private yoga demo, or choose a paid 12-, 20- or 24-session plan for a regular practice.
             Each plan shows the full price and the price per session. If you need a different number of sessions, ask us about a custom plan.
           </p>
           <p className="mt-2 text-xs font-semibold text-[color:var(--gold)]">
@@ -576,22 +576,21 @@ function PrivateYogaPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="inline-block rounded-full bg-[color:var(--gold)]/15 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-wider text-[color:var(--gold)]">
-                  Single Session Rate
+                  Free demo request
                 </div>
                 <h3 className="mt-2 font-display text-xl text-foreground">
-                  Single private session · US$25 · 60 minutes
+                  Free 60-minute private yoga demo
                 </h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  The same single-session rate applies whether you are booking your first class or returning. Live 60-minute one-to-one video session shaped around you.
+                  Request received is not a confirmed booking. The Yog Jivan team confirms your time directly.
                 </p>
               </div>
               <a
-                href={waHref("private")}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#private-enquiry"
+                onClick={() => { setRequestIntent("demo"); setSelectedPlan(""); }}
                 className="btn-gold text-xs shrink-0 self-start sm:self-center"
               >
-                Enquire on WhatsApp &rarr;
+                Request a free 60-minute private yoga demo
               </a>
             </div>
           </div>
@@ -652,7 +651,7 @@ function PrivateYogaPage() {
           <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Practise alone or together</p>
             <p className="mt-1 text-sm font-medium text-foreground">
-              Solo from US$25 · Two adults US$36 total · Family from US$44 total
+              Private solo packages · Two adults US$36 total · Family from US$44 total
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               Standard single session reference rates. Every session is led by an experienced, certified Yog Jivan yoga teacher.
@@ -760,7 +759,7 @@ function PrivateYogaPage() {
                 Book private yoga online — matched teacher & personal schedule
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-foreground/85 md:text-base">
-                A standalone online session is US$25. Ask about schedule, packages or a custom plan.
+                Request a free 60-minute private yoga demo, or ask about paid packages or a custom plan.
                 Tell us your current level and goals; we will match you with a suitable teacher from the Yog Jivan team and confirm
                 scheduling directly.
               </p>
@@ -778,7 +777,7 @@ function PrivateYogaPage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-[color:var(--gold)]">—</span>
-                    <span><strong>Clear pricing:</strong> US$25 per standalone session; packages from US{fromUSD}. Times and weekly pacing agreed before you begin.</span>
+                    <span><strong>Clear pricing:</strong> Packages from US{fromUSD}. Times and weekly pacing agreed before you begin.</span>
                   </li>
                 </ul>
               </div>
@@ -789,7 +788,7 @@ function PrivateYogaPage() {
               </p>
             </div>
             <div className="order-1 lg:order-2">
-              <PrivateYogaEnquiryForm
+              <PrivateYogaEnquiryForm selectedIntent={requestIntent}
                 selectedPlan={selectedPlan}
                 onSelectPlan={setSelectedPlan}
               />
@@ -1191,7 +1190,7 @@ function PrivateYogaPage() {
               Start with a simple enquiry
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-foreground/85">
-              A standalone online session is US$25. Ask about schedule, packages or a custom plan. No payment is
+              Request a free 60-minute private yoga demo, or ask about paid packages or a custom plan. No payment is
               requested on this page.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">

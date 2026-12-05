@@ -17,7 +17,6 @@ const STUDIO = {
   ],
 };
 
-const privateOnlinePrice = `US${formatUSD(PRIVATE_PRICING.singleUSD)}`;
 const privateSessionMinutes = PRIVATE_PRICING.sessionMinutes;
 
 const PRIVATE_PERKS = [
@@ -41,8 +40,7 @@ export function Programs() {
           </h2>
           <p className="mt-5 text-muted-foreground md:text-lg">
             Explore studio group classes in the Hai Duong urban area, private one-to-one yoga and live small-group
-            online classes for up to 8 students. A standalone {privateSessionMinutes}-minute private online session
-            costs {privateOnlinePrice}. Ask us directly for studio rates.
+            online classes for up to 8 students. Private sessions last {privateSessionMinutes} minutes. Ask us directly for studio rates.
           </p>
         </div>
 
@@ -91,7 +89,7 @@ export function Programs() {
             <p className="mt-3 max-w-md text-sm text-muted-foreground">Bespoke sessions designed entirely around you, with a Yog Jivan teacher matched to your goals.</p>
 
             <div className="mt-8 rounded-2xl border border-[color:var(--gold)]/40 bg-[color:var(--onyx)]/60 p-6">
-              <div className="font-display text-2xl leading-none text-foreground">{privateOnlinePrice} / standalone online session</div>
+              <div className="font-display text-2xl leading-none text-foreground">12 sessions — {packagesFrom} total</div>
               <p className="mt-2 text-xs font-semibold text-[color:var(--gold)]">
                 Live private online yoga · {privateSessionMinutes} minutes
               </p>

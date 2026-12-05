@@ -216,6 +216,25 @@ describe("Rendered forms — actual component validation, submission wiring, out
 
   /* ---------------------------------------------------------------- PrivateYogaEnquiryForm */
   describe("2. PrivateYogaEnquiryForm (/private-online-yoga)", () => {
+    it("demo uses the existing mocked intake with distinct intent and no paid plan", async () => {
+      vi.mocked(submitLead).mockResolvedValueOnce({ outcome: "accepted" });
+      const { container } = render(<PrivateYogaEnquiryForm selectedIntent="demo" selectedPlan="12-Session Plan" />);
+      fireEvent.change(screen.getByPlaceholderText("Your full name"), { target: { value: "Demo Test" } });
+      const phone = container.querySelector('input[type="tel"]');
+      const level = container.querySelector('select[name="pv-level"]');
+      if (!phone || !level) throw new Error("Missing required controls");
+      fireEvent.change(phone, { target: { value: "12025550123" } });
+      fireEvent.change(level, { target: { value: "Complete Beginner" } });
+      fireEvent.click(screen.getByRole("button", { name: "Request a free 60-minute private yoga demo" }));
+      await waitFor(() => expect(submitLead).toHaveBeenCalledTimes(1));
+      const payload = vi.mocked(submitLead).mock.calls[0]?.[0];
+      expect(payload?.meta?.["funnel"]).toBe("private_yoga_demo");
+      expect(payload?.meta?.["plan_sessions"]).toBeNull();
+      expect(payload?.preferred_experience).toBe("Free 60-minute private online yoga demo request");
+      expect(payload?.status).toBe("submitted");
+      expect(JSON.stringify(mockGtag.mock.calls)).not.toContain("Demo Test");
+    });
+
     it("invalid data: displays errors in DOM and sends zero intake/analytics calls", async () => {
       render(<PrivateYogaEnquiryForm />);
 
@@ -491,8 +510,8 @@ describe("Rendered forms — actual component validation, submission wiring, out
         expect(
           plan.points.some(
             (pt) =>
-              pt.toLowerCase().includes("generally kept") &&
-              pt.toLowerCase().includes("continuity"),
+              pt.toLowerCase().includes("same matched teacher") &&
+              pt.toLowerCase().includes("agreed"),
           ),
         ).toBe(true);
       });

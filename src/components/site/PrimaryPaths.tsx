@@ -35,7 +35,7 @@ export function PrimaryPaths() {
             <p className="mt-1 text-sm italic text-[color:var(--gold)]">A practice built around you</p>
             <p className="mt-4 text-sm leading-relaxed text-foreground/85">
               A live {ONLINE_CLASS.durationMinutes}-minute one-to-one session with a matched Yog Jivan
-              teacher — your level, your goals, your schedule. A standalone online session is US$25.
+              teacher — your level, your goals, your schedule.
               Ask about schedule, packages or a custom plan.
             </p>
             <span className="mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--gold)]">

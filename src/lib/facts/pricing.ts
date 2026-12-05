@@ -41,7 +41,7 @@ export const STUDIO_PRICING_NOTE =
 
 /**
  * Private 1-on-1 online pricing.
- * Standalone US$25 / 60 min is permanent. Package totals depend on the pricing
+ * Standalone rate is retained for historical data, not public display. Package totals depend on the pricing
  * phase (owner-confirmed 2026-12-01): the December 2026 launch offer runs until
  * DECEMBER_OFFER_END_UTC_MS, then the regular package totals apply.
  * `packages` below = regular (post-December) totals; anything rendering package
@@ -101,11 +101,11 @@ export function perSessionUSD(totalUSD: number, sessions: number): string {
 }
 
 export const PRIVATE_ONLINE_SINGLE_SUMMARY =
-  `A standalone private online session costs US${formatUSD(PRIVATE_PRICING.singleUSD)} for ${PRIVATE_PRICING.sessionMinutes} minutes.`;
+  `Private online yoga sessions last ${PRIVATE_PRICING.sessionMinutes} minutes. Current package totals are listed on the private online yoga page.`;
 
 /** Timeless summary: package totals are time-aware and live on the private page only. */
 export const PRIVATE_ONLINE_PRICING_SUMMARY =
-  `Private 1-on-1 online yoga costs US${formatUSD(PRIVATE_PRICING.singleUSD)} for a standalone ${PRIVATE_PRICING.sessionMinutes}-minute session. Current totals for 12-, 20- and 24-session packages are shown on the private online yoga page. Custom plans remain available by enquiry.`;
+  `Private 1-on-1 online yoga sessions last ${PRIVATE_PRICING.sessionMinutes} minutes. Current totals for 12-, 20- and 24-session packages are shown on the private online yoga page. Custom plans remain available by enquiry.`;
 
 export const PRIVATE_ONLINE_PRICING_SUMMARY_VI =
-  `Yoga 1 kèm 1 online giá ${PRIVATE_PRICING.singleUSD} USD cho buổi lẻ ${PRIVATE_PRICING.sessionMinutes} phút. Giá hiện tại của các gói 12, 20 và 24 buổi được hiển thị trên trang yoga 1 kèm 1 online. Gói theo nhu cầu vẫn được báo giá khi bạn gửi yêu cầu.`;
+  `Mỗi buổi yoga 1 kèm 1 online kéo dài ${PRIVATE_PRICING.sessionMinutes} phút. Giá hiện tại của các gói 12, 20 và 24 buổi được hiển thị trên trang yoga 1 kèm 1 online. Gói theo nhu cầu vẫn được báo giá khi bạn gửi yêu cầu.`;

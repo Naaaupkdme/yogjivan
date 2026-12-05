@@ -18,7 +18,7 @@ export const FACTS: Fact[] = [
   { id: "group_price", title: "Live online group classes", url: "/online-yoga-classes",
     text: `Live online group membership: ${group}. Classes ${ONLINE_CLASS.durationMinutes} minutes, max ${ONLINE_CLASS.maxGroupSize} students, camera on, taught in ${ONLINE_CLASS.languages.join(", ")} on ${ONLINE_CLASS.platform}. Recordings for ${ONLINE_CLASS.recordings.windowHours} hours.` },
   { id: "private_price", title: "Private 1-on-1 online yoga", url: "/private-online-yoga",
-    text: `Private 1-on-1 online session: ${PRIVATE_PRICING.sessionMinutes} minutes, US$${PRIVATE_PRICING.singleUSD} per single session. 12, 20 and 24-session packages (current totals on the page). Custom plans by enquiry. Matched with a dedicated Yog Jivan teacher; scheduling on WhatsApp.` },
+    text: `Private 1-on-1 online session: ${PRIVATE_PRICING.sessionMinutes} minutes. 12, 20 and 24-session packages (current totals on the page). Custom plans by enquiry. Matched with a dedicated Yog Jivan teacher; scheduling on WhatsApp.` },
   { id: "couples_price", title: "Couples online yoga", url: "/online-couples-yoga",
     text: `Couples (2 people) private online: single session US$${shared.couples.singleUSD} total; 6, 12 and 24-session packages (current totals on the page).` },
   { id: "family_price", title: "Family online yoga", url: "/online-family-yoga",
@@ -76,9 +76,9 @@ export function priceAnswer(q: string, lang: HelpLang, nowMs: number = Date.now(
   const P = PRIVATE_PRICING, pk = privatePackagesFor(phase);
   const L = {
     private: {
-      EN: `Private 1-on-1 online (${P.sessionMinutes} min): US$${P.singleUSD} per session. Packages: ${pk.map((p) => `${p.sessions} sessions US$${p.totalUSD}`).join(", ")}${offerP}.`,
-      VI: `Yoga 1 kèm 1 online (${P.sessionMinutes} phút): ${P.singleUSD} USD/buổi. Gói: ${pk.map((p) => `${p.sessions} buổi ${p.totalUSD} USD`).join(", ")}${dec ? " (ưu đãi tháng 12, đến 23:59 31/12/2026 giờ Anh)" : ""}.`,
-      HI: `प्राइवेट 1-on-1 ऑनलाइन (${P.sessionMinutes} मिनट): US$${P.singleUSD} प्रति सेशन। पैकेज: ${pk.map((p) => `${p.sessions} सेशन US$${p.totalUSD}`).join(", ")}${offerP}।`,
+      EN: `Private 1-on-1 online (${P.sessionMinutes} min): Packages: ${pk.map((p) => `${p.sessions} sessions US$${p.totalUSD}`).join(", ")}${offerP}.`,
+      VI: `Yoga 1 kèm 1 online (${P.sessionMinutes} phút): Gói: ${pk.map((p) => `${p.sessions} buổi ${p.totalUSD} USD`).join(", ")}${dec ? " (ưu đãi tháng 12, đến 23:59 31/12/2026 giờ Anh)" : ""}.`,
+      HI: `प्राइवेट 1-on-1 ऑनलाइन (${P.sessionMinutes} मिनट): पैकेज: ${pk.map((p) => `${p.sessions} सेशन US$${p.totalUSD}`).join(", ")}${offerP}।`,
     },
     group: {
       EN: `Live online group membership: ${ONLINE_PLANS.map((p) => `${p.months} month${p.months > 1 ? "s" : ""} US$${p.priceUSD}`).join(", ")}.`,

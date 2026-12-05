@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { scrollBehavior } from "@/lib/motion";
+import { useState } from "react";
+import { PrivateYogaEnquiryForm } from "@/components/site/PrivateYogaEnquiryForm";
 import { HeroOfferStrip } from "@/components/site/HeroOfferStrip";
 import { PageHero } from "@/components/site/PageHero";
 import { ViSection, ViEnquiryCTA, ViPageNav } from "@/components/site/vi/ViParts";
@@ -20,7 +21,7 @@ const VI_PACKAGE_CARDS = [
 const CANONICAL = `${SITE_ORIGIN}/vi/yoga-1-kem-1-online`;
 const TITLE = "Yoga 1 Kèm 1 Online | Yog Jivan";
 const DESC =
-  "Tập yoga trực tuyến 1 kèm 1 với giáo viên Yog Jivan có chứng chỉ. Buổi lẻ 60 phút giá 25 USD. Xem các gói và gửi yêu cầu đặt lịch.";
+  "Tập yoga trực tuyến 1 kèm 1 với giáo viên Yog Jivan có chứng chỉ. Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút. Xem các gói và gửi yêu cầu đặt lịch.";
 
 export const Route = createFileRoute("/vi/yoga-1-kem-1-online")({
   head: () => ({
@@ -80,6 +81,8 @@ const STEPS = [
 ];
 
 function ViPrivate() {
+  const [selectedPlan, setSelectedPlan] = useState("");
+  const [intent, setIntent] = useState<"demo" | "package">("demo");
   const phase = usePricingPhase();
   const packages = privatePackagesFor(phase);
   return (
@@ -101,8 +104,8 @@ function ViPrivate() {
           <a href="#goi-tap" className="btn-gold">
             Xem các gói tập riêng
           </a>
-          <a href="#tu-van" className="btn-ghost-gold">
-            Gửi yêu cầu tập riêng
+          <a href="#tu-van" onClick={() => { setIntent("demo"); setSelectedPlan(""); }} className="btn-ghost-gold">
+            Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
           </a>
           <a
             href={CONTACT.zalo}
@@ -192,13 +195,13 @@ function ViPrivate() {
       <ViSection id="goi-tap" heading="Học phí và các gói buổi tập">
         <div className="rounded-2xl border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-5 md:p-6 mb-6">
           <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-[color:var(--gold)]">
-            Buổi tập riêng lẻ
+            Buổi trải nghiệm miễn phí
           </div>
           <h3 className="mt-2 font-display text-xl text-foreground">
-            Buổi yoga riêng 60 phút · 25 USD mỗi buổi
+            Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
           </h3>
           <p className="mt-1 text-sm text-foreground/80">
-            Mức giá mỗi buổi áp dụng cho cả buổi đầu và các buổi đặt lẻ tiếp theo.
+            Đội ngũ Yog Jivan sẽ xác nhận thời gian với bạn. Gửi yêu cầu không tự động xác nhận lịch.
           </p>
         </div>
 
@@ -208,7 +211,6 @@ function ViPrivate() {
           {VI_PACKAGE_CARDS.map((card) => {
             const p = packages.find((x) => x.sessions === card.sessions);
             if (!p) return null;
-            const single = PRIVATE_PRICING.singleUSD * p.sessions;
             return (
               <div
                 key={card.sessions}
@@ -228,14 +230,11 @@ function ViPrivate() {
                       ({p.sessions} buổi · {perSessionUSD(p.totalUSD, p.sessions).replace(".", ",")} USD/buổi)
                     </span>
                   </div>
-                  {phase === "regular" && (
-                    <p className="mt-1 text-xs text-[color:var(--gold)]">Tiết kiệm {single - p.totalUSD} USD so với đặt lẻ từng buổi</p>
-                  )}
+                  <p className="mt-2 text-xs text-muted-foreground">60 phút/buổi · Cùng giáo viên đã ghép; điều chỉnh lịch hoặc giáo viên được trao đổi với bạn.</p>
                 </div>
                 <a
-                  href={CONTACT.zalo}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#tu-van"
+                  onClick={() => { setIntent("package"); setSelectedPlan(`${card.sessions}-Session Plan`); }}
                   className={
                     card.featured
                       ? "mt-4 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-3 py-2 text-xs font-semibold text-black"
@@ -289,10 +288,9 @@ function ViPrivate() {
 
       <div id="tu-van" className="scroll-mt-28" tabIndex={-1}>
         <div id="tu-van-form" className="scroll-mt-28" />
-        <ViEnquiryCTA
-          heading="Nhận tư vấn buổi tập riêng"
-          body="Buổi lẻ trực tuyến 60 phút giá 25 USD. Nhắn Zalo cho đội ngũ Yog Jivan để hỏi về lịch tập, gói tập hoặc phương án theo nhu cầu. Chúng tôi sẽ ghép giáo viên phù hợp và hỗ trợ bạn trực tiếp."
-        />
+        <div className="container-luxe py-8 max-w-2xl">
+          <PrivateYogaEnquiryForm lang="VI" selectedIntent={intent} selectedPlan={selectedPlan} onSelectPlan={setSelectedPlan} />
+        </div>
       </div>
 
       <ViPageNav current="/vi/yoga-1-kem-1-online" />
