@@ -20,6 +20,7 @@ export type Database = {
           name: string
           owner: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           name: string
@@ -45,6 +46,7 @@ export type Database = {
           telegram_enabled: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           dispatch_token?: string
           fingerprint_key?: string
@@ -82,6 +84,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -114,6 +117,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -142,6 +146,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -164,6 +169,7 @@ export type Database = {
           day: string
           outcome: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day: string
@@ -182,6 +188,7 @@ export type Database = {
           day: string
           ip_hash: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day: string
@@ -211,6 +218,7 @@ export type Database = {
           reviewed_at: string | null
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           has_contact?: boolean
@@ -252,6 +260,7 @@ export type Database = {
           created_at: string
           feedback_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_at?: string
           contact: string
@@ -286,6 +295,7 @@ export type Database = {
           telegram_chat_id: string
           telegram_user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -344,6 +354,7 @@ export type Database = {
           telegram_status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           crm_lead_id: string
@@ -419,6 +430,7 @@ export type Database = {
           session_fp: string | null
           source: string | null
         }
+        ComputedFields: never
         Insert: {
           contact_fps?: string[]
           created_at?: string
@@ -465,6 +477,7 @@ export type Database = {
           ip_fp: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           blocked_until: string
           created_at?: string
@@ -513,6 +526,7 @@ export type Database = {
           whatsapp: string
           whatsapp_full_number: string | null
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           archived_at?: string | null
@@ -526,7 +540,7 @@ export type Database = {
           experience_level?: string | null
           goals?: string[] | null
           health_notes?: string | null
-          health_present?: boolean | null
+          health_present?: never
           health_tags?: string[] | null
           id?: string
           meta?: Json | null
@@ -557,7 +571,7 @@ export type Database = {
           experience_level?: string | null
           goals?: string[] | null
           health_notes?: string | null
-          health_present?: boolean | null
+          health_present?: never
           health_tags?: string[] | null
           id?: string
           meta?: Json | null
@@ -585,6 +599,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -624,6 +639,7 @@ export type Database = {
           utm_source: string | null
           utm_term: string | null
         }
+        ComputedFields: never
         Insert: {
           consent?: string | null
           created_at?: string
@@ -729,7 +745,10 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -740,9 +759,15 @@ export type Database = {
         Args: { p_global_cap: number; p_ip_hash: string; p_user_cap: number }
         Returns: string
       }
-      lead_outbox_arm_retry: { Args: never; Returns: undefined }
-      lead_outbox_retry_tick: { Args: never; Returns: undefined }
-      lead_outbox_wake: { Args: never; Returns: undefined }
+      lead_outbox_arm_retry: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      lead_outbox_retry_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      lead_outbox_wake: { Args: Record<PropertyKey, never>; Returns: undefined }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -760,7 +785,10 @@ export type Database = {
           read_ct: number
         }[]
       }
-      recover_lead_outbox_leases: { Args: never; Returns: undefined }
+      recover_lead_outbox_leases: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       release_automation_lock: {
         Args: { p_name: string; p_owner: string }
         Returns: undefined
