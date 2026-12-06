@@ -8,7 +8,7 @@ import { SearchablePhoneInput } from "@/components/site/SearchablePhoneInput";
 import { LeadGuardFields } from "@/components/site/LeadGuardFields";
 import { waHref } from "@/lib/wa";
 import { CONTACT } from "@/lib/facts/contact";
-import { captureAttribution, detectMarket, type Attribution } from "@/lib/attribution";
+import { captureAttribution, detectMarket, leadAttributionMeta, onConsentAttributionSync, type Attribution } from "@/lib/attribution";
 import { useLeadSubmission, getTimezone } from "@/lib/leads/form-submission";
 
 import { organizerNotesSchema, ORGANIZER_NOTES_MAX } from "@/lib/leads/enquiry-notes";
@@ -79,6 +79,7 @@ export function CorporateEnquiryForm({
       const userLang = (navigator.language || "").toLowerCase();
       if (userLang.includes("vi")) setCountry("vn");
     }
+    return onConsentAttributionSync(setAttribution);
   }, []);
 
   function handleCountryChange(newIso: string) {
@@ -128,8 +129,7 @@ export function CorporateEnquiryForm({
           headcount: data.headcount,
           format: data.format,
           timing: data.timing || null,
-          utm_source: attribution.utm_source ?? null,
-          utm_medium: attribution.utm_medium ?? null,
+          ...leadAttributionMeta(attribution),
         },
       }),
       onSuccess: () => {

@@ -8,7 +8,7 @@ import type { CountryIso2 } from "react-international-phone";
 import { SearchablePhoneInput } from "@/components/site/SearchablePhoneInput";
 import { LeadGuardFields } from "@/components/site/LeadGuardFields";
 import { waHref } from "@/lib/wa";
-import { captureAttribution, detectMarket, type Attribution } from "@/lib/attribution";
+import { captureAttribution, detectMarket, leadAttributionMeta, onConsentAttributionSync, type Attribution } from "@/lib/attribution";
 import { useLeadSubmission, getTimezone } from "@/lib/leads/form-submission";
 import {
   SHARED_LANGUAGES,
@@ -112,6 +112,7 @@ export function SharedYogaEnquiryForm({
     setAttribution(a);
     const market = detectMarket(a);
     if (market && SUPPORTED_ISO2.has(market)) setCountry(market as CountryIso2);
+    return onConsentAttributionSync(setAttribution);
   }, []);
 
   useEffect(() => {
@@ -226,9 +227,7 @@ export function SharedYogaEnquiryForm({
             participant_count: data.participants,
             preferred_plan: data.plan || null,
             preferred_language: data.language || null,
-            utm_source: attribution.utm_source ?? null,
-            utm_medium: attribution.utm_medium ?? null,
-            utm_campaign: attribution.utm_campaign ?? null,
+            ...leadAttributionMeta(attribution),
           },
         }),
         onSuccess: () => {

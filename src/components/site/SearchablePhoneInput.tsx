@@ -12,6 +12,7 @@ type Props = {
   placeholder?: string;
   name?: string;
   ariaLabel?: string;
+  lang?: "EN" | "VI";
 };
 
 export function SearchablePhoneInput({
@@ -21,7 +22,9 @@ export function SearchablePhoneInput({
   placeholder = "912 345 678",
   name = "whatsapp",
   ariaLabel = "WhatsApp number",
+  lang = "EN",
 }: Props) {
+  const vi = lang === "VI";
   const { inputValue, country, setCountry, handlePhoneValueChange, inputRef } = usePhoneInput({
     defaultCountry,
     value,
@@ -99,7 +102,7 @@ export function SearchablePhoneInput({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          aria-label={`+${country.dialCode}, select country`}
+          aria-label={`+${country.dialCode}, ${vi ? "chọn quốc gia" : "select country"}`}
           aria-haspopup="listbox"
           aria-expanded={open}
           className="flex items-center gap-2 rounded-l-[1rem] border-r border-white/10 px-3 py-3 text-sm hover:bg-white/[0.03]"
@@ -132,13 +135,13 @@ export function SearchablePhoneInput({
               ref={searchRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search country or code…"
+              placeholder={vi ? "Tìm quốc gia hoặc mã vùng…" : "Search country or code…"}
               className="flex-1 bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
             />
           </div>
           <ul role="listbox" className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 && (
-              <li className="px-3 py-3 text-xs text-muted-foreground">No matches</li>
+              <li className="px-3 py-3 text-xs text-muted-foreground">{vi ? "Không tìm thấy" : "No matches"}</li>
             )}
             {filtered.map((c) => {
               const active = c.iso2 === country.iso2;

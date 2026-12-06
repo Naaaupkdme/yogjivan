@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Check, MessageCircle, ShieldCheck, Loader2, ArrowRight } from "lucide-react";
@@ -10,7 +10,7 @@ import { leadErrorMessage } from "@/lib/leads";
 import { LeadGuardFields } from "@/components/site/LeadGuardFields";
 import { waHref } from "@/lib/wa";
 import { trackFormStart } from "@/lib/analytics";
-import { captureAttribution, detectMarket, type Attribution } from "@/lib/attribution";
+import { captureAttribution, detectMarket, leadAttributionMeta, onConsentAttributionSync, type Attribution } from "@/lib/attribution";
 import { useLeadSubmission, getTimezone } from "@/lib/leads/form-submission";
 import {
   PRIVATE_PLAN_OPTIONS,
@@ -35,32 +35,59 @@ const FOCUS = [
   "Not Sure — Please Advise",
 ];
 
-const schema = z.object({
-  name: z.string().trim().min(2, "Please share your full name").max(120),
-  whatsapp: z.string().trim().min(6, "Please share a valid WhatsApp number").max(40),
-  level: z.string().min(1, "Please choose your current level"),
-  plan: z
-    .enum(ALL_ACCEPTED_PRIVATE_PLANS, {
-      errorMap: () => ({ message: "Please select a valid session plan" }),
-    })
-    .or(z.literal(""))
-    .optional(),
-  language: z
-    .enum(PRIVATE_LANGUAGE_OPTIONS, {
-      errorMap: () => ({ message: "Please select a valid language preference" }),
-    })
-    .or(z.literal(""))
-    .optional(),
-  email: z
-    .string()
-    .trim()
-    .email("Please share a valid email")
-    .max(200)
-    .optional()
-    .or(z.literal("")),
-  time: z.string().max(80).optional(),
-  focus: z.string().max(80).optional(),
-});
+const VI_OPTION_LABELS: Record<string, string> = {
+  "Complete Beginner": "Người mới bắt đầu hoàn toàn",
+  "Some Yoga Experience": "Đã có chút kinh nghiệm yoga",
+  "Regular or Advanced Practitioner": "Tập đều đặn hoặc trình độ nâng cao",
+  Morning: "Buổi sáng",
+  Afternoon: "Buổi chiều",
+  Evening: "Buổi tối",
+  Flexible: "Linh hoạt",
+  "Foundations & Alignment": "Nền tảng & Căn chỉnh tư thế",
+  "Flexibility & Mobility": "Độ dẻo dai & Linh hoạt khớp",
+  "Strength & Balance": "Sức mạnh & Thăng bằng",
+  "Advanced Practice": "Luyện tập nâng cao",
+  "Breathwork & Relaxation": "Kỹ thuật thở & Thư giãn",
+  "Not Sure — Please Advise": "Chưa rõ — hãy tư vấn giúp tôi",
+  "12-Session Plan": "Gói 12 buổi",
+  "20-Session Plan": "Gói 20 buổi",
+  "24-Session Plan": "Gói 24 buổi",
+  "Custom Sessions": "Số buổi tùy chỉnh",
+  "Not sure — help me choose": "Chưa chắc — hãy tư vấn giúp tôi",
+  English: "Tiếng Anh",
+  Vietnamese: "Tiếng Việt",
+  Hindi: "Tiếng Hindi",
+  "Flexible / Any": "Linh hoạt / Ngôn ngữ nào cũng được",
+};
+
+function createSchema(vi: boolean) {
+  return z.object({
+    name: z.string().trim().min(2, vi ? "Vui lòng nhập họ và tên của bạn" : "Please share your full name").max(120),
+    whatsapp: z.string().trim().min(6, vi ? "Vui lòng nhập số WhatsApp hợp lệ" : "Please share a valid WhatsApp number").max(40),
+    level: z.string().min(1, vi ? "Vui lòng chọn trình độ hiện tại của bạn" : "Please choose your current level"),
+    plan: z
+      .enum(ALL_ACCEPTED_PRIVATE_PLANS, {
+        errorMap: () => ({ message: vi ? "Vui lòng chọn gói buổi tập hợp lệ" : "Please select a valid session plan" }),
+      })
+      .or(z.literal(""))
+      .optional(),
+    language: z
+      .enum(PRIVATE_LANGUAGE_OPTIONS, {
+        errorMap: () => ({ message: vi ? "Vui lòng chọn ngôn ngữ mong muốn hợp lệ" : "Please select a valid language preference" }),
+      })
+      .or(z.literal(""))
+      .optional(),
+    email: z
+      .string()
+      .trim()
+      .email(vi ? "Vui lòng nhập địa chỉ email hợp lệ" : "Please share a valid email")
+      .max(200)
+      .optional()
+      .or(z.literal("")),
+    time: z.string().max(80).optional(),
+    focus: z.string().max(80).optional(),
+  });
+}
 
 type FormState = {
   name: string;
@@ -102,6 +129,21 @@ const NEXT_STEPS = [
   },
 ];
 
+const NEXT_STEPS_VI = [
+  {
+    title: "Chúng tôi xem yêu cầu của bạn",
+    body: "Đội ngũ xem xét trình độ hiện tại, mục tiêu luyện tập và khung giờ phù hợp với bạn.",
+  },
+  {
+    title: "Chúng tôi ghép giáo viên phù hợp",
+    body: "Bạn được ghép với một giáo viên Yog Jivan phù hợp với trình độ và mục tiêu, và cùng thống nhất với bạn.",
+  },
+  {
+    title: "Buổi tập 1 kèm 1 trực tiếp đầu tiên",
+    body: "Giáo viên đã ghép hướng dẫn buổi tập trực tiếp 60 phút, và các buổi sau thường giữ cùng giáo viên để nối tiếp tiến trình.",
+  },
+];
+
 export type PrivateYogaEnquiryFormProps = {
   selectedPlan?: string;
   selectedIntent?: "demo" | "package";
@@ -115,6 +157,8 @@ export function PrivateYogaEnquiryForm({
   lang = "EN",
   onSelectPlan,
 }: PrivateYogaEnquiryFormProps = {}) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const suppressFocusTrackRef = useRef(false);
   const [form, setForm] = useState<FormState>(() => ({
     ...empty,
     plan: selectedPlan || "",
@@ -140,6 +184,7 @@ export function PrivateYogaEnquiryForm({
     setAttribution(a);
     const market = detectMarket(a);
     if (market && SUPPORTED_ISO2.has(market)) setCountry(market as CountryIso2);
+    return onConsentAttributionSync(setAttribution);
   }, []);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -150,13 +195,31 @@ export function PrivateYogaEnquiryForm({
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
-    const parsed = schema.safeParse(form);
+    const parsed = createSchema(vi).safeParse(form);
     if (!parsed.success) {
       const next: typeof errors = {};
       parsed.error.issues.forEach((i) => {
         next[i.path[0] as keyof FormState] = i.message;
       });
       setErrors(next);
+      const firstKey = parsed.error.issues[0]?.path[0];
+      if (typeof firstKey === "string") {
+        const targetName = firstKey === "whatsapp" ? "pv-whatsapp" : `pv-${firstKey}`;
+        window.requestAnimationFrame(() => {
+          const el = formRef.current?.querySelector<HTMLElement>(`[id="${targetName}"], [name="${targetName}"]`);
+          if (el) {
+            suppressFocusTrackRef.current = true;
+            try {
+              el.focus({ preventScroll: true });
+            } finally {
+              suppressFocusTrackRef.current = false;
+            }
+            if (typeof el.scrollIntoView === "function") {
+              el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }
+        });
+      }
       return;
     }
     setErrors({});
@@ -205,29 +268,7 @@ export function PrivateYogaEnquiryForm({
               timezone: getTimezone(),
               plan_sessions: intent === "demo" ? null : validatedPlan,
               preferred_language: validatedLanguage,
-              utm_source: attribution.utm_source ?? null,
-              utm_medium: attribution.utm_medium ?? null,
-              utm_campaign: attribution.utm_campaign ?? null,
-              utm_term: attribution.utm_term ?? null,
-              utm_content: attribution.utm_content ?? null,
-              utm_id: attribution.utm_id ?? null,
-              campaign_id: attribution.campaign_id ?? null,
-              adset_id: attribution.adset_id ?? null,
-              ad_id: attribution.ad_id ?? null,
-              placement: attribution.placement ?? null,
-              keyword: attribution.keyword ?? null,
-              matchtype: attribution.matchtype ?? null,
-              device: attribution.device ?? null,
-              gclid: attribution.gclid ?? null,
-              gbraid: attribution.gbraid ?? null,
-              wbraid: attribution.wbraid ?? null,
-              fbclid: attribution.fbclid ?? null,
-              ttclid: attribution.ttclid ?? null,
-              msclkid: attribution.msclkid ?? null,
-              li_fat_id: attribution.li_fat_id ?? null,
-              referrer_host: attribution.referrer_host ?? null,
-              landing_first_touch: attribution.landing_path ?? null,
-              first_touch_at: attribution.captured_at ?? null,
+              ...leadAttributionMeta(attribution, true),
             },
           };
         },
@@ -237,7 +278,7 @@ export function PrivateYogaEnquiryForm({
         },
         onError: (err) => {
           console.error(err);
-          toast.error(leadErrorMessage(err));
+          toast.error(leadErrorMessage(err, lang));
         },
       });
     } catch {
@@ -261,7 +302,7 @@ export function PrivateYogaEnquiryForm({
         </div>
 
         <ol className="mt-6 space-y-4 text-left">
-          {NEXT_STEPS.map((s, i) => (
+          {(vi ? NEXT_STEPS_VI : NEXT_STEPS).map((s, i) => (
             <li key={s.title} className="flex gap-4">
               <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[color:var(--gold)]/40 bg-[color:var(--gold)]/10 text-[0.7rem] font-semibold text-[color:var(--gold)]">
                 {i + 1}
@@ -282,14 +323,14 @@ export function PrivateYogaEnquiryForm({
             data-cta-location="private_yoga_success"
             className="btn-gold justify-center"
           >
-            <MessageCircle className="h-4 w-4" /> Message us on WhatsApp
+            <MessageCircle className="h-4 w-4" /> {vi ? "Nhắn cho chúng tôi qua WhatsApp" : "Message us on WhatsApp"}
           </a>
           <Link
-            to="/online-yoga-classes"
+            to={vi ? "/vi/lop-yoga-online" : "/online-yoga-classes"}
             data-cta-location="private_yoga_success"
             className="btn-ghost-gold justify-center"
           >
-            Compare live group classes <ArrowRight className="h-4 w-4" />
+            {vi ? "Xem các lớp nhóm trực tiếp" : "Compare live group classes"} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
@@ -298,10 +339,17 @@ export function PrivateYogaEnquiryForm({
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
-      onFocusCapture={() => trackFormStart(FORM_ID)}
+      onFocusCapture={() => {
+        if (suppressFocusTrackRef.current) {
+          suppressFocusTrackRef.current = false;
+          return;
+        }
+        trackFormStart(FORM_ID);
+      }}
       data-cta-location="private_yoga_form"
-      className="glass-luxe rounded-[1.5rem] p-6 sm:p-8"
+      className="glass-luxe scroll-mb-24 rounded-[1.5rem] p-6 sm:p-8"
       noValidate
     >
       <LeadGuardFields />
@@ -327,7 +375,7 @@ export function PrivateYogaEnquiryForm({
           value={form.name}
           onChange={(v) => update("name", v)}
           error={errors.name}
-          placeholder="Your full name"
+          placeholder={vi ? "Họ và tên của bạn" : "Your full name"}
           name="pv-name"
           autoComplete="name"
         />
@@ -345,7 +393,8 @@ export function PrivateYogaEnquiryForm({
             defaultCountry={country}
             placeholder="912 345 678"
             name="pv-whatsapp"
-            ariaLabel="WhatsApp number"
+            ariaLabel={vi ? "Số WhatsApp" : "WhatsApp number"}
+            lang={lang}
           />
           {errors.whatsapp && <p className="mt-1.5 text-xs text-red-300">{errors.whatsapp}</p>}
         </div>
@@ -356,8 +405,9 @@ export function PrivateYogaEnquiryForm({
           onChange={(v) => update("level", v)}
           error={errors.level}
           options={LEVELS}
+          getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
           name="pv-level"
-          placeholder="Choose one"
+          placeholder={vi ? "Chọn một mục" : "Choose one"}
         />
 
         {intent === "package" && <Select
@@ -368,8 +418,9 @@ export function PrivateYogaEnquiryForm({
             onSelectPlan?.(v);
           }}
           options={PRIVATE_PLAN_OPTIONS}
+          getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
           name="pv-plan"
-          placeholder="Choose a plan (optional)"
+          placeholder={vi ? "Chọn gói (không bắt buộc)" : "Choose a plan (optional)"}
           error={errors.plan}
         />}
 
@@ -378,8 +429,9 @@ export function PrivateYogaEnquiryForm({
           value={form.language}
           onChange={(v) => update("language", v)}
           options={PRIVATE_LANGUAGE_OPTIONS}
+          getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
           name="pv-language"
-          placeholder="Choose language (optional)"
+          placeholder={vi ? "Chọn ngôn ngữ (không bắt buộc)" : "Choose language (optional)"}
           error={errors.language}
         />
 
@@ -388,8 +440,9 @@ export function PrivateYogaEnquiryForm({
           value={form.time}
           onChange={(v) => update("time", v)}
           options={TIMES}
+          getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
           name="pv-time"
-          placeholder="Any time works (scheduled in your time zone)"
+          placeholder={vi ? "Khung giờ nào cũng phù hợp (theo múi giờ của bạn)" : "Any time works (scheduled in your time zone)"}
         />
 
         <Field
@@ -397,7 +450,7 @@ export function PrivateYogaEnquiryForm({
           value={form.email}
           onChange={(v) => update("email", v)}
           error={errors.email}
-          placeholder="you@example.com"
+          placeholder={vi ? "ban@example.com" : "you@example.com"}
           name="pv-email"
           type="email"
           autoComplete="email"
@@ -408,8 +461,9 @@ export function PrivateYogaEnquiryForm({
           value={form.focus}
           onChange={(v) => update("focus", v)}
           options={FOCUS}
+          getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
           name="pv-focus"
-          placeholder="Choose one"
+          placeholder={vi ? "Chọn một mục" : "Choose one"}
         />
       </div>
 
@@ -475,6 +529,7 @@ function Select({
   onChange,
   error,
   options,
+  getLabel,
   name,
   placeholder,
 }: {
@@ -483,6 +538,7 @@ function Select({
   onChange: (v: string) => void;
   error?: string;
   options: readonly string[];
+  getLabel?: (option: string) => string;
   name: string;
   placeholder: string;
 }) {
@@ -505,7 +561,7 @@ function Select({
         <option value="">{placeholder}</option>
         {options.map((o) => (
           <option key={o} value={o} className="bg-[color:var(--onyx)]">
-            {o}
+            {getLabel ? getLabel(o) : o}
           </option>
         ))}
       </select>

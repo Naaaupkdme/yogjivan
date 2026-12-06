@@ -5,13 +5,19 @@ import { CONTACT } from "@/lib/facts/contact";
 import { ZaloIcon } from "@/components/icons/ZaloIcon";
 import { VI_LABELS } from "@/lib/local-contact";
 import { isViPath } from "@/lib/locale-routes";
-import { PRIVATE_ROUTE, scrollToEnquiry, useEnquiryInView } from "@/components/site/EnquiryScroll";
+import {
+  PRIVATE_ROUTE,
+  scrollToEnquiry,
+  scrollToSection,
+  useEnquiryInView,
+  useMobileStickySuppressed,
+} from "@/components/site/EnquiryScroll";
 import { waHref, waIntentForPath } from "@/lib/wa";
 
 const BTN =
-  "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-3 py-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-black";
+  "inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-3 py-3 text-center text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.18em] text-black max-[360px]:px-2 max-[360px]:text-[0.64rem] max-[360px]:tracking-[0.08em]";
 const BTN_GHOST =
-  "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-foreground";
+  "inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-center text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.18em] text-foreground max-[360px]:px-2 max-[360px]:text-[0.64rem] max-[360px]:tracking-[0.08em]";
 
 const SHELL =
   "mx-3 mb-3 grid grid-cols-2 gap-2 rounded-2xl border border-[color:var(--gold)]/30 bg-black/55 p-2 backdrop-blur-xl shadow-[0_18px_50px_-12px_rgba(0,0,0,0.6),0_0_24px_-8px_color-mix(in_oklab,var(--gold)_55%,transparent)]";
@@ -47,13 +53,12 @@ const PAGE_PRIMARY_CTA: Record<string, { targetId: string; label: string }> = {
 export function MobileStickyCTA() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const clean = pathname.replace(/\/+$/, "") || "/";
-  const isPrivate = clean === PRIVATE_ROUTE;
   const isVi = isViPath(clean);
-  const enquiryInView = useEnquiryInView();
+  const suppressed = useMobileStickySuppressed(clean);
 
-  // On the private yoga page the sticky bar steps aside once the enquiry form
-  // is on screen, so it never covers the fields being filled in.
-  if (isPrivate && enquiryInView) return null;
+  // Step aside whenever any inline enquiry/consultation form is on screen, a
+  // form field has focus, or the mobile soft keyboard reduces viewport height.
+  if (suppressed) return null;
 
   if (isVi) {
     const sec = viSecondary(clean);
@@ -74,10 +79,21 @@ export function MobileStickyCTA() {
             aria-label="Nhắn tin cho đội ngũ Yog Jivan qua Zalo"
             className={BTN}
           >
-            <ZaloIcon className="h-3.5 w-3.5" /> {VI_LABELS.chat}
+            <ZaloIcon className="h-3.5 w-3.5 shrink-0" /> {VI_LABELS.chat}
           </a>
-          <a href={sec.href} data-cta-location={sec.loc} className={BTN_GHOST}>
-            <sec.Icon className="h-3.5 w-3.5 text-[color:var(--gold)]" /> {sec.label}
+          <a
+            href={sec.href}
+            onClick={(e) => {
+              if (!sec.href.startsWith("#")) return;
+              const targetId = sec.href.slice(1);
+              if (!document.getElementById(targetId)) return;
+              e.preventDefault();
+              scrollToSection(targetId, sec.href);
+            }}
+            data-cta-location={sec.loc}
+            className={BTN_GHOST}
+          >
+            <sec.Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--gold)]" /> {sec.label}
           </a>
         </div>
       </div>
@@ -110,7 +126,7 @@ export function MobileStickyCTA() {
             aria-label={`Go to ${PAGE_PRIMARY_CTA[clean].label} section`}
             className={BTN}
           >
-            <ArrowDown className="h-3.5 w-3.5" /> {PAGE_PRIMARY_CTA[clean].label}
+            <ArrowDown className="h-3.5 w-3.5 shrink-0" /> {PAGE_PRIMARY_CTA[clean].label}
           </button>
         ) : (
           // Route to the consultation form on /contact — a bare "#consultation"
@@ -122,7 +138,7 @@ export function MobileStickyCTA() {
             aria-label="Book a free trial yoga session"
             className={BTN}
           >
-            <Sparkles className="h-3.5 w-3.5" /> Book Free Trial
+            <Sparkles className="h-3.5 w-3.5 shrink-0" /> Book Free Trial
           </Link>
         )}
         <a
@@ -133,7 +149,7 @@ export function MobileStickyCTA() {
           aria-label="Open WhatsApp chat with Yog Jivan"
           className={BTN_GHOST}
         >
-          <MessageCircle className="h-3.5 w-3.5 text-[#25D366]" /> WhatsApp
+          <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#25D366]" /> WhatsApp
         </a>
       </div>
     </div>

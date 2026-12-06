@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
+import { scrollToSection } from "@/components/site/EnquiryScroll";
 import { PrivateYogaEnquiryForm } from "@/components/site/PrivateYogaEnquiryForm";
 import { HeroOfferStrip } from "@/components/site/HeroOfferStrip";
 import { PageHero } from "@/components/site/PageHero";
@@ -85,6 +86,19 @@ function ViPrivate() {
   const [intent, setIntent] = useState<"demo" | "package">("demo");
   const phase = usePricingPhase();
   const packages = privatePackagesFor(phase);
+
+  function openTuVan(
+    e: MouseEvent<HTMLAnchorElement>,
+    nextIntent?: "demo" | "package",
+    nextPlan?: string,
+  ) {
+    if (nextIntent) setIntent(nextIntent);
+    if (nextPlan !== undefined) setSelectedPlan(nextPlan);
+    if (typeof document !== "undefined" && document.getElementById("tu-van")) {
+      e.preventDefault();
+      scrollToSection("tu-van");
+    }
+  }
   return (
     <>
       <PageHero
@@ -104,7 +118,7 @@ function ViPrivate() {
           <a href="#goi-tap" className="btn-gold">
             Xem các gói tập riêng
           </a>
-          <a href="#tu-van" onClick={() => { setIntent("demo"); setSelectedPlan(""); }} className="btn-ghost-gold">
+          <a href="#tu-van" onClick={(e) => openTuVan(e, "demo", "")} className="btn-ghost-gold">
             Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
           </a>
           <a
@@ -135,7 +149,7 @@ function ViPrivate() {
             Ngôn ngữ giảng dạy: Tiếng Anh, Tiếng Việt, Tiếng Hindi
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <a href="#tu-van" className="btn-ghost-gold text-xs py-2 px-3 inline-flex items-center">
+            <a href="#tu-van" onClick={(e) => openTuVan(e)} className="btn-ghost-gold text-xs py-2 px-3 inline-flex items-center">
               Hỏi về lịch dạy của giáo viên
             </a>
           </div>
@@ -194,15 +208,26 @@ function ViPrivate() {
 
       <ViSection id="goi-tap" heading="Học phí và các gói buổi tập">
         <div className="rounded-2xl border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-5 md:p-6 mb-6">
-          <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-[color:var(--gold)]">
-            Buổi trải nghiệm miễn phí
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-[color:var(--gold)]">
+                Buổi trải nghiệm miễn phí
+              </div>
+              <h3 className="mt-2 font-display text-xl text-foreground">
+                Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
+              </h3>
+              <p className="mt-1 text-sm text-foreground/80">
+                Đội ngũ Yog Jivan sẽ xác nhận thời gian với bạn. Gửi yêu cầu không tự động xác nhận lịch.
+              </p>
+            </div>
+            <a
+              href="#tu-van"
+              onClick={(e) => openTuVan(e, "demo", "")}
+              className="btn-gold text-xs shrink-0 self-start sm:self-center"
+            >
+              Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
+            </a>
           </div>
-          <h3 className="mt-2 font-display text-xl text-foreground">
-            Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
-          </h3>
-          <p className="mt-1 text-sm text-foreground/80">
-            Đội ngũ Yog Jivan sẽ xác nhận thời gian với bạn. Gửi yêu cầu không tự động xác nhận lịch.
-          </p>
         </div>
 
         <DecemberOfferNote variant="private" lang="VI" />
@@ -234,7 +259,7 @@ function ViPrivate() {
                 </div>
                 <a
                   href="#tu-van"
-                  onClick={() => { setIntent("package"); setSelectedPlan(`${card.sessions}-Session Plan`); }}
+                  onClick={(e) => openTuVan(e, "package", `${card.sessions}-Session Plan`)}
                   className={
                     card.featured
                       ? "mt-4 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-3 py-2 text-xs font-semibold text-black"
@@ -286,9 +311,9 @@ function ViPrivate() {
         </p>
       </ViSection>
 
-      <div id="tu-van" className="scroll-mt-28" tabIndex={-1}>
+      <div id="tu-van" className="scroll-mt-28 scroll-pb-24" tabIndex={-1}>
         <div id="tu-van-form" className="scroll-mt-28" />
-        <div className="container-luxe py-8 max-w-2xl">
+        <div className="container-luxe pt-8 pb-24 sm:pb-8 max-w-2xl">
           <PrivateYogaEnquiryForm lang="VI" selectedIntent={intent} selectedPlan={selectedPlan} onSelectPlan={setSelectedPlan} />
         </div>
       </div>
