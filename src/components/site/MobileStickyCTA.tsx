@@ -5,7 +5,13 @@ import { CONTACT } from "@/lib/facts/contact";
 import { ZaloIcon } from "@/components/icons/ZaloIcon";
 import { VI_LABELS } from "@/lib/local-contact";
 import { isViPath } from "@/lib/locale-routes";
-import { PRIVATE_ROUTE, scrollToEnquiry, useEnquiryInView, useMobileStickySuppressed } from "@/components/site/EnquiryScroll";
+import {
+  PRIVATE_ROUTE,
+  scrollToEnquiry,
+  scrollToSection,
+  useEnquiryInView,
+  useMobileStickySuppressed,
+} from "@/components/site/EnquiryScroll";
 import { waHref, waIntentForPath } from "@/lib/wa";
 
 const BTN =
@@ -75,7 +81,18 @@ export function MobileStickyCTA() {
           >
             <ZaloIcon className="h-3.5 w-3.5 shrink-0" /> {VI_LABELS.chat}
           </a>
-          <a href={sec.href} data-cta-location={sec.loc} className={BTN_GHOST}>
+          <a
+            href={sec.href}
+            onClick={(e) => {
+              if (!sec.href.startsWith("#")) return;
+              const targetId = sec.href.slice(1);
+              if (!document.getElementById(targetId)) return;
+              e.preventDefault();
+              scrollToSection(targetId, sec.href);
+            }}
+            data-cta-location={sec.loc}
+            className={BTN_GHOST}
+          >
             <sec.Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--gold)]" /> {sec.label}
           </a>
         </div>

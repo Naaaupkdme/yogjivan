@@ -121,6 +121,11 @@ describe("MobileStickyCTA non-overlap & 320px/keyboard suppression", () => {
     expect(stickyBefore?.querySelector("a[href='#tu-van']")?.className).toContain("min-w-0");
 
     const tuVanEl = container.querySelector("#tu-van")!;
+    const scrollSpy = vi.fn();
+    tuVanEl.scrollIntoView = scrollSpy;
+    fireEvent.click(stickyBefore!.querySelector("a[href='#tu-van']")!);
+    expect(scrollSpy).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+
     triggerIntersection(tuVanEl, true);
     expect(container.querySelector('[data-floating-cta]')).toBeNull();
 

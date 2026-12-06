@@ -167,6 +167,19 @@ function getPrivateEnquiryTargets(): HTMLElement[] {
   );
 }
 
+/** Scrolls smoothly to an inline section/form by ID even if its hash is already active. */
+export function scrollToSection(id: string, hash = `#${id}`) {
+  if (typeof document === "undefined") return;
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (typeof el.scrollIntoView === "function") {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  if (typeof window !== "undefined" && window.history?.replaceState) {
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
+  }
+}
+
 /** True while the inline enquiry form is on screen (used to hide sticky CTAs). */
 export function useEnquiryInView(pathname?: string) {
   return useTargetsIntersectingView(getPrivateEnquiryTargets, pathname);

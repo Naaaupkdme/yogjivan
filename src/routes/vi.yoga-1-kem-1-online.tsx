@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
+import { scrollToSection } from "@/components/site/EnquiryScroll";
 import { PrivateYogaEnquiryForm } from "@/components/site/PrivateYogaEnquiryForm";
 import { HeroOfferStrip } from "@/components/site/HeroOfferStrip";
 import { PageHero } from "@/components/site/PageHero";
@@ -85,6 +86,19 @@ function ViPrivate() {
   const [intent, setIntent] = useState<"demo" | "package">("demo");
   const phase = usePricingPhase();
   const packages = privatePackagesFor(phase);
+
+  function openTuVan(
+    e: MouseEvent<HTMLAnchorElement>,
+    nextIntent?: "demo" | "package",
+    nextPlan?: string,
+  ) {
+    if (nextIntent) setIntent(nextIntent);
+    if (nextPlan !== undefined) setSelectedPlan(nextPlan);
+    if (typeof document !== "undefined" && document.getElementById("tu-van")) {
+      e.preventDefault();
+      scrollToSection("tu-van");
+    }
+  }
   return (
     <>
       <PageHero
@@ -104,7 +118,7 @@ function ViPrivate() {
           <a href="#goi-tap" className="btn-gold">
             Xem các gói tập riêng
           </a>
-          <a href="#tu-van" onClick={() => { setIntent("demo"); setSelectedPlan(""); }} className="btn-ghost-gold">
+          <a href="#tu-van" onClick={(e) => openTuVan(e, "demo", "")} className="btn-ghost-gold">
             Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
           </a>
           <a
@@ -135,7 +149,7 @@ function ViPrivate() {
             Ngôn ngữ giảng dạy: Tiếng Anh, Tiếng Việt, Tiếng Hindi
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <a href="#tu-van" className="btn-ghost-gold text-xs py-2 px-3 inline-flex items-center">
+            <a href="#tu-van" onClick={(e) => openTuVan(e)} className="btn-ghost-gold text-xs py-2 px-3 inline-flex items-center">
               Hỏi về lịch dạy của giáo viên
             </a>
           </div>
@@ -208,7 +222,7 @@ function ViPrivate() {
             </div>
             <a
               href="#tu-van"
-              onClick={() => { setIntent("demo"); setSelectedPlan(""); }}
+              onClick={(e) => openTuVan(e, "demo", "")}
               className="btn-gold text-xs shrink-0 self-start sm:self-center"
             >
               Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
@@ -245,7 +259,7 @@ function ViPrivate() {
                 </div>
                 <a
                   href="#tu-van"
-                  onClick={() => { setIntent("package"); setSelectedPlan(`${card.sessions}-Session Plan`); }}
+                  onClick={(e) => openTuVan(e, "package", `${card.sessions}-Session Plan`)}
                   className={
                     card.featured
                       ? "mt-4 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-3 py-2 text-xs font-semibold text-black"
