@@ -194,15 +194,26 @@ function ViPrivate() {
 
       <ViSection id="goi-tap" heading="Học phí và các gói buổi tập">
         <div className="rounded-2xl border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-5 md:p-6 mb-6">
-          <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-[color:var(--gold)]">
-            Buổi trải nghiệm miễn phí
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-[color:var(--gold)]">
+                Buổi trải nghiệm miễn phí
+              </div>
+              <h3 className="mt-2 font-display text-xl text-foreground">
+                Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
+              </h3>
+              <p className="mt-1 text-sm text-foreground/80">
+                Đội ngũ Yog Jivan sẽ xác nhận thời gian với bạn. Gửi yêu cầu không tự động xác nhận lịch.
+              </p>
+            </div>
+            <a
+              href="#tu-van"
+              onClick={() => { setIntent("demo"); setSelectedPlan(""); }}
+              className="btn-gold text-xs shrink-0 self-start sm:self-center"
+            >
+              Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
+            </a>
           </div>
-          <h3 className="mt-2 font-display text-xl text-foreground">
-            Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút
-          </h3>
-          <p className="mt-1 text-sm text-foreground/80">
-            Đội ngũ Yog Jivan sẽ xác nhận thời gian với bạn. Gửi yêu cầu không tự động xác nhận lịch.
-          </p>
         </div>
 
         <DecemberOfferNote variant="private" lang="VI" />

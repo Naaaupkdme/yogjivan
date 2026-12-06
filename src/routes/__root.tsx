@@ -23,6 +23,7 @@ import { LanguageSuggestionBanner } from "@/components/site/LanguageSuggestionBa
 import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { initAnalytics, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
+import { captureAttribution, onConsentAttributionSync } from "@/lib/attribution";
 import { LanguageProvider } from "@/lib/language";
 import { PricingAsOfProvider } from "@/lib/pricing/phase";
 import { isViPath } from "@/lib/locale-routes";
@@ -311,8 +312,10 @@ function RootComponent() {
   // consent. See src/lib/analytics.ts.
   useEffect(() => {
     initAnalytics();
+    captureAttribution();
     let lastKey = "";
     const sendPageView = () => {
+      captureAttribution();
       const key = window.location.pathname + window.location.search;
       if (key === lastKey) return; // ignore hash-only / repeat resolutions
       lastKey = key;
@@ -334,10 +337,15 @@ function RootComponent() {
     };
     // Initial load (gtag config runs with send_page_view:false).
     sendPageView();
+    // Capture/purge attribution immediately when user accepts, rejects, or withdraws consent.
+    const unsubConsent = onConsentAttributionSync(() => {});
     // A consent change never re-sends page_view — the current page was already
     // measured once (cookielessly while denied), so no duplicates are produced.
     const unsub = router.subscribe("onResolved", sendPageView);
-    return () => unsub();
+    return () => {
+      unsub();
+      unsubConsent();
+    };
   }, [router]);
 
 

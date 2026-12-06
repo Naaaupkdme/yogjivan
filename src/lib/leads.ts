@@ -5,12 +5,16 @@ const STATE_KEY = "yj.lead.state";
 
 export function getSessionId(): string {
   if (typeof window === "undefined") return crypto.randomUUID();
-  let id = window.localStorage.getItem(SESSION_KEY);
-  if (!id) {
-    id = crypto.randomUUID();
-    window.localStorage.setItem(SESSION_KEY, id);
+  try {
+    let id = window.localStorage.getItem(SESSION_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      window.localStorage.setItem(SESSION_KEY, id);
+    }
+    return id;
+  } catch {
+    return crypto.randomUUID();
   }
-  return id;
 }
 
 export type LeadState = {
@@ -52,12 +56,20 @@ export function loadState(): LeadState {
 
 export function saveState(state: LeadState) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  try {
+    window.localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch {
+    /* storage blocked */
+  }
 }
 
 export function clearState() {
   if (typeof window === "undefined") return;
-  window.localStorage.removeItem(STATE_KEY);
+  try {
+    window.localStorage.removeItem(STATE_KEY);
+  } catch {
+    /* storage blocked */
+  }
 }
 
 export type SubmitPayload = Partial<Omit<LeadState, "step">> & {
@@ -138,7 +150,10 @@ export async function submitLead(payload: SubmitPayload): Promise<SubmitResult> 
 }
 
 /** Friendly UI message for a failed submission (never reveals which rule matched). */
-export function leadErrorMessage(err: unknown): string {
-  return err instanceof LeadSubmitError ? err.message : "Something went wrong. Please try again or message us on WhatsApp.";
+export function leadErrorMessage(err: unknown, lang: "EN" | "VI" = "EN"): string {
+  if (err instanceof LeadSubmitError) return err.message;
+  return lang === "VI"
+    ? "Có lỗi xảy ra. Vui lòng thử lại hoặc nhắn cho chúng tôi qua WhatsApp."
+    : "Something went wrong. Please try again or message us on WhatsApp.";
 }
 

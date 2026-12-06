@@ -14,6 +14,8 @@
  * platform — only page context and generic category labels.
  */
 
+import { pruneStoredAttribution } from "@/lib/consent-attribution";
+
 export const GA_MEASUREMENT_ID = "G-LFV05NVEJZ";
 export const META_PIXEL_ID = "1752860699056785";
 
@@ -73,6 +75,11 @@ export function writeConsent(next: Consent) {
   } catch {
     /* storage disabled — the choice simply won't persist */
   }
+  pruneStoredAttribution(
+    () => win.localStorage,
+    () => win.sessionStorage,
+    { ...next, decided: true },
+  );
   applyConsent(next);
   win.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: next }));
 }

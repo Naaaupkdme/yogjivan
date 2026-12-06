@@ -11,7 +11,7 @@ import { leadErrorMessage } from "@/lib/leads";
 import { LeadGuardFields } from "@/components/site/LeadGuardFields";
 import { CONTACT } from "@/lib/facts/contact";
 import { trackFormStart } from "@/lib/analytics";
-import { captureAttribution, detectMarket, type Attribution } from "@/lib/attribution";
+import { captureAttribution, detectMarket, leadAttributionMeta, onConsentAttributionSync, type Attribution } from "@/lib/attribution";
 import { useLeadSubmission, getTimezone } from "@/lib/leads/form-submission";
 
 
@@ -71,6 +71,7 @@ export function BookOnlineYogaForm() {
     setAttribution(a);
     const market = detectMarket(a);
     if (market && SUPPORTED_ISO2.has(market)) setCountry(market as CountryIso2);
+    return onConsentAttributionSync(setAttribution);
   }, []);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -112,29 +113,7 @@ export function BookOnlineYogaForm() {
             lead_event_id: leadEventId,
             market: country,
             timezone: getTimezone(),
-            utm_source: attribution.utm_source ?? null,
-            utm_medium: attribution.utm_medium ?? null,
-            utm_campaign: attribution.utm_campaign ?? null,
-            utm_term: attribution.utm_term ?? null,
-            utm_content: attribution.utm_content ?? null,
-            utm_id: attribution.utm_id ?? null,
-            campaign_id: attribution.campaign_id ?? null,
-            adset_id: attribution.adset_id ?? null,
-            ad_id: attribution.ad_id ?? null,
-            placement: attribution.placement ?? null,
-            keyword: attribution.keyword ?? null,
-            matchtype: attribution.matchtype ?? null,
-            device: attribution.device ?? null,
-            gclid: attribution.gclid ?? null,
-            gbraid: attribution.gbraid ?? null,
-            wbraid: attribution.wbraid ?? null,
-            fbclid: attribution.fbclid ?? null,
-            ttclid: attribution.ttclid ?? null,
-            msclkid: attribution.msclkid ?? null,
-            li_fat_id: attribution.li_fat_id ?? null,
-            referrer_host: attribution.referrer_host ?? null,
-            landing_first_touch: attribution.landing_path ?? null,
-            first_touch_at: attribution.captured_at ?? null,
+            ...leadAttributionMeta(attribution, true),
           },
         }),
         onSuccess: () => {

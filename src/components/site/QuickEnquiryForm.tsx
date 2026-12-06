@@ -8,7 +8,7 @@ import { SearchablePhoneInput } from "@/components/site/SearchablePhoneInput";
 import { leadErrorMessage } from "@/lib/leads";
 import { LeadGuardFields } from "@/components/site/LeadGuardFields";
 import { trackFormStart } from "@/lib/analytics";
-import { captureAttribution, detectMarket, type Attribution } from "@/lib/attribution";
+import { captureAttribution, detectMarket, leadAttributionMeta, onConsentAttributionSync, type Attribution } from "@/lib/attribution";
 import { waHref } from "@/lib/wa";
 import { ONLINE_CLASS, TRIAL } from "@/lib/facts";
 import { PUBLIC_TRUST } from "@/lib/facts/trust";
@@ -52,6 +52,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
     setAttribution(a);
     const market = detectMarket(a);
     if (market && SUPPORTED_ISO2.has(market)) setCountry(market as CountryIso2);
+    return onConsentAttributionSync(setAttribution);
   }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -86,17 +87,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
             lead_event_id: leadEventId,
             market: country,
             timezone: getTimezone(),
-            utm_source: attribution.utm_source ?? null,
-            utm_medium: attribution.utm_medium ?? null,
-            utm_campaign: attribution.utm_campaign ?? null,
-            utm_term: attribution.utm_term ?? null,
-            utm_content: attribution.utm_content ?? null,
-            utm_id: attribution.utm_id ?? null,
-            gclid: attribution.gclid ?? null,
-            fbclid: attribution.fbclid ?? null,
-            referrer_host: attribution.referrer_host ?? null,
-            landing_first_touch: attribution.landing_path ?? null,
-            first_touch_at: attribution.captured_at ?? null,
+            ...leadAttributionMeta(attribution),
           },
         }),
         onSuccess: () => {
