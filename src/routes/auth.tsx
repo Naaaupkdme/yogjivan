@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
+import { sanitizeAuthRedirect } from "@/lib/auth-redirect";
+
 function safeNext(value: unknown): string {
-  if (typeof value !== "string") return "/";
-  if (!value.startsWith("/") || value.startsWith("//")) return "/";
-  return value;
+  return sanitizeAuthRedirect(value);
 }
 
 export const Route = createFileRoute("/auth")({
@@ -38,10 +38,12 @@ function AuthPage() {
     setBusy(true);
     setMessage(null);
     if (mode === "signup") {
+      const origin = window.location.origin;
+      const safePath = sanitizeAuthRedirect(next, origin);
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: `${window.location.origin}${next}` },
+        options: { emailRedirectTo: new URL(safePath, origin).toString() },
       });
       setBusy(false);
       setMessage(error ? error.message : "Check your email to confirm your account.");
@@ -53,7 +55,7 @@ function AuthPage() {
       setMessage(error.message);
       return;
     }
-    window.location.href = next;
+    window.location.assign(sanitizeAuthRedirect(next, window.location.origin));
   }
 
   return (

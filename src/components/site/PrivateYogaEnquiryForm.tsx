@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Check, MessageCircle, ShieldCheck, Loader2, ArrowRight } from "lucide-react";
@@ -157,6 +157,8 @@ export function PrivateYogaEnquiryForm({
   lang = "EN",
   onSelectPlan,
 }: PrivateYogaEnquiryFormProps = {}) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const suppressFocusTrackRef = useRef(false);
   const [form, setForm] = useState<FormState>(() => ({
     ...empty,
     plan: selectedPlan || "",
@@ -200,6 +202,24 @@ export function PrivateYogaEnquiryForm({
         next[i.path[0] as keyof FormState] = i.message;
       });
       setErrors(next);
+      const firstKey = parsed.error.issues[0]?.path[0];
+      if (typeof firstKey === "string") {
+        const targetName = firstKey === "whatsapp" ? "pv-whatsapp" : `pv-${firstKey}`;
+        window.requestAnimationFrame(() => {
+          const el = formRef.current?.querySelector<HTMLElement>(`[id="${targetName}"], [name="${targetName}"]`);
+          if (el) {
+            suppressFocusTrackRef.current = true;
+            try {
+              el.focus({ preventScroll: true });
+            } finally {
+              suppressFocusTrackRef.current = false;
+            }
+            if (typeof el.scrollIntoView === "function") {
+              el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }
+        });
+      }
       return;
     }
     setErrors({});
@@ -319,10 +339,17 @@ export function PrivateYogaEnquiryForm({
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
-      onFocusCapture={() => trackFormStart(FORM_ID)}
+      onFocusCapture={() => {
+        if (suppressFocusTrackRef.current) {
+          suppressFocusTrackRef.current = false;
+          return;
+        }
+        trackFormStart(FORM_ID);
+      }}
       data-cta-location="private_yoga_form"
-      className="glass-luxe rounded-[1.5rem] p-6 sm:p-8"
+      className="glass-luxe scroll-mb-24 rounded-[1.5rem] p-6 sm:p-8"
       noValidate
     >
       <LeadGuardFields />

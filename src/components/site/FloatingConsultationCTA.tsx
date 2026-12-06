@@ -17,7 +17,7 @@ export function FloatingConsultationCTA() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const clean = pathname.replace(/\/+$/, "") || "/";
   const isPrivate = clean === PRIVATE_ROUTE;
-  const enquiryInView = useEnquiryInView();
+  const enquiryInView = useEnquiryInView(clean);
 
   if (HIDDEN_ON.includes(clean)) return null;
   // Vietnamese routes lead with the Zalo floating chat plus in-page VI CTAs —
