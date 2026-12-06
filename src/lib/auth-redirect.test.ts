@@ -116,6 +116,8 @@ describe("/auth route same-site redirect handling", () => {
     });
 
     const { container } = render(React.createElement(AuthPage));
+    expect(container.querySelector("main")).toBeNull();
+    expect(container.querySelector("section")?.className).toContain("pt-28");
     fireEvent.change(container.querySelector('input[type="email"]')!, { target: { value: "member@example.com" } });
     fireEvent.change(container.querySelector('input[type="password"]')!, { target: { value: "Password123!" } });
     fireEvent.submit(container.querySelector("form")!);
@@ -136,6 +138,8 @@ describe("/auth route same-site redirect handling", () => {
     });
 
     const { container } = render(React.createElement(AuthPage));
+    expect(container.querySelector("main")).toBeNull();
+    expect(container.querySelector("section")?.className).toContain("pt-28");
     fireEvent.change(container.querySelector('input[type="email"]')!, { target: { value: "member@example.com" } });
     fireEvent.change(container.querySelector('input[type="password"]')!, { target: { value: "Password123!" } });
     fireEvent.submit(container.querySelector("form")!);

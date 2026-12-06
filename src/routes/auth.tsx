@@ -59,7 +59,7 @@ function AuthPage() {
   }
 
   return (
-    <main className="container-luxe section-pad-sm max-w-md">
+    <section className="container-luxe section-pad pt-28 md:pt-32 max-w-md">
       <h1 className="text-2xl font-semibold">
         {mode === "signin" ? "Sign in" : "Create your account"}
       </h1>
@@ -102,6 +102,6 @@ function AuthPage() {
       >
         {mode === "signin" ? "Need an account? Sign up" : "Already have an account? Sign in"}
       </button>
-    </main>
+    </section>
   );
 }
