@@ -10,6 +10,11 @@ export const NOTICE_VERSION = "applicant-notice-2026-12-v1";
 export type RoleStatus = "open" | "paused" | "closed" | "unknown";
 export type RoleState = { status: RoleStatus; openings: number; datePosted: string | null };
 
+export function applicationMode(role: RoleState): "apply" | "preview" | "unavailable" {
+  if (role.status === "paused" || role.status === "closed") return "unavailable";
+  return role.status === "open" && role.datePosted ? "apply" : "preview";
+}
+
 export const RECRUITMENT_WA_MESSAGE =
   "Hello Yog Jivan, I have a question about the Online Yoga Teacher application.";
 export const RECRUITMENT_WA_HREF = `https://wa.me/84782046066?text=${encodeURIComponent(RECRUITMENT_WA_MESSAGE)}`;

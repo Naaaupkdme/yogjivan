@@ -38,15 +38,11 @@ export function RecruitmentWhatsApp({ className = CAREERS_BTN_GHOST, location, l
   );
 }
 
-export function roleIsOpen(r: RoleState) { return r.status === "open"; }
-
 export function RoleStatusNotice({ role }: { role: RoleState }) {
-  if (role.status === "open") return null;
+  if (role.status === "open" || role.status === "unknown") return null;
   const msg = role.status === "paused"
     ? "Applications are paused for now. Please check back soon or ask us on WhatsApp."
-    : role.status === "closed"
-      ? "Applications for this role are currently closed."
-      : "We could not confirm whether applications are open right now. You can still read the role details.";
+    : "Applications for this role are currently closed.";
   return (
     <p role="status" className="rounded-xl border border-gold/50 bg-onyx px-4 py-3 text-sm text-ivory">
       {msg}

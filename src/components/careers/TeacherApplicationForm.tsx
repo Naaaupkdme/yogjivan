@@ -6,7 +6,6 @@ import {
 } from "@/lib/careers/content";
 import { DEGREE_LEVELS, eligibilityFlags, step1Schema, step2Schema, step3Schema, step4Schema } from "@/lib/careers/schema";
 import { careersEvent } from "@/lib/careers/analytics";
-import { RecruitmentWhatsApp } from "./ui";
 
 type Opt = readonly { value: string; label: string; hint?: string }[];
 type FormState = {
@@ -46,7 +45,7 @@ const label = (o: Opt, v: string) => o.find((x) => x.value === v)?.label ?? v;
 const INPUT = "mt-1 block w-full min-h-[48px] rounded-xl border border-[color:var(--careers-control-border)] bg-surface-2 px-3 py-2 text-base text-foreground focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[color:var(--careers-accent)] aria-[invalid=true]:border-[color:var(--careers-error)]";
 const LABEL = "block text-[0.95rem] font-semibold";
 
-export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: boolean }) {
+export function TeacherApplicationForm({ utm, preview }: { utm: CareersUtm; preview: boolean }) {
   const [s, setS] = useState<FormState>(EMPTY);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -62,7 +61,7 @@ export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: b
   useEffect(() => { headingRef.current?.focus(); }, [step]);
 
   function set<K extends keyof FormState>(k: K, v: FormState[K]) {
-    if (!startedRef.current) { startedRef.current = true; careersEvent("teacher_apply_start"); }
+    if (!preview && !startedRef.current) { startedRef.current = true; careersEvent("teacher_apply_start"); }
     // A changed payload after an attempt must use a new idempotency key (never overwrite).
     if (attemptedRef.current) { keyRef.current = newKey(); attemptedRef.current = false; }
     setS((p) => ({ ...p, [k]: v }));
@@ -83,7 +82,7 @@ export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: b
   }
   function next() {
     if (!validate(step)) return;
-    careersEvent("teacher_apply_step_complete", { step: step + 1 });
+    if (!preview) careersEvent("teacher_apply_step_complete", { step: step + 1 });
     setStep(step + 1);
     window.scrollTo({ top: 0, behavior: "auto" });
   }
@@ -91,6 +90,7 @@ export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: b
   function goTo(i: number) { setErrors({}); setStep(i); }
 
   async function submit() {
+    if (preview) return;
     for (let i = 0; i < 4; i++) {
       if (!SCHEMAS[i]!.safeParse(pick(s, STEP_FIELDS[i]!)).success) { setStep(i); setTimeout(() => validate(i), 0); return; }
     }
@@ -129,13 +129,14 @@ export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: b
     return eligibilityFlags({ step1: { basedInIndia: s.basedInIndia, qualificationLevel: s.qualificationLevel, experience: s.experience, english: s.english } as never, step3: { willingInterview: s.willingInterview || "yes", setup: s.setup.length ? s.setup : ["device", "internet", "room", "camera", "microphone", "space"] } as never });
   }, [s]);
 
-  if (!open) {
-    return <p role="status" className="rounded-xl bg-surface-2 p-5">Applications for this role are not open at the moment. You are welcome to <RecruitmentWhatsApp location="apply_closed" label="ask us on WhatsApp" className="font-semibold underline" />.</p>;
-  }
-
   const errList = Object.entries(errors);
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); if (step < 3) next(); else void submit(); }} data-recruitment className="careers-controls ph-no-capture" aria-describedby="form-required-note">
+      {preview && (
+        <p role="status" className="mb-6 rounded-xl border border-gold/40 bg-surface-2 p-4">
+          Form preview. You can review all four steps. Online submission will be available once the application system is ready.
+        </p>
+      )}
       <div className="mb-6">
         <p className="text-sm font-semibold text-[color:var(--careers-accent)]">Step {step + 1} of 4</p>
         <div className="mt-2 h-2 rounded-full bg-surface-3" role="progressbar" aria-label="Application progress" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1}>
@@ -268,8 +269,8 @@ export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: b
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
         {step > 0 && <button type="button" onClick={back} disabled={busy} className="min-h-[48px] rounded-full border border-[color:var(--careers-accent)] px-6 font-semibold text-[color:var(--careers-accent)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--careers-accent)]">Back</button>}
-        <button type="submit" disabled={busy} aria-busy={busy} className="min-h-[48px] rounded-full bg-gold px-7 font-semibold text-onyx transition-colors hover:bg-gold-soft disabled:opacity-70 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-gold">
-          {step < 3 ? "Continue" : busy ? "Submitting…" : "Submit Application"}
+        <button type="submit" disabled={busy || (preview && step === 3)} aria-busy={busy} className="min-h-[48px] rounded-full bg-gold px-7 font-semibold text-onyx transition-colors hover:bg-gold-soft disabled:opacity-70 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-gold">
+          {step < 3 ? "Continue" : preview ? "Submission unavailable in preview" : busy ? "Submitting…" : "Submit Application"}
         </button>
         <span aria-live="polite" className="sr-only">{busy ? "Submitting your application" : ""}</span>
       </div>

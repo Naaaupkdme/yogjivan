@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { REQUIRED_SETUP, ROLE_SLUG } from "./content";
+import { applicationMode, REQUIRED_SETUP, ROLE_SLUG } from "./content";
 import { csvCell, SCORE_FIELDS, scorePatchSchema, scoreTotal, statusSchema } from "./scorecard";
 import { applicationSchema, type ApplicationInput } from "./schema";
 import { handleApplication, type IntakeDeps } from "./submit.server";
@@ -107,5 +107,19 @@ describe("staff scorecard and receipts", () => {
     });
     expect(result).toMatchObject({ status: 200, body: { reference: "YJT-AAAAA-BBBBB" } });
     expect(record).toHaveBeenCalledWith("synthetic-row", "failed");
+  });
+});
+
+describe("application preview availability", () => {
+  it("shows the form for review if the database is unavailable or the opening is not yet dated", () => {
+    expect(applicationMode({ status: "unknown", openings: 10, datePosted: null })).toBe("preview");
+    expect(applicationMode({ status: "open", openings: 10, datePosted: null })).toBe("preview");
+  });
+
+  it("enables submission only for an explicitly open, dated role", () => {
+    const role = { openings: 10, datePosted: "2026-12-08" };
+    expect(applicationMode({ ...role, status: "open" })).toBe("apply");
+    expect(applicationMode({ ...role, status: "paused" })).toBe("unavailable");
+    expect(applicationMode({ ...role, status: "closed" })).toBe("unavailable");
   });
 });
