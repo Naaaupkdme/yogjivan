@@ -170,7 +170,7 @@ export const CAREERS_FAQ = [
   { q: "Does a yoga certificate count as a diploma?", a: "No. A certificate-only course does not replace a completed Degree or Diploma in Yoga. We verify qualifications after shortlisting." },
   { q: "Which formats will I teach?", a: "The role covers private 1-on-1, live group, couples and family classes. What you actually teach depends on agreed needs and your verified experience." },
   { q: "What happens after I apply?", a: "A team member reviews your application. Shortlisted candidates are invited to an English screening, a technical interview and a live teaching demonstration, followed by qualification verification." },
-  { q: "Do I need a CV or video to apply?", a: "No. A professional profile link and an existing introduction video link are optional. Documents are collected and verified privately after shortlisting." },
+  { q: "Do I need a CV or video to apply?", a: "You can apply without uploading a CV or video. We may ask for documents privately after shortlisting." },
   { q: "When is the schedule discussed?", a: "After selection. Availability you share in the form is not an assigned shift or a promise of paid classes." },
   { q: "Does applying guarantee selection?", a: "No. Submitting an application does not guarantee selection." },
 ];
