@@ -22,6 +22,7 @@ import { FloatingConsultationCTA } from "@/components/site/FloatingConsultationC
 import { LanguageSuggestionBanner } from "@/components/site/LanguageSuggestionBanner";
 import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
+import { CareersStickyCTA } from "@/components/careers/CareersStickyCTA";
 import { initAnalytics, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
 import { captureAttribution, onConsentAttributionSync } from "@/lib/attribution";
 import { LanguageProvider } from "@/lib/language";
@@ -274,18 +275,17 @@ function RootShell({ children }: { children: ReactNode }) {
   // Language is determined by the URL, never by client state or geo-IP:
   // /vi/* serves Vietnamese, everything else English.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
   return (
     <html lang={isViPath(pathname) ? "vi" : "en"}>
       <head>
         {/* Google Tag Manager — container infrastructure only. */}
-        <script
-          dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }}
-        />
+        {!isRecruitment && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
         <HeadContent />
       </head>
       <body>
         {/* Google Tag Manager (noscript) */}
-        <noscript>
+        {!isRecruitment && <noscript>
           <iframe
             src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
             height="0"
@@ -293,7 +293,7 @@ function RootShell({ children }: { children: ReactNode }) {
             style={{ display: "none", visibility: "hidden" }}
             title="Google Tag Manager"
           />
-        </noscript>
+        </noscript>}
         {children}
         <Scripts />
       </body>
@@ -422,6 +422,8 @@ function RootComponent() {
       if (!target) return;
       const el = target.closest("a,button") as HTMLElement | null;
       if (!el) return;
+      // Recruitment links track their own aggregate event and never reach Meta.
+      if (el.closest("[data-recruitment]")) return;
       const href = (el as HTMLAnchorElement).href || el.getAttribute("href") || "";
       const aria = el.getAttribute("aria-label") || "";
       const label = `${aria} ${el.textContent || ""}`.trim();
@@ -477,6 +479,9 @@ function RootComponent() {
   // Paid-traffic landing pages run without site navigation, footer or floating
   // widgets so the page has exactly one conversion path.
   const isBareLanding = pathname.replace(/\/+$/, "") === "/book-online-yoga";
+  // Careers and recruitment admin replace student widgets with a role-aware CTA.
+  const isCareersPublic = /^\/careers(\/|$)/.test(pathname) && !/^\/careers\/(apply|application-received)/.test(pathname);
+  const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
 
   if (isBareLanding) {
     return (
@@ -503,11 +508,17 @@ function RootComponent() {
             <Outlet />
           </main>
           <SiteFooter />
-          <FloatingWhatsApp />
-          <FloatingConsultationCTA />
-          <LanguageSuggestionBanner />
-          <ExitIntentModal />
-          <MobileStickyCTA />
+          {isRecruitment ? (
+            isCareersPublic ? <CareersStickyCTA /> : null
+          ) : (
+            <>
+              <FloatingWhatsApp />
+              <FloatingConsultationCTA />
+              <LanguageSuggestionBanner />
+              <ExitIntentModal />
+              <MobileStickyCTA />
+            </>
+          )}
           <CookieConsent />
         </div>
         </PricingAsOfProvider>

@@ -37,8 +37,9 @@ describe("automatic route index", () => {
 
   it("every indexed page has a matching route file", () => {
     for (const e of index) {
-      const file = e.p === "/" ? "index.tsx" : e.p === "/vi" ? "vi.index.tsx" : e.p === "/blog" ? "blog.index.tsx" : `${e.p.slice(1).replace(/\//g, ".")}.tsx`;
-      expect(existsSync(join(ROUTES, file)), file).toBe(true);
+      const stem = e.p.slice(1).replace(/\//g, ".");
+      const files = stem ? [`${stem}.tsx`, `${stem}.index.tsx`] : ["index.tsx"];
+      expect(files.some((file) => existsSync(join(ROUTES, file))), e.p).toBe(true);
     }
   });
 

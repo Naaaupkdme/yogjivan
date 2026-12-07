@@ -66,7 +66,9 @@ export function extractRouteEntry(source: string): RouteSearchEntry | null {
 
   const headSrc = source.slice(Math.max(0, source.indexOf("head:")));
   const titleExpr = headSrc.match(new RegExp(String.raw`\{\s*title:\s*` + VALUE))?.[1];
-  const descExpr = headSrc.match(new RegExp(String.raw`name:\s*["']description["']\s*,\s*content:\s*` + VALUE))?.[1];
+  const careersHead = headSrc.match(/\bcareersMeta\(\s*\{([\s\S]*?)\}\s*\)/)?.[1];
+  const descExpr = headSrc.match(new RegExp(String.raw`name:\s*["']description["']\s*,\s*content:\s*` + VALUE))?.[1]
+    ?? careersHead?.match(new RegExp(String.raw`\bdescription:\s*` + VALUE))?.[1];
   const rawTitle = titleExpr ? resolveValue(source, titleExpr) : null;
   const title = rawTitle ? dropUnresolved(rawTitle, /\s+[—|–]\s+/, " — ") : "";
   if (!title) return null;

@@ -192,6 +192,7 @@ export function SiteFooter() {
               <li><Link to="/blog" className="hover:text-foreground">Journal</Link></li>
               <li><Link to="/research/yoga-participation-statistics" className="hover:text-foreground">Research & Statistics</Link></li>
               <li><Link to="/contact" className="hover:text-foreground">Contact & Book</Link></li>
+              <li><a href="/careers" className="hover:text-foreground">Careers</a></li>
             </ul>
             )}
           </div>

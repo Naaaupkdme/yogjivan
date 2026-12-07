@@ -46,8 +46,14 @@ import { Route as YogaForThyroidRouteImport } from './routes/yoga-for-thyroid'
 import { Route as YogaForWeightLossRouteImport } from './routes/yoga-for-weight-loss'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AdminRecruitmentRouteImport } from './routes/admin.recruitment'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as CareersIndexRouteImport } from './routes/careers.index'
+import { Route as CareersApplicantPrivacyRouteImport } from './routes/careers.applicant-privacy'
+import { Route as CareersApplicationReceivedRouteImport } from './routes/careers.application-received'
+import { Route as CareersApplyRouteImport } from './routes/careers.apply'
+import { Route as CareersOnlineYogaTeacherRouteImport } from './routes/careers.online-yoga-teacher'
 import { Route as GoSlugRouteImport } from './routes/go/$slug'
 import { Route as GoWhatsappRouteImport } from './routes/go/whatsapp'
 import { Route as ResearchYogaParticipationStatisticsRouteImport } from './routes/research.yoga-participation-statistics'
@@ -67,6 +73,7 @@ import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[
 import { Route as ApiPublicN8nCrmControlRouteImport } from './routes/api/public/n8n-crm-control'
 import { Route as ViCuaHangIndexRouteImport } from './routes/vi.cua-hang.index'
 import { Route as ViCuaHangSlugRouteImport } from './routes/vi.cua-hang.$slug'
+import { Route as ApiPublicCareersApplyRouteImport } from './routes/api/public/careers/apply'
 import { Route as ApiPublicHelpAskRouteImport } from './routes/api/public/help/ask'
 import { Route as ApiPublicHelpFeedbackRouteImport } from './routes/api/public/help/feedback'
 import { Route as ApiPublicLeadsDispatchRouteImport } from './routes/api/public/leads/dispatch'
@@ -262,6 +269,11 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
     path: '/.well-known/oauth-protected-resource',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdminRecruitmentRoute = AdminRecruitmentRouteImport.update({
+  id: '/admin/recruitment',
+  path: '/admin/recruitment',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -272,6 +284,33 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CareersIndexRoute = CareersIndexRouteImport.update({
+  id: '/careers/',
+  path: '/careers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersApplicantPrivacyRoute = CareersApplicantPrivacyRouteImport.update({
+  id: '/careers/applicant-privacy',
+  path: '/careers/applicant-privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersApplicationReceivedRoute =
+  CareersApplicationReceivedRouteImport.update({
+    id: '/careers/application-received',
+    path: '/careers/application-received',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CareersApplyRoute = CareersApplyRouteImport.update({
+  id: '/careers/apply',
+  path: '/careers/apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersOnlineYogaTeacherRoute =
+  CareersOnlineYogaTeacherRouteImport.update({
+    id: '/careers/online-yoga-teacher',
+    path: '/careers/online-yoga-teacher',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GoSlugRoute = GoSlugRouteImport.update({
   id: '/go/$slug',
   path: '/go/$slug',
@@ -370,6 +409,11 @@ const ViCuaHangSlugRoute = ViCuaHangSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => ViCuaHangRoute,
 } as any)
+const ApiPublicCareersApplyRoute = ApiPublicCareersApplyRouteImport.update({
+  id: '/api/public/careers/apply',
+  path: '/api/public/careers/apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHelpAskRoute = ApiPublicHelpAskRouteImport.update({
   id: '/api/public/help/ask',
   path: '/api/public/help/ask',
@@ -445,7 +489,12 @@ export interface FileRoutesByFullPath {
   '/yoga-for-weight-loss': typeof YogaForWeightLossRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/admin/recruitment': typeof AdminRecruitmentRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/careers/applicant-privacy': typeof CareersApplicantPrivacyRoute
+  '/careers/application-received': typeof CareersApplicationReceivedRoute
+  '/careers/apply': typeof CareersApplyRoute
+  '/careers/online-yoga-teacher': typeof CareersOnlineYogaTeacherRoute
   '/go/$slug': typeof GoSlugRoute
   '/go/whatsapp': typeof GoWhatsappRoute
   '/research/yoga-participation-statistics': typeof ResearchYogaParticipationStatisticsRoute
@@ -460,12 +509,14 @@ export interface FileRoutesByFullPath {
   '/vi/yoga-hoc-duong': typeof ViYogaHocDuongRoute
   '/vi/yoga-tre-em-hai-duong': typeof ViYogaTreEmHaiDuongRoute
   '/blog/': typeof BlogIndexRoute
+  '/careers/': typeof CareersIndexRoute
   '/vi/': typeof ViIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/n8n-crm-control': typeof ApiPublicN8nCrmControlRoute
   '/vi/cua-hang/$slug': typeof ViCuaHangSlugRoute
   '/vi/cua-hang/': typeof ViCuaHangIndexRoute
+  '/api/public/careers/apply': typeof ApiPublicCareersApplyRoute
   '/api/public/help/ask': typeof ApiPublicHelpAskRoute
   '/api/public/help/feedback': typeof ApiPublicHelpFeedbackRoute
   '/api/public/leads/dispatch': typeof ApiPublicLeadsDispatchRoute
@@ -512,7 +563,12 @@ export interface FileRoutesByTo {
   '/yoga-for-weight-loss': typeof YogaForWeightLossRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/admin/recruitment': typeof AdminRecruitmentRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/careers/applicant-privacy': typeof CareersApplicantPrivacyRoute
+  '/careers/application-received': typeof CareersApplicationReceivedRoute
+  '/careers/apply': typeof CareersApplyRoute
+  '/careers/online-yoga-teacher': typeof CareersOnlineYogaTeacherRoute
   '/go/$slug': typeof GoSlugRoute
   '/go/whatsapp': typeof GoWhatsappRoute
   '/research/yoga-participation-statistics': typeof ResearchYogaParticipationStatisticsRoute
@@ -526,12 +582,14 @@ export interface FileRoutesByTo {
   '/vi/yoga-hoc-duong': typeof ViYogaHocDuongRoute
   '/vi/yoga-tre-em-hai-duong': typeof ViYogaTreEmHaiDuongRoute
   '/blog': typeof BlogIndexRoute
+  '/careers': typeof CareersIndexRoute
   '/vi': typeof ViIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/n8n-crm-control': typeof ApiPublicN8nCrmControlRoute
   '/vi/cua-hang/$slug': typeof ViCuaHangSlugRoute
   '/vi/cua-hang': typeof ViCuaHangIndexRoute
+  '/api/public/careers/apply': typeof ApiPublicCareersApplyRoute
   '/api/public/help/ask': typeof ApiPublicHelpAskRoute
   '/api/public/help/feedback': typeof ApiPublicHelpFeedbackRoute
   '/api/public/leads/dispatch': typeof ApiPublicLeadsDispatchRoute
@@ -579,7 +637,12 @@ export interface FileRoutesById {
   '/yoga-for-weight-loss': typeof YogaForWeightLossRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/admin/recruitment': typeof AdminRecruitmentRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/careers/applicant-privacy': typeof CareersApplicantPrivacyRoute
+  '/careers/application-received': typeof CareersApplicationReceivedRoute
+  '/careers/apply': typeof CareersApplyRoute
+  '/careers/online-yoga-teacher': typeof CareersOnlineYogaTeacherRoute
   '/go/$slug': typeof GoSlugRoute
   '/go/whatsapp': typeof GoWhatsappRoute
   '/research/yoga-participation-statistics': typeof ResearchYogaParticipationStatisticsRoute
@@ -594,12 +657,14 @@ export interface FileRoutesById {
   '/vi/yoga-hoc-duong': typeof ViYogaHocDuongRoute
   '/vi/yoga-tre-em-hai-duong': typeof ViYogaTreEmHaiDuongRoute
   '/blog/': typeof BlogIndexRoute
+  '/careers/': typeof CareersIndexRoute
   '/vi/': typeof ViIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/n8n-crm-control': typeof ApiPublicN8nCrmControlRoute
   '/vi/cua-hang/$slug': typeof ViCuaHangSlugRoute
   '/vi/cua-hang/': typeof ViCuaHangIndexRoute
+  '/api/public/careers/apply': typeof ApiPublicCareersApplyRoute
   '/api/public/help/ask': typeof ApiPublicHelpAskRoute
   '/api/public/help/feedback': typeof ApiPublicHelpFeedbackRoute
   '/api/public/leads/dispatch': typeof ApiPublicLeadsDispatchRoute
@@ -648,7 +713,12 @@ export interface FileRouteTypes {
     | '/yoga-for-weight-loss'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/admin/recruitment'
     | '/blog/$slug'
+    | '/careers/applicant-privacy'
+    | '/careers/application-received'
+    | '/careers/apply'
+    | '/careers/online-yoga-teacher'
     | '/go/$slug'
     | '/go/whatsapp'
     | '/research/yoga-participation-statistics'
@@ -663,12 +733,14 @@ export interface FileRouteTypes {
     | '/vi/yoga-hoc-duong'
     | '/vi/yoga-tre-em-hai-duong'
     | '/blog/'
+    | '/careers/'
     | '/vi/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/n8n-crm-control'
     | '/vi/cua-hang/$slug'
     | '/vi/cua-hang/'
+    | '/api/public/careers/apply'
     | '/api/public/help/ask'
     | '/api/public/help/feedback'
     | '/api/public/leads/dispatch'
@@ -715,7 +787,12 @@ export interface FileRouteTypes {
     | '/yoga-for-weight-loss'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/admin/recruitment'
     | '/blog/$slug'
+    | '/careers/applicant-privacy'
+    | '/careers/application-received'
+    | '/careers/apply'
+    | '/careers/online-yoga-teacher'
     | '/go/$slug'
     | '/go/whatsapp'
     | '/research/yoga-participation-statistics'
@@ -729,12 +806,14 @@ export interface FileRouteTypes {
     | '/vi/yoga-hoc-duong'
     | '/vi/yoga-tre-em-hai-duong'
     | '/blog'
+    | '/careers'
     | '/vi'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/n8n-crm-control'
     | '/vi/cua-hang/$slug'
     | '/vi/cua-hang'
+    | '/api/public/careers/apply'
     | '/api/public/help/ask'
     | '/api/public/help/feedback'
     | '/api/public/leads/dispatch'
@@ -781,7 +860,12 @@ export interface FileRouteTypes {
     | '/yoga-for-weight-loss'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/admin/recruitment'
     | '/blog/$slug'
+    | '/careers/applicant-privacy'
+    | '/careers/application-received'
+    | '/careers/apply'
+    | '/careers/online-yoga-teacher'
     | '/go/$slug'
     | '/go/whatsapp'
     | '/research/yoga-participation-statistics'
@@ -796,12 +880,14 @@ export interface FileRouteTypes {
     | '/vi/yoga-hoc-duong'
     | '/vi/yoga-tre-em-hai-duong'
     | '/blog/'
+    | '/careers/'
     | '/vi/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/n8n-crm-control'
     | '/vi/cua-hang/$slug'
     | '/vi/cua-hang/'
+    | '/api/public/careers/apply'
     | '/api/public/help/ask'
     | '/api/public/help/feedback'
     | '/api/public/leads/dispatch'
@@ -849,7 +935,12 @@ export interface RootRouteChildren {
   YogaForWeightLossRoute: typeof YogaForWeightLossRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  AdminRecruitmentRoute: typeof AdminRecruitmentRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  CareersApplicantPrivacyRoute: typeof CareersApplicantPrivacyRoute
+  CareersApplicationReceivedRoute: typeof CareersApplicationReceivedRoute
+  CareersApplyRoute: typeof CareersApplyRoute
+  CareersOnlineYogaTeacherRoute: typeof CareersOnlineYogaTeacherRoute
   GoSlugRoute: typeof GoSlugRoute
   GoWhatsappRoute: typeof GoWhatsappRoute
   ResearchYogaParticipationStatisticsRoute: typeof ResearchYogaParticipationStatisticsRoute
@@ -864,10 +955,12 @@ export interface RootRouteChildren {
   ViYogaHocDuongRoute: typeof ViYogaHocDuongRoute
   ViYogaTreEmHaiDuongRoute: typeof ViYogaTreEmHaiDuongRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  CareersIndexRoute: typeof CareersIndexRoute
   ViIndexRoute: typeof ViIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicN8nCrmControlRoute: typeof ApiPublicN8nCrmControlRoute
+  ApiPublicCareersApplyRoute: typeof ApiPublicCareersApplyRoute
   ApiPublicHelpAskRoute: typeof ApiPublicHelpAskRoute
   ApiPublicHelpFeedbackRoute: typeof ApiPublicHelpFeedbackRoute
   ApiPublicLeadsDispatchRoute: typeof ApiPublicLeadsDispatchRoute
@@ -1138,6 +1231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/recruitment': {
+      id: '/admin/recruitment'
+      path: '/admin/recruitment'
+      fullPath: '/admin/recruitment'
+      preLoaderRoute: typeof AdminRecruitmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -1150,6 +1250,41 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/': {
+      id: '/careers/'
+      path: '/careers'
+      fullPath: '/careers/'
+      preLoaderRoute: typeof CareersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/applicant-privacy': {
+      id: '/careers/applicant-privacy'
+      path: '/careers/applicant-privacy'
+      fullPath: '/careers/applicant-privacy'
+      preLoaderRoute: typeof CareersApplicantPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/application-received': {
+      id: '/careers/application-received'
+      path: '/careers/application-received'
+      fullPath: '/careers/application-received'
+      preLoaderRoute: typeof CareersApplicationReceivedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/apply': {
+      id: '/careers/apply'
+      path: '/careers/apply'
+      fullPath: '/careers/apply'
+      preLoaderRoute: typeof CareersApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/online-yoga-teacher': {
+      id: '/careers/online-yoga-teacher'
+      path: '/careers/online-yoga-teacher'
+      fullPath: '/careers/online-yoga-teacher'
+      preLoaderRoute: typeof CareersOnlineYogaTeacherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/go/$slug': {
@@ -1285,6 +1420,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViCuaHangSlugRouteImport
       parentRoute: typeof ViCuaHangRoute
     }
+    '/api/public/careers/apply': {
+      id: '/api/public/careers/apply'
+      path: '/api/public/careers/apply'
+      fullPath: '/api/public/careers/apply'
+      preLoaderRoute: typeof ApiPublicCareersApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/help/ask': {
       id: '/api/public/help/ask'
       path: '/api/public/help/ask'
@@ -1390,7 +1532,12 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  AdminRecruitmentRoute: AdminRecruitmentRoute,
   BlogSlugRoute: BlogSlugRoute,
+  CareersApplicantPrivacyRoute: CareersApplicantPrivacyRoute,
+  CareersApplicationReceivedRoute: CareersApplicationReceivedRoute,
+  CareersApplyRoute: CareersApplyRoute,
+  CareersOnlineYogaTeacherRoute: CareersOnlineYogaTeacherRoute,
   GoSlugRoute: GoSlugRoute,
   GoWhatsappRoute: GoWhatsappRoute,
   ResearchYogaParticipationStatisticsRoute:
@@ -1406,10 +1553,12 @@ const rootRouteChildren: RootRouteChildren = {
   ViYogaHocDuongRoute: ViYogaHocDuongRoute,
   ViYogaTreEmHaiDuongRoute: ViYogaTreEmHaiDuongRoute,
   BlogIndexRoute: BlogIndexRoute,
+  CareersIndexRoute: CareersIndexRoute,
   ViIndexRoute: ViIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicN8nCrmControlRoute: ApiPublicN8nCrmControlRoute,
+  ApiPublicCareersApplyRoute: ApiPublicCareersApplyRoute,
   ApiPublicHelpAskRoute: ApiPublicHelpAskRoute,
   ApiPublicHelpFeedbackRoute: ApiPublicHelpFeedbackRoute,
   ApiPublicLeadsDispatchRoute: ApiPublicLeadsDispatchRoute,

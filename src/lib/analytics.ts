@@ -169,8 +169,10 @@ export function isMetaAllowedHost(hostname: string): boolean {
   return APPROVED_META_HOSTS.has(hostname.toLowerCase());
 }
 
+// Also covers the teacher application, receipt and admin screens so candidate
+// journeys never reach Meta.
 export const SENSITIVE_HEALTH_PATH_RE =
-  /^\/(yoga-for-(back-pain|pcod|thyroid|stress|weight-loss)|period-safe-yoga)/i;
+  /^\/(yoga-for-(back-pain|pcod|thyroid|stress|weight-loss)|period-safe-yoga|careers(?:[/?#]|$)|admin(?:[/?#]|$))/i;
 
 export function isSensitiveHealthPath(path: string): boolean {
   return SENSITIVE_HEALTH_PATH_RE.test(path);
@@ -283,6 +285,13 @@ export function pagePath(): string {
 export function gaEvent(name: string, params: Record<string, string | number | boolean> = {}) {
   const win = w();
   if (!win || typeof win.gtag !== "function") return;
+  const pathname = win.location.pathname;
+  if (/^\/admin(?:\/|$)/i.test(pathname)) return;
+  if (/^\/careers(?:\/|$)/i.test(pathname)) {
+    if (!readConsent().analytics) return;
+    win.gtag("event", name, { ...params, page_path: pathname, page_location: win.location.origin + pathname });
+    return;
+  }
   win.gtag("event", name, { page_path: pagePath(), ...params });
 }
 
