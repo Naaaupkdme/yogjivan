@@ -22,6 +22,8 @@ export const Route = createFileRoute("/vi/")({
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "vi_VN" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESC },
     ],
     links: [{ rel: "canonical", href: CANONICAL }, ...hreflangLinks(PAIR_HOME)],
   }),

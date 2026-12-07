@@ -35,6 +35,8 @@ export const Route = createFileRoute("/vi/yoga-1-kem-1-online")({
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "vi_VN" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESC },
     ],
     links: [
       { rel: "canonical", href: CANONICAL },

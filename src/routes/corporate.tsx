@@ -124,6 +124,10 @@ function CorporatePage() {
             <strong className="text-[color:var(--gold)]">Mat yoga</strong> · 45 min · Room for each participant to move comfortably
           </div>
         </div>
+        <p className="mt-3 text-xs text-foreground/90">
+          <strong className="text-[color:var(--gold)]">Also live online</strong> · On-site at your workplace or live online for remote teams.{" "}
+          <a href="#online-team-yoga" className="underline underline-offset-2 hover:text-[color:var(--gold)]">See online team yoga</a>
+        </p>
         <p className="mt-3 text-xs font-semibold text-foreground/90">
           Every session is led by an experienced, certified Yog Jivan yoga teacher.
         </p>
@@ -150,6 +154,34 @@ function CorporatePage() {
           </a>
         </div>
       </PageHero>
+
+      {/* 1b — ONLINE TEAM YOGA */}
+      <section id="online-team-yoga" className="section-pad-sm scroll-mt-24 border-b border-border/40">
+        <div className="container-luxe max-w-3xl">
+          <p className="eyebrow"><span className="h-px w-10 bg-[color:var(--gold)]" />Remote &amp; Hybrid Teams</p>
+          <h2 className="mt-3 font-display text-2xl font-bold text-foreground md:text-3xl">
+            Live online yoga for remote teams
+          </h2>
+          <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+            Teams that work from home or across offices can join a live, teacher-led session by video call. The teacher guides the group in real time, alongside our on-site sessions.
+          </p>
+          <ul className="mt-4 space-y-2 text-sm text-foreground/90">
+            <li><strong className="text-[color:var(--gold)]">Desk-friendly:</strong> seated stretches and breathing staff can follow from their chair.</li>
+            <li><strong className="text-[color:var(--gold)]">Mat-based:</strong> a fuller session for staff with room to move at home.</li>
+            <li><strong className="text-[color:var(--gold)]">Time zones:</strong> we coordinate session times with you when you enquire.</li>
+          </ul>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Group size, language, session length and pricing are confirmed when you enquire. Mention "online" in the logistics notes of the form.
+          </p>
+          <button
+            type="button"
+            onClick={() => document.getElementById("corporate-enquiry-form")?.scrollIntoView({ behavior: "smooth" })}
+            className="btn-gold mt-6"
+          >
+            Request an online team quote
+          </button>
+        </div>
+      </section>
 
       {/* 2 — WHAT EMPLOYEES TAKE AWAY */}
       <section className="section-pad-sm border-b border-border/40 bg-card/20">
