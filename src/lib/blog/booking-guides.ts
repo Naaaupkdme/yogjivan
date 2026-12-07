@@ -111,7 +111,7 @@ export const BOOKING_GUIDES: BlogPost[] = [
       },
       {
         "type": "p",
-        "text": "Four people from one household. Choose the four-person option when four people will take part. A grandparent joining two parents and a child counts as the fourth participant. A single 60-minute class is US$52 total for all four. If your household will practise regularly, the booking page lets you compare the full package totals for each group size."
+        "text": "Four people from one household. Choose the four-person option when four people will take part. A grandparent joining two parents and a child counts as the fourth participant. A single 60-minute class is US$52 total for all four. If your household will practise regularly, the booking page lets you compare the full package totals for each group size. [Compare the family and parent–child options on the online family yoga page](/online-family-yoga#plan-session)."
       },
       {
         "type": "p",

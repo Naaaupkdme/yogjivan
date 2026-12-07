@@ -10,7 +10,7 @@ export type BlogTable = {
 
 export type BlogBlock =
   | { type: "p"; text: string }
-  | { type: "h2"; text: string }
+  | { type: "h2"; text: string; id?: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
   | { type: "quote"; text: string; cite?: string }

@@ -215,7 +215,7 @@ function BlogArticle() {
 
         <div className="mt-12 space-y-6">
           {post.body.map((block, i) => {
-            if (block.type === "h2") return <h2 key={i} className="font-display text-2xl md:text-3xl leading-tight mt-10">{block.text}</h2>;
+            if (block.type === "h2") return <h2 key={i} id={block.id} className="scroll-mt-28 font-display text-2xl md:text-3xl leading-tight mt-10">{block.text}</h2>;
             if (block.type === "p") return <p key={i} className="text-base leading-relaxed text-foreground/85">{renderInlineText(block.text)}</p>;
             if (block.type === "ul") return (
               <ul key={i} className="ml-5 list-disc space-y-2 text-foreground/85">

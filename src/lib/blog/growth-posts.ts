@@ -160,7 +160,7 @@ export const GROWTH_POSTS: BlogPost[] = [
         "A stable internet connection and audio you can hear clearly.",
       ]},
       { type: "h2", text: "Step 3 — why the camera matters" },
-      { type: "p", text: "Camera on is expected in live classes. It is the only way a teacher can see your alignment and correct it during the session, which is the entire reason for practising live rather than following a recording. We explain framing and privacy during onboarding, and you can position your device so only your practice space is visible." },
+      { type: "p", text: "Camera on is expected in live classes. It is the only way a teacher can see your alignment and correct it during the session, which is the entire reason for practising live rather than following a recording. Before your first class, run through the [student camera check](/blog/online-yoga-camera-setup#student-camera-check). We explain framing and privacy during onboarding, and you can position your device so only your practice space is visible." },
       { type: "h2", text: "Step 4 — the class itself" },
       { type: "p", text: "Classes run 60 minutes. The group is capped at eight students so Master Anil can watch each person and give verbal guidance by name as the session moves. Sessions are taught in English, Vietnamese and Hindi. A typical class opens with warming movement, works through standing and seated postures at a level suitable for the group, then finishes with breathing practice and rest." },
       { type: "h2", text: "Step 5 — questions and modifications" },
@@ -351,13 +351,17 @@ export const GROWTH_POSTS: BlogPost[] = [
         type: "p",
         text: "Face a window or lamp where possible. If the light is behind you, check the screen. If your outline is hard to see, turn the mat or move the lamp.",
       },
-      { type: "h2", text: "Check your online yoga camera setup" },
+      { type: "h2", text: "Student Camera Check", id: "student-camera-check" },
       {
-        type: "ol",
+        type: "p",
+        text: "Before you join a live class, make sure your teacher can see where you’ll move. Use the preview on the device you already have. Every room and angle is different, so treat these as checks rather than fixed measurements.",
+      },
+      {
+        type: "ul",
         items: [
-          "Open your camera preview. Stand on the mat and look for both feet and your head.",
-          "Check the mat from a seated or lying position as well. Make sure the edge of the picture does not cut off the space you need.",
-          "If something is missing, move the device back or change the angle. Call out once to check that the teacher can hear you.",
+          "One mat: keep the device stable. Standing, check that your head and feet are in view and your hands stay visible in a comfortable overhead reach. Then lie down and check the view at floor level. If anything is cut off, move the device back or change the angle.",
+          "Two mats: both people should be in the same frame, each with clear space to move. Do a standing and a floor check together, without squeezing into a cramped area. See the [camera setup guide for two people](/blog/online-yoga-for-two-camera-setup).",
+          "Small room: use the longest clear sightline, keep light in front of you, and ask your teacher to confirm the view and sound before practice begins.",
         ],
       },
       {
