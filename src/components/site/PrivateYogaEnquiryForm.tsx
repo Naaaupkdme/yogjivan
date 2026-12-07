@@ -149,6 +149,8 @@ export type PrivateYogaEnquiryFormProps = {
   selectedIntent?: "demo" | "package";
   lang?: "EN" | "VI";
   onSelectPlan?: (plan: string) => void;
+  /** Keeps the parent's intent in sync with manual dropdown changes so page CTAs always re-apply. */
+  onSelectIntent?: (intent: "demo" | "package") => void;
 };
 
 export function PrivateYogaEnquiryForm({
@@ -156,6 +158,7 @@ export function PrivateYogaEnquiryForm({
   selectedIntent = "package",
   lang = "EN",
   onSelectPlan,
+  onSelectIntent,
 }: PrivateYogaEnquiryFormProps = {}) {
   const formRef = useRef<HTMLFormElement>(null);
   const suppressFocusTrackRef = useRef(false);
@@ -362,7 +365,7 @@ export function PrivateYogaEnquiryForm({
 
       <div className="mt-5">
         <label htmlFor="pv-intent" className="mb-2 block text-sm">{vi ? "Loại yêu cầu" : "Request type"}</label>
-        <select id="pv-intent" value={intent} onChange={(e) => setIntent(e.target.value === "demo" ? "demo" : "package")} className="w-full rounded-lg border border-border bg-background px-3 py-3 text-sm">
+        <select id="pv-intent" value={intent} onChange={(e) => { const next = e.target.value === "demo" ? "demo" : "package"; setIntent(next); onSelectIntent?.(next); }} className="w-full rounded-lg border border-border bg-background px-3 py-3 text-sm">
           <option value="demo">{vi ? "Trải nghiệm yoga riêng miễn phí 60 phút" : "Free 60-minute private yoga demo"}</option>
           <option value="package">{vi ? "Gói tập trả phí hoặc gói tùy chỉnh" : "Paid package or custom plan enquiry"}</option>
         </select>

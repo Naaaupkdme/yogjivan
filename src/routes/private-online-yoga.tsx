@@ -791,6 +791,7 @@ function PrivateYogaPage() {
               <PrivateYogaEnquiryForm selectedIntent={requestIntent}
                 selectedPlan={selectedPlan}
                 onSelectPlan={setSelectedPlan}
+                onSelectIntent={setRequestIntent}
               />
             </div>
           </div>

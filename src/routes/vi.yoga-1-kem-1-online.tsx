@@ -314,7 +314,7 @@ function ViPrivate() {
       <div id="tu-van" className="scroll-mt-28 scroll-pb-24" tabIndex={-1}>
         <div id="tu-van-form" className="scroll-mt-28" />
         <div className="container-luxe pt-8 pb-24 sm:pb-8 max-w-2xl">
-          <PrivateYogaEnquiryForm lang="VI" selectedIntent={intent} selectedPlan={selectedPlan} onSelectPlan={setSelectedPlan} />
+          <PrivateYogaEnquiryForm lang="VI" selectedIntent={intent} selectedPlan={selectedPlan} onSelectPlan={setSelectedPlan} onSelectIntent={setIntent} />
         </div>
       </div>
 
