@@ -1,11 +1,10 @@
 import { Check } from "lucide-react";
-import type { RoleState } from "@/lib/careers/content";
-import { SELECTION_STAGES } from "@/lib/careers/content";
-import { ApplyLink, CAREERS_BTN_GHOST, RecruitmentWhatsApp, RoleStatusNotice, Section, roleIsOpen } from "./ui";
+import { applicationMode, SELECTION_STAGES, type RoleState } from "@/lib/careers/content";
+import { ApplyLink, CAREERS_BTN_GHOST, RecruitmentWhatsApp, RoleStatusNotice, Section } from "./ui";
 
 export function CareersHero({ role, headingLevel = 1, title, lead }: { role: RoleState; headingLevel?: 1 | 2; title: string; lead: string }) {
   const H = headingLevel === 1 ? "h1" : "h2";
-  const open = roleIsOpen(role);
+  const hiring = applicationMode(role) !== "unavailable";
   return (
     <section className="bg-onyx text-ivory">
       <div className="mx-auto grid max-w-6xl gap-8 px-5 pb-12 pt-28 sm:px-8 md:grid-cols-[1fr_1.15fr] md:items-center md:gap-12 md:pb-16 md:pt-32">
@@ -14,13 +13,13 @@ export function CareersHero({ role, headingLevel = 1, title, lead }: { role: Rol
           <H className="mt-3 font-display text-4xl leading-[1.08] sm:text-5xl">{title}</H>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-ivory/90">{lead}</p>
           <ul className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="Role highlights">
-            {open && <li className="rounded-full border border-gold/60 px-3 py-1">{role.openings} openings</li>}
+            {hiring && <li className="rounded-full border border-gold/60 px-3 py-1">{role.openings} openings</li>}
             <li className="rounded-full border border-gold/60 px-3 py-1">India-based</li>
             <li className="rounded-full border border-gold/60 px-3 py-1">Work from home</li>
           </ul>
           <div className="mt-6"><RoleStatusNotice role={role} /></div>
           <div className="mt-6 flex flex-wrap gap-3">
-            {open && <ApplyLink location="careers_hero" />}
+            {hiring && <ApplyLink location="careers_hero" />}
             <a href="#requirements" className={CAREERS_BTN_GHOST}>View Requirements</a>
           </div>
         </div>
@@ -31,13 +30,12 @@ export function CareersHero({ role, headingLevel = 1, title, lead }: { role: Rol
               src="/assets/careers/teacher-careers-hero-mobile.webp"
               width={720}
               height={540}
-              alt="Illustrative image: an Indian yoga teacher in a side stretch on a mat at home, with a laptop and tripod camera in front of a large Yog Jivan wall backdrop."
+              alt="Home yoga teaching setup with a mat, laptop, tripod camera and large Yog Jivan wall backdrop."
               fetchPriority="high"
               decoding="async"
               className="h-auto w-full rounded-2xl border border-gold/30 object-cover"
             />
           </picture>
-          <figcaption className="mt-2 text-sm text-ivory/80">Illustrative image of a home teaching space. Not a named Yog Jivan teacher or student.</figcaption>
         </figure>
       </div>
     </section>
@@ -139,7 +137,7 @@ export function TeachingSpace() {
           <p className="mt-4 text-[0.95rem]">After selection, Yog Jivan couriers a branded backdrop poster with setup instructions to you in India as part of onboarding. You do not buy it, you do not need it to apply, and we never ask for a shipping address before selection.</p>
         </div>
         <figure className="careers-rise m-0">
-          <img src="/assets/careers/yog-jivan-wall-backdrop.webp" width={1440} height={960} loading="lazy" decoding="async"
+          <img src="/assets/careers/yog-jivan-wall-backdrop-v2.webp" width={1440} height={960} loading="lazy" decoding="async"
             alt="Example of the full-width Yog Jivan backdrop: a gold emblem on deep green with a seated meditation figure, lotus and flowing lines."
             className="h-auto w-full rounded-2xl border border-gold/30" />
           <figcaption className="mt-2 text-sm text-ivory/85">Example backdrop design. The actual onboarding poster and instructions are sent after selection.</figcaption>
@@ -195,16 +193,16 @@ export function CareersFaq() {
 }
 
 export function ApplyBand({ role }: { role: RoleState }) {
-  const open = roleIsOpen(role);
+  const hiring = applicationMode(role) !== "unavailable";
   return (
     <section className="bg-onyx text-ivory border-y border-gold/20">
       <div className="mx-auto flex max-w-5xl flex-col items-start gap-5 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="font-display text-3xl">{open ? "Ready to teach with Yog Jivan?" : "Interested in teaching with Yog Jivan?"}</h2>
-          <p className="mt-2 max-w-xl">{open ? "The application takes place right here on our website. No account, Google login or fee is needed." : "Applications are not open right now. You are welcome to ask us a question on WhatsApp."}</p>
+          <h2 className="font-display text-3xl">{hiring ? "Ready to teach with Yog Jivan?" : "Interested in teaching with Yog Jivan?"}</h2>
+          <p className="mt-2 max-w-xl">{hiring ? "The application takes place right here on our website. No account, Google login or fee is needed." : "Applications are not open right now. You are welcome to ask us a question on WhatsApp."}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {open && <ApplyLink location="careers_band" />}
+          {hiring && <ApplyLink location="careers_band" />}
           <RecruitmentWhatsApp location="careers_band" />
         </div>
       </div>
