@@ -7,9 +7,9 @@ import { CONTACT } from "@/lib/facts/contact";
 import { Leadership } from "@/components/site/Leadership";
 
 const CANONICAL = `${SITE_ORIGIN}/vi`;
-const TITLE = "Yog Jivan Việt Nam | Yoga 1 Kèm 1, Lớp Online & Hải Dương";
+const TITLE = "Lớp Yoga Trực Tuyến Với Giáo Viên | 1 Kèm 1 & Nhóm | Yog Jivan";
 const DESC =
-  "Trang tổng quan Yog Jivan bằng tiếng Việt: yoga 1 kèm 1 online với giáo viên phù hợp, lớp yoga online trực tiếp theo nhóm nhỏ và lớp tại hai cơ sở ở Hải Dương. Chọn hình thức phù hợp với bạn.";
+  "Tập yoga trực tiếp tại nhà cùng giáo viên Yog Jivan: yoga 1 kèm 1 online với giáo viên phù hợp và lớp online nhóm nhỏ. Yog Jivan cũng có hai cơ sở tập trực tiếp tại Hải Dương.";
 
 export const Route = createFileRoute("/vi/")({
   head: () => ({

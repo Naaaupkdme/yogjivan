@@ -572,13 +572,13 @@ function PrivateYogaPage() {
           <DecemberOfferNote variant="private" />
 
           {/* SINGLE SESSION CARD */}
-          <div className="mt-6 rounded-2xl border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-5 md:p-6">
+          <div id="free-demo" tabIndex={-1} aria-labelledby="free-demo-heading" role="region" className="mt-6 scroll-mt-28 rounded-2xl border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-5 md:p-6 focus:outline-none">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="inline-block rounded-full bg-[color:var(--gold)]/15 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-wider text-[color:var(--gold)]">
                   Free demo request
                 </div>
-                <h3 className="mt-2 font-display text-xl text-foreground">
+                <h3 id="free-demo-heading" className="mt-2 font-display text-xl text-foreground">
                   Free 60-minute private yoga demo
                 </h3>
                 <p className="mt-1 text-xs text-muted-foreground">

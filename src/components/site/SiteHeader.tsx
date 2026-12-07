@@ -335,8 +335,8 @@ export function SiteHeader() {
             </a>
           ) : (
             location.pathname === "/private-online-yoga" ? (
-              <a href="#private-enquiry" data-cta-location="private_header_demo_cta" className="btn-gold hidden 2xl:inline-flex !min-h-[2.4rem] !py-2 !px-5 !text-[0.62rem]">
-                Request Free Demo
+              <a href="#free-demo" data-cta-location="private_header_demo_cta" className="btn-gold hidden 2xl:inline-flex !min-h-[2.4rem] !py-2 !px-5 !text-[0.62rem]">
+                View Free Demo
               </a>
             ) : (
               <Link to="/contact" hash="consultation" className="btn-gold hidden 2xl:inline-flex !min-h-[2.4rem] !py-2 !px-5 !text-[0.62rem]">
