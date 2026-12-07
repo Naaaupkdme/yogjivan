@@ -11,8 +11,6 @@ const optText = (max: number) => z.string().trim().max(max).optional().default("
 const multi = <T extends readonly { value: string }[]>(o: T, min = 1) => z.array(z.enum(vals(o))).min(min).max(o.length)
   .transform((a) => Array.from(new Set(a)));
 
-export const DEGREE_LEVELS = ["diploma", "bachelor", "master", "doctorate", "other_degree"] as const;
-const currentYear = () => new Date().getUTCFullYear();
 
 /** Accepts an https URL only; never fetched by the server. */
 export const httpsLink = z.string().trim().max(300).refine((v) => {
@@ -32,58 +30,60 @@ export function normalizeWhatsApp(countryCode: string, local: string): string | 
   return full.length >= 8 && full.length <= 15 ? `+${full}` : null;
 }
 
-export const step1Schema = z.object({
+// Older forms may still send additional answers during a deployment. Keep accepting them.
+const contactFields = z.object({
   fullName: text(2, 120),
   email: z.string().trim().toLowerCase().max(200).email(),
   whatsappCountry: z.string().regex(/^\+?\d{1,3}$/),
   whatsappLocal: text(5, 20),
-  city: text(2, 80),
-  state: text(2, 80),
   basedInIndia: z.enum(["yes", "no"]),
+});
+function validatePhone(d: { whatsappCountry: string; whatsappLocal: string }, ctx: z.RefinementCtx) {
+  if (!normalizeWhatsApp(d.whatsappCountry, d.whatsappLocal)) ctx.addIssue({ code: "custom", path: ["whatsappLocal"], message: "Enter a valid WhatsApp number" });
+}
+export const contactStepSchema = contactFields.superRefine(validatePhone);
+
+const teachingQualifications = z.object({
   qualificationLevel: z.enum(vals(QUALIFICATIONS)),
+  experience: z.enum(vals(EXPERIENCE)),
+  english: z.enum(vals(ENGLISH)),
+});
+export const step1Schema = contactFields.merge(teachingQualifications).extend({
+  city: text(2, 80).optional(),
+  state: text(2, 80).optional(),
   qualificationTitle: optText(150),
   institution: optText(150),
   completionYear: z.string().trim().max(4).optional().default(""),
-  experience: z.enum(vals(EXPERIENCE)),
-  english: z.enum(vals(ENGLISH)),
-}).superRefine((d, ctx) => {
-  if (!normalizeWhatsApp(d.whatsappCountry, d.whatsappLocal)) ctx.addIssue({ code: "custom", path: ["whatsappLocal"], message: "Enter a valid WhatsApp number" });
-  if ((DEGREE_LEVELS as readonly string[]).includes(d.qualificationLevel)) {
-    if (d.qualificationTitle.length < 2) ctx.addIssue({ code: "custom", path: ["qualificationTitle"], message: "Enter the exact qualification title" });
-    if (d.institution.length < 2) ctx.addIssue({ code: "custom", path: ["institution"], message: "Enter the institution or university" });
-    const y = Number(d.completionYear);
-    if (!/^\d{4}$/.test(d.completionYear) || y < 1960 || y > currentYear()) ctx.addIssue({ code: "custom", path: ["completionYear"], message: "Enter the completion year (YYYY)" });
-  }
-});
+}).superRefine(validatePhone);
 
 export const step2Schema = z.object({
-  styles: multi(STYLES),
+  styles: multi(STYLES).optional(),
   styleOther: optText(100),
   formats: multi(FORMATS),
   formatOther: optText(100),
-  onlineExperience: z.enum(vals(ONLINE_EXPERIENCE)),
-  international: z.enum(vals(INTERNATIONAL)),
-  answerBeginner: text(40, 800),
-  answerPain: text(30, 600),
+  onlineExperience: z.enum(vals(ONLINE_EXPERIENCE)).optional(),
+  international: z.enum(vals(INTERNATIONAL)).optional(),
+  answerBeginner: text(40, 800).optional(),
+  answerPain: text(30, 600).optional(),
   focusAreas: multi(FOCUS_AREAS, 0).optional().default([]),
   specialistTraining: optText(300),
   profileLink: httpsLink,
   videoLink: httpsLink,
-}).superRefine((d, ctx) => {
-  if (d.styles.includes("other") && d.styleOther.length < 2) ctx.addIssue({ code: "custom", path: ["styleOther"], message: "Tell us the other style" });
-  if (d.formats.includes("other") && d.formatOther.length < 2) ctx.addIssue({ code: "custom", path: ["formatOther"], message: "Tell us the other format" });
 });
+
+export const teachingStepSchema = step2Schema.merge(teachingQualifications);
 
 export const step3Schema = z.object({
   days: multi(DAYS),
   timeWindows: multi(TIME_WINDOWS),
-  capacity: z.enum(vals(CAPACITY)),
-  start: z.enum(vals(START)),
-  setup: multi(SETUP),
-  willingInterview: z.enum(["yes", "no"]),
+  capacity: z.enum(vals(CAPACITY)).optional(),
+  start: z.enum(vals(START)).optional(),
+  setup: multi(SETUP).optional(),
+  setupReady: z.enum(["ready", "discuss"]).optional(),
+  willingInterview: z.enum(["yes", "no"]).optional(),
   restrictions: optText(400),
   referral: optText(120),
-});
+}).refine((d) => Boolean(d.setupReady || d.setup), { path: ["setupReady"], message: "Choose your online teaching setup" });
 
 export const step4Schema = z.object({
   accuracy: z.literal(true, { errorMap: () => ({ message: "Please confirm your answers are accurate" }) }),
@@ -107,15 +107,20 @@ export type Application = z.output<typeof applicationSchema>;
 /**
  * Human-review flags. They never reject or score anyone; reviewers see them as context.
  */
-export function eligibilityFlags(a: Pick<Application, "step1" | "step3">): string[] {
+export function eligibilityFlags(a: {
+  step1: { basedInIndia: string; qualificationLevel: string; experience: string; english: string };
+  step3?: { willingInterview?: string; setupReady?: string; setup?: string[] };
+}): string[] {
   const f: string[] = [];
   if (a.step1.basedInIndia === "no") f.push("not_based_in_india");
   if (a.step1.qualificationLevel === "certificate_only") f.push("no_yoga_degree_or_diploma");
   if (a.step1.experience === "lt3") f.push("under_3_years_experience");
   if (a.step1.english === "intermediate" || a.step1.english === "basic") f.push("english_below_advanced");
-  if (a.step3.willingInterview === "no") f.push("declined_interview_or_demo");
-  const s = new Set<string>(a.step3.setup);
-  if (s.has("improvements") || REQUIRED_SETUP.some((r) => !s.has(r))) f.push("setup_incomplete");
+  if (a.step3?.willingInterview === "no") f.push("declined_interview_or_demo");
+  const setup = a.step3?.setup;
+  if (a.step3?.setupReady === "discuss" || (!a.step3?.setupReady && setup && (setup.includes("improvements") || REQUIRED_SETUP.some((r) => !setup.includes(r))))) {
+    f.push("setup_incomplete");
+  }
   return f;
 }
 
