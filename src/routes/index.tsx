@@ -28,9 +28,9 @@ const Lazy = ({ children }: { children: React.ReactNode }) => (
   <Suspense fallback={<Skeleton />}>{children}</Suspense>
 );
 
-const HOME_TITLE = "Private Online Yoga 1-on-1, Family & Couples | Yog Jivan";
+const HOME_TITLE = "Live Online Yoga | Private, Group & Family | Yog Jivan";
 const HOME_DESC =
-  "Live private 1-on-1 online yoga with certified Yog Jivan teachers, plus couples, family and kids yoga online, live group classes and 2 studios in Hai Duong. Book a free consultation.";
+  "Practise live from home with a Yog Jivan teacher: private 1-on-1, live small-group classes, sessions for two adults and family yoga, plus two studios in Hai Duong. Request a free private demo.";
 
 export const Route = createFileRoute("/")({
   head: () => ({

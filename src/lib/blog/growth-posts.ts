@@ -413,7 +413,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Start with a stable camera, then check your whole mat from standing and floor positions. A good online yoga camera setup lets you spend the class practising instead of moving your device. [Ask about a live private class](/private-online-yoga#private-enquiry) if you want a teacher to guide your first session.",
+        text: "Start with a stable camera, then check your whole mat from standing and floor positions. A good online yoga camera setup lets you spend the class practising instead of moving your device. [Ask about a live private class](/private-online-yoga#private-enquiry) if you want a teacher to guide your first session, or [join a live small-group class](/online-yoga-classes) if you prefer practising with others. Practising with a partner? Read the [one-camera setup for two students](/blog/online-yoga-for-two-camera-setup).",
       },
     ],
     related: [

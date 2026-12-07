@@ -1,82 +1,89 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, User, Users, MapPin } from "lucide-react";
+import { ArrowRight, User, Users, MapPin, Heart, Home, Briefcase, Baby } from "lucide-react";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import { STUDIO_HOURS } from "@/lib/facts/locations";
 
 /**
- * Three primary decision paths, directly under the hero.
- * Private 1-on-1 is the flagship and is visually first / strongest.
- * Verified facts only — no pricing, no invented availability.
+ * Online formats directly under the hero (worldwide-first), then the
+ * Corporate / Kids / Hai Duong studio paths. Private 1-on-1 stays the
+ * flagship. Verified facts only — no expiring prices, no invented availability.
  */
+const card =
+  "glass-soft group flex flex-col rounded-[1.75rem] border border-white/10 p-6 transition-transform hover:-translate-y-1";
+const more =
+  "mt-auto pt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--gold)]";
+
 export function PrimaryPaths() {
   return (
-    <section className="section-tight" aria-labelledby="primary-paths-heading">
+    <section id="online-formats" className="section-tight scroll-mt-24" aria-labelledby="primary-paths-heading">
       <div className="container-luxe">
-        <p className="eyebrow"><span className="h-px w-10 bg-[color:var(--gold)]" />Choose your path</p>
+        <p className="eyebrow"><span className="h-px w-10 bg-[color:var(--gold)]" />Online formats</p>
         <h2
           id="primary-paths-heading"
           className="mt-4 font-display leading-[1.12]"
           style={{ fontSize: "clamp(1.5rem, 3vw, 2.4rem)" }}
         >
-          Three ways to practise with <span className="italic text-gold-gradient">Yog Jivan</span>
+          Choose how you practise <span className="italic text-gold-gradient">live online</span>
         </h2>
 
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
-          {/* FLAGSHIP */}
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             to="/private-online-yoga"
             data-cta-location="home_path_private"
-            className="glass-luxe group relative flex min-h-[44px] flex-col rounded-[1.75rem] border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-6 transition-transform hover:-translate-y-1 md:p-8 lg:row-span-1"
+            className="glass-luxe group relative flex flex-col rounded-[1.75rem] border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-6 transition-transform hover:-translate-y-1"
           >
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[color:var(--gold)]/40 px-3 py-1 text-[0.62rem] uppercase tracking-[0.24em] text-[color:var(--gold)]">
               <User className="h-3.5 w-3.5" /> Flagship
             </span>
-            <h3 className="mt-4 font-display text-2xl leading-tight md:text-3xl">Private 1-on-1 Yoga</h3>
-            <p className="mt-1 text-sm italic text-[color:var(--gold)]">A practice built around you</p>
-            <p className="mt-4 text-sm leading-relaxed text-foreground/85">
-              A live {ONLINE_CLASS.durationMinutes}-minute one-to-one session with a matched Yog Jivan
-              teacher — your level, your goals, your schedule.
-              Ask about schedule, packages or a custom plan.
+            <h3 className="mt-4 font-display text-xl leading-tight">Private 1-on-1 Online Yoga</h3>
+            <p className="mt-3 text-sm leading-relaxed text-foreground/85">
+              Live {ONLINE_CLASS.durationMinutes}-minute one-to-one sessions with a matched Yog Jivan teacher,
+              built around your level, goals and schedule. Free private demo available on request.
             </p>
-            <span className="mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--gold)]">
-              Enquire about private 1-on-1 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </span>
+            <span className={more}>Private 1-on-1 <ArrowRight className="h-3.5 w-3.5" /></span>
           </Link>
 
-          <Link
-            to="/online-yoga-classes"
-            data-cta-location="home_path_online_group"
-            className="glass-soft group flex flex-col rounded-[1.75rem] border border-white/10 p-6 transition-transform hover:-translate-y-1"
-          >
+          <Link to="/online-yoga-classes" data-cta-location="home_path_online_group" className={card}>
             <Users className="h-5 w-5 text-[color:var(--gold)]" />
-            <h3 className="mt-4 font-display text-xl leading-tight">Live Online Group Classes</h3>
-            <p className="mt-1 text-sm italic text-foreground/70">
-              Master Anil-led · max {ONLINE_CLASS.maxGroupSize} · {ONLINE_CLASS.durationMinutes} min
+            <h3 className="mt-4 font-display text-xl leading-tight">Live Small-Group Classes</h3>
+            <p className="mt-3 text-sm leading-relaxed text-foreground/80">
+              Master Anil-led classes on video, max {ONLINE_CLASS.maxGroupSize} students, {ONLINE_CLASS.durationMinutes} minutes,
+              in English, Vietnamese and Hindi.
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-foreground/80">
-              Small live classes on video in English, Vietnamese and Hindi — practise from anywhere
-              in the world with a real teacher watching.
-            </p>
-            <span className="mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--gold)]">
-              See online classes <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </span>
+            <span className={more}>See group classes <ArrowRight className="h-3.5 w-3.5" /></span>
           </Link>
 
-          <Link
-            to="/programs"
-            data-cta-location="home_path_studio"
-            className="glass-soft group flex flex-col rounded-[1.75rem] border border-white/10 p-6 transition-transform hover:-translate-y-1"
-          >
-            <MapPin className="h-5 w-5 text-[color:var(--gold)]" />
-            <h3 className="mt-4 font-display text-xl leading-tight">Hai Duong Studio Classes</h3>
-            <p className="mt-1 text-sm italic text-foreground/70">In-person practice · {STUDIO_HOURS.label}</p>
-            <p className="mt-4 text-sm leading-relaxed text-foreground/80">
-              Two studios serving the Hai Duong urban area, taught in person by the Yog Jivan
-              teaching team with live verbal guidance and modifications.
+          <Link to="/online-couples-yoga" data-cta-location="home_path_couples" className={card}>
+            <Heart className="h-5 w-5 text-[color:var(--gold)]" />
+            <h3 className="mt-4 font-display text-xl leading-tight">Online Yoga for Two</h3>
+            <p className="mt-3 text-sm leading-relaxed text-foreground/80">
+              One private live session for two adults — partners, friends or family — sharing one teacher.
             </p>
-            <span className="mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.24em] text-[color:var(--gold)]">
-              View studio programs <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </span>
+            <span className={more}>Yoga for two <ArrowRight className="h-3.5 w-3.5" /></span>
+          </Link>
+
+          <Link to="/online-family-yoga" data-cta-location="home_path_family" className={card}>
+            <Home className="h-5 w-5 text-[color:var(--gold)]" />
+            <h3 className="mt-4 font-display text-xl leading-tight">Online Family Yoga</h3>
+            <p className="mt-3 text-sm leading-relaxed text-foreground/80">
+              Private live sessions for a household of 3–4, including parent-and-child practice.
+            </p>
+            <span className={more}>Family yoga <ArrowRight className="h-3.5 w-3.5" /></span>
+          </Link>
+        </div>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <Link to="/corporate" data-cta-location="home_path_corporate" className="glass-soft flex items-start gap-3 rounded-2xl border border-white/10 p-4">
+            <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
+            <span className="text-sm leading-snug"><strong className="font-medium">Corporate Yoga</strong><br /><span className="text-foreground/75">Workplace wellbeing sessions — enquire for your team.</span></span>
+          </Link>
+          <Link to="/online-family-yoga" data-cta-location="home_path_kids" className="glass-soft flex items-start gap-3 rounded-2xl border border-white/10 p-4">
+            <Baby className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
+            <span className="text-sm leading-snug"><strong className="font-medium">Kids Yoga with a Parent</strong><br /><span className="text-foreground/75">Children practise alongside a participating adult.</span></span>
+          </Link>
+          <Link to="/programs" data-cta-location="home_path_studio" className="glass-soft flex items-start gap-3 rounded-2xl border border-white/10 p-4">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
+            <span className="text-sm leading-snug"><strong className="font-medium">Hai Duong Studio Classes</strong><br /><span className="text-foreground/75">Two in-person studios · {STUDIO_HOURS.label}</span></span>
           </Link>
         </div>
       </div>

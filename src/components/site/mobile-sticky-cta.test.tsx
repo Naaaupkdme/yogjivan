@@ -35,6 +35,7 @@ class MockIntersectionObserver implements IntersectionObserver {
   readonly root = null;
   readonly rootMargin = "0px";
   readonly thresholds = [0];
+  readonly scrollMargin = "0px";
   private instance: ObserverInstance;
 
   constructor(callback: IntersectionObserverCallback) {

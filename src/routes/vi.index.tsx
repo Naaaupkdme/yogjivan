@@ -33,13 +33,13 @@ function ViHome() {
     <>
       <ViHero
         eyebrow="Yoga Ấn Độ chính thống"
-        title="Yoga tại Hải Dương và trực tuyến cùng Yog Jivan"
-        lead={`Yog Jivan là trung tâm yoga do Master Anil Choudhary — Founder & Lead Yoga Teacher — sáng lập và dẫn dắt. Chúng tôi có hai cơ sở tại ${AREA_PHRASE_VI}, các lớp yoga online trực tiếp theo nhóm nhỏ và chương trình yoga 1 kèm 1 online với giáo viên Yog Jivan được ghép phù hợp với trình độ, mục tiêu và ngôn ngữ của bạn.`}
+        title="Lớp yoga trực tuyến với giáo viên"
+        lead={`Tập yoga trực tiếp tại nhà cùng giáo viên Yog Jivan, dù bạn ở đâu. Chọn yoga 1 kèm 1 online với giáo viên được ghép phù hợp với trình độ, mục tiêu và ngôn ngữ của bạn, hoặc lớp online nhóm nhỏ do Master Anil Choudhary trực tiếp hướng dẫn. Yog Jivan cũng có hai cơ sở tại ${AREA_PHRASE_VI}.`}
         primary={{ href: "/vi/yoga-1-kem-1-online", label: "Tìm hiểu Yoga 1 Kèm 1" }}
         secondary={{ href: CONTACT.zalo, label: "Nhắn Zalo" }}
       />
 
-      <ViSection heading="Ba hình thức tập cùng Yog Jivan">
+      <ViSection heading="Các hình thức tập cùng Yog Jivan">
         <div className="grid gap-4 lg:grid-cols-3">
           <a
             href="/vi/yoga-1-kem-1-online"
@@ -72,6 +72,19 @@ function ViHome() {
             <p className="mt-3 text-sm leading-relaxed text-foreground/85">
               Hai cơ sở phục vụ {AREA_PHRASE_VI}, do đội ngũ giáo viên Yog Jivan hướng dẫn trực tiếp trên sàn tập.
             </p>
+          </a>
+        </div>
+      </ViSection>
+
+      <ViSection heading="Tập cho hai người và gia đình (trang tiếng Anh)">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <a href="/online-couples-yoga" hrefLang="en" className="glass-soft rounded-[1.5rem] border border-white/10 p-6">
+            <h3 className="font-display text-xl leading-tight">Yoga online cho hai người</h3>
+            <p className="mt-3 text-sm leading-relaxed">Một buổi riêng cho hai người lớn cùng một giáo viên. Trang chi tiết hiện bằng tiếng Anh.</p>
+          </a>
+          <a href="/online-family-yoga" hrefLang="en" className="glass-soft rounded-[1.5rem] border border-white/10 p-6">
+            <h3 className="font-display text-xl leading-tight">Yoga online cho gia đình</h3>
+            <p className="mt-3 text-sm leading-relaxed">Buổi riêng cho gia đình 3–4 người, gồm cả bố mẹ tập cùng con. Trang chi tiết hiện bằng tiếng Anh.</p>
           </a>
         </div>
       </ViSection>
