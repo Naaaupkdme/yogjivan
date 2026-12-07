@@ -5,9 +5,9 @@ import { RECRUITMENT_WA_HREF, ROLE_SLUG, pickCareersUtm, type RoleState } from "
 import { careersEvent } from "@/lib/careers/analytics";
 
 export const CAREERS_BTN =
-  "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[color:var(--antique-gold)] px-6 py-3 text-sm font-semibold tracking-wide text-[color:var(--careers-ink)] transition-colors hover:bg-[color:var(--careers-ivory)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--careers-ivory)]";
+  "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold tracking-wide text-onyx transition-colors hover:bg-gold-soft focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ivory";
 export const CAREERS_BTN_GHOST =
-  "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[color:var(--careers-ivory)]/60 px-6 py-3 text-sm font-semibold tracking-wide text-[color:var(--careers-ivory)] transition-colors hover:bg-[color:var(--careers-ivory)]/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--antique-gold)]";
+  "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-ivory/60 px-6 py-3 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-ivory/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-gold";
 
 /** Current page's allowed campaign labels, carried in memory via the link URL only. */
 export function useCareersUtm() {
@@ -48,18 +48,17 @@ export function RoleStatusNotice({ role }: { role: RoleState }) {
       ? "Applications for this role are currently closed."
       : "We could not confirm whether applications are open right now. You can still read the role details.";
   return (
-    <p role="status" className="rounded-xl border border-[color:var(--antique-gold)]/50 bg-[color:var(--pine-deep)] px-4 py-3 text-sm text-[color:var(--careers-ivory)]">
+    <p role="status" className="rounded-xl border border-gold/50 bg-onyx px-4 py-3 text-sm text-ivory">
       {msg}
     </p>
   );
 }
 
-export function Section({ id, title, eyebrow, children, tone = "ivory" }: { id?: string; title: string; eyebrow?: string; children: ReactNode; tone?: "ivory" | "pine" }) {
-  const pine = tone === "pine";
+export function Section({ id, title, eyebrow, children }: { id?: string; title: string; eyebrow?: string; children: ReactNode }) {
   return (
-    <section id={id} className={pine ? "bg-[color:var(--pine-deep)] text-[color:var(--careers-ivory)]" : "bg-[color:var(--careers-ivory)] text-[color:var(--careers-ink)]"}>
+    <section id={id} className="bg-surface text-foreground">
       <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
-        {eyebrow && <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${pine ? "text-[color:var(--antique-gold)]" : "text-[color:var(--pine)]"}`}>{eyebrow}</p>}
+        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--careers-accent)]">{eyebrow}</p>}
         <h2 className="mt-2 font-display text-3xl leading-tight sm:text-4xl">{title}</h2>
         <div className="mt-6 text-base leading-relaxed">{children}</div>
       </div>

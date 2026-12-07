@@ -7,16 +7,16 @@ export function CareersHero({ role, headingLevel = 1, title, lead }: { role: Rol
   const H = headingLevel === 1 ? "h1" : "h2";
   const open = roleIsOpen(role);
   return (
-    <section className="bg-[color:var(--pine-deep)] text-[color:var(--careers-ivory)]">
+    <section className="bg-onyx text-ivory">
       <div className="mx-auto grid max-w-6xl gap-8 px-5 pb-12 pt-28 sm:px-8 md:grid-cols-[1fr_1.15fr] md:items-center md:gap-12 md:pb-16 md:pt-32">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--antique-gold)]">Careers at Yog Jivan</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Careers at Yog Jivan</p>
           <H className="mt-3 font-display text-4xl leading-[1.08] sm:text-5xl">{title}</H>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-[color:var(--careers-ivory)]/90">{lead}</p>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-ivory/90">{lead}</p>
           <ul className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="Role highlights">
-            {open && <li className="rounded-full border border-[color:var(--antique-gold)]/60 px-3 py-1">{role.openings} openings</li>}
-            <li className="rounded-full border border-[color:var(--antique-gold)]/60 px-3 py-1">India-based</li>
-            <li className="rounded-full border border-[color:var(--antique-gold)]/60 px-3 py-1">Work from home</li>
+            {open && <li className="rounded-full border border-gold/60 px-3 py-1">{role.openings} openings</li>}
+            <li className="rounded-full border border-gold/60 px-3 py-1">India-based</li>
+            <li className="rounded-full border border-gold/60 px-3 py-1">Work from home</li>
           </ul>
           <div className="mt-6"><RoleStatusNotice role={role} /></div>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -34,10 +34,10 @@ export function CareersHero({ role, headingLevel = 1, title, lead }: { role: Rol
               alt="Illustrative image: an Indian yoga teacher in a side stretch on a mat at home, with a laptop and tripod camera in front of a large Yog Jivan wall backdrop."
               fetchPriority="high"
               decoding="async"
-              className="h-auto w-full rounded-2xl border border-[color:var(--antique-gold)]/30 object-cover"
+              className="h-auto w-full rounded-2xl border border-gold/30 object-cover"
             />
           </picture>
-          <figcaption className="mt-2 text-sm text-[color:var(--careers-ivory)]/80">Illustrative image of a home teaching space. Not a named Yog Jivan teacher or student.</figcaption>
+          <figcaption className="mt-2 text-sm text-ivory/80">Illustrative image of a home teaching space. Not a named Yog Jivan teacher or student.</figcaption>
         </figure>
       </div>
     </section>
@@ -59,7 +59,7 @@ export function Opportunity() {
       </p>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {FORMAT_COPY.map((f) => (
-          <li key={f.t} className="careers-rise rounded-2xl border border-[color:var(--pine)]/20 bg-white/60 p-5">
+          <li key={f.t} className="careers-rise rounded-2xl border border-gold/20 bg-surface-2 p-5">
             <h3 className="font-display text-xl">{f.t}</h3>
             <p className="mt-1 text-[0.95rem]">{f.d}</p>
           </li>
@@ -85,11 +85,11 @@ export function Requirements() {
     <Section id="requirements" eyebrow="Requirements" title="Who we are looking for">
       <h3 className="font-display text-xl">Essential</h3>
       <ul className="mt-3 space-y-2">
-        {REQUIRED.map((r) => <li key={r} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-[color:var(--pine)]" aria-hidden="true" />{r}</li>)}
+        {REQUIRED.map((r) => <li key={r} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-[color:var(--careers-accent)]" aria-hidden="true" />{r}</li>)}
       </ul>
       <h3 className="mt-8 font-display text-xl">Preferred, not required</h3>
       <ul className="mt-3 space-y-2">
-        {PREFERRED.map((r) => <li key={r} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-[color:var(--pine)]" aria-hidden="true" />{r}</li>)}
+        {PREFERRED.map((r) => <li key={r} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-[color:var(--careers-accent)]" aria-hidden="true" />{r}</li>)}
       </ul>
       <p className="mt-6 text-sm">Male and female teachers are welcome. We never ask applicants to pay anything.</p>
     </Section>
@@ -110,7 +110,7 @@ export function Responsibilities() {
   return (
     <Section id="responsibilities" eyebrow="Responsibilities" title="What the work involves">
       <ul className="space-y-2">
-        {RESPONSIBILITIES.map((r) => <li key={r} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-[color:var(--pine)]" aria-hidden="true" />{r}</li>)}
+        {RESPONSIBILITIES.map((r) => <li key={r} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-[color:var(--careers-accent)]" aria-hidden="true" />{r}</li>)}
       </ul>
     </Section>
   );
@@ -127,13 +127,13 @@ const SETUP_REQUIRED = [
 
 export function TeachingSpace() {
   return (
-    <section id="teaching-space" className="bg-[color:var(--pine-deep)] text-[color:var(--careers-ivory)]">
+    <section id="teaching-space" className="border-y border-gold/15 bg-onyx text-ivory">
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:px-8 sm:py-20 md:grid-cols-2 md:items-center">
-        <div className="rounded-2xl bg-[color:var(--careers-ivory)] p-6 text-[color:var(--careers-ink)] sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--pine)]">Your teaching space</p>
+        <div className="rounded-2xl border border-gold/20 bg-surface-2 p-6 text-foreground sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--careers-accent)]">Your teaching space</p>
           <h2 className="mt-2 font-display text-3xl leading-tight">What your home setup needs</h2>
           <ul className="mt-4 space-y-2">
-            {SETUP_REQUIRED.map((r) => <li key={r} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-[color:var(--pine)]" aria-hidden="true" />{r}</li>)}
+            {SETUP_REQUIRED.map((r) => <li key={r} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-[color:var(--careers-accent)]" aria-hidden="true" />{r}</li>)}
           </ul>
           <p className="mt-4 text-[0.95rem]"><strong>Useful contingency:</strong> a backup internet connection or power source helps keep sessions running, but it is not a requirement.</p>
           <p className="mt-4 text-[0.95rem]">After selection, Yog Jivan couriers a branded backdrop poster with setup instructions to you in India as part of onboarding. You do not buy it, you do not need it to apply, and we never ask for a shipping address before selection.</p>
@@ -141,8 +141,8 @@ export function TeachingSpace() {
         <figure className="careers-rise m-0">
           <img src="/assets/careers/yog-jivan-wall-backdrop.webp" width={1440} height={960} loading="lazy" decoding="async"
             alt="Example of the full-width Yog Jivan backdrop: a gold emblem on deep green with a seated meditation figure, lotus and flowing lines."
-            className="h-auto w-full rounded-2xl border border-[color:var(--antique-gold)]/30" />
-          <figcaption className="mt-2 text-sm text-[color:var(--careers-ivory)]/85">Example backdrop design. The actual onboarding poster and instructions are sent after selection.</figcaption>
+            className="h-auto w-full rounded-2xl border border-gold/30" />
+          <figcaption className="mt-2 text-sm text-ivory/85">Example backdrop design. The actual onboarding poster and instructions are sent after selection.</figcaption>
         </figure>
       </div>
     </section>
@@ -154,8 +154,8 @@ export function Selection() {
     <Section id="selection" eyebrow="Selection process" title="Five clear stages">
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SELECTION_STAGES.map((s, i) => (
-          <li key={s.title} className="rounded-2xl border border-[color:var(--pine)]/20 bg-white/60 p-5">
-            <p className="font-display text-2xl text-[color:var(--pine)]">{i + 1}</p>
+          <li key={s.title} className="rounded-2xl border border-gold/20 bg-surface-2 p-5">
+            <p className="font-display text-2xl text-[color:var(--careers-accent)]">{i + 1}</p>
             <h3 className="mt-1 font-semibold">{s.title}</h3>
             <p className="mt-1 text-[0.95rem]">{s.body}</p>
           </li>
@@ -180,11 +180,11 @@ export const CAREERS_FAQ = [
 export function CareersFaq() {
   return (
     <Section id="faq" eyebrow="FAQ" title="Questions applicants ask">
-      <div className="divide-y divide-[color:var(--pine)]/15 border-y border-[color:var(--pine)]/15">
+      <div className="divide-y divide-gold/20 border-y border-gold/20">
         {CAREERS_FAQ.map((f) => (
           <details key={f.q} className="group py-4">
-            <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--pine)]">
-              {f.q}<span aria-hidden="true" className="text-[color:var(--pine)] transition-transform group-open:rotate-45">+</span>
+            <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--careers-accent)]">
+              {f.q}<span aria-hidden="true" className="text-[color:var(--careers-accent)] transition-transform group-open:rotate-45">+</span>
             </summary>
             <p className="mt-2 text-[0.95rem]">{f.a}</p>
           </details>
@@ -197,7 +197,7 @@ export function CareersFaq() {
 export function ApplyBand({ role }: { role: RoleState }) {
   const open = roleIsOpen(role);
   return (
-    <section className="bg-[color:var(--pine)] text-[color:var(--careers-ivory)]">
+    <section className="bg-onyx text-ivory border-y border-gold/20">
       <div className="mx-auto flex max-w-5xl flex-col items-start gap-5 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 className="font-display text-3xl">{open ? "Ready to teach with Yog Jivan?" : "Interested in teaching with Yog Jivan?"}</h2>

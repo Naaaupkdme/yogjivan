@@ -9,7 +9,7 @@ export const Route = createFileRoute("/careers/applicant-privacy")({
 
 function ApplicantPrivacy() {
   return (
-    <section className="bg-[color:var(--careers-ivory)] px-5 pb-16 pt-28 text-[color:var(--careers-ink)]">
+    <section className="bg-surface px-5 pb-16 pt-28 text-foreground">
       <article className="mx-auto max-w-3xl space-y-5">
         <h1 className="font-display text-4xl">Applicant privacy notice</h1>
         <p>Notice version {NOTICE_VERSION}</p>

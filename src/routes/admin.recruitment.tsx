@@ -12,9 +12,9 @@ export const Route = createFileRoute("/admin/recruitment")({
   component: RecruitmentAdmin,
 });
 
-const field = "block w-full rounded-lg border border-zinc-400 bg-white px-3 py-2 text-zinc-900";
+const field = "block w-full rounded-lg border border-[color:var(--careers-control-border)] bg-surface-2 px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--careers-accent)]";
 const button = "inline-flex min-h-11 items-center rounded-lg border border-current px-4 py-2 font-semibold disabled:opacity-50";
-const panel = "space-y-4 rounded-xl border border-zinc-300 bg-white p-4 sm:p-6";
+const panel = "space-y-4 rounded-xl border border-gold/20 bg-surface-2 p-4 sm:p-6";
 const formatDate = (value: string | null) => value ? new Date(value).toLocaleString() : "Not assigned";
 const describe = (value: unknown): string => Array.isArray(value)
   ? value.map(describe).join(", ")
@@ -29,7 +29,7 @@ function RecruitmentAdmin() {
     return () => { active = false; };
   }, []);
   return (
-    <section className="min-h-screen bg-zinc-50 px-4 pb-16 pt-28 text-zinc-900 sm:px-8">
+    <section className="careers-controls min-h-screen bg-surface px-4 pb-16 pt-28 text-foreground sm:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
         <h1 className="font-display text-4xl">Teacher recruitment</h1>
         {access === undefined ? <p role="status">Checking recruitment access…</p> : access
@@ -105,7 +105,7 @@ function RecruitmentWorkspace({ manager }: { manager: boolean }) {
   }
 
   return <>
-    {message && <p role="status" className="rounded-lg border border-zinc-400 bg-white p-3">{message}</p>}
+    {message && <p role="status" className="rounded-lg border border-gold/30 bg-surface-2 p-3">{message}</p>}
     {manager && overview && (
       <Management key={revision} overview={overview} busy={busy} run={run} exportCsv={exportCsv} />
     )}

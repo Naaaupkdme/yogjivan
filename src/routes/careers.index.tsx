@@ -21,12 +21,12 @@ function CareersPage() {
   const utm = useCareersUtm();
   useEffect(() => { careersEvent("careers_page_view", { page_type: "landing" }); }, []);
   return (
-    <div className="bg-[color:var(--careers-ivory)]">
+    <div className="bg-surface">
       <CareersHero role={role} title="Teach Yoga. Inspire the World." lead="Join Yog Jivan’s international online teaching team and share authentic yoga with students worldwide." />
       <Opportunity />
-      <div className="bg-[color:var(--careers-ivory)] text-[color:var(--careers-ink)]">
+      <div className="bg-surface text-foreground">
         <div className="mx-auto max-w-5xl px-5 pb-2 sm:px-8">
-          <Link to="/careers/online-yoga-teacher" search={utm} className="inline-flex min-h-[44px] items-center font-semibold text-[color:var(--pine)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--pine)]">
+          <Link to="/careers/online-yoga-teacher" search={utm} className="inline-flex min-h-[44px] items-center font-semibold text-[color:var(--careers-accent)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--careers-accent)]">
             Read the full Online Yoga Teacher role description →
           </Link>
         </div>

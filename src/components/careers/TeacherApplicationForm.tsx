@@ -43,7 +43,7 @@ function pick(s: FormState, keys: (keyof FormState)[]) { return Object.fromEntri
 function newKey() { return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `k-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`; }
 const label = (o: Opt, v: string) => o.find((x) => x.value === v)?.label ?? v;
 
-const INPUT = "mt-1 block w-full min-h-[48px] rounded-xl border border-[color:var(--pine)]/40 bg-white px-3 py-2 text-base text-[color:var(--careers-ink)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[color:var(--pine)] aria-[invalid=true]:border-red-700";
+const INPUT = "mt-1 block w-full min-h-[48px] rounded-xl border border-[color:var(--careers-control-border)] bg-surface-2 px-3 py-2 text-base text-foreground focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[color:var(--careers-accent)] aria-[invalid=true]:border-[color:var(--careers-error)]";
 const LABEL = "block text-[0.95rem] font-semibold";
 
 export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: boolean }) {
@@ -130,16 +130,16 @@ export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: b
   }, [s]);
 
   if (!open) {
-    return <p role="status" className="rounded-xl bg-white p-5">Applications for this role are not open at the moment. You are welcome to <RecruitmentWhatsApp location="apply_closed" label="ask us on WhatsApp" className="font-semibold underline" />.</p>;
+    return <p role="status" className="rounded-xl bg-surface-2 p-5">Applications for this role are not open at the moment. You are welcome to <RecruitmentWhatsApp location="apply_closed" label="ask us on WhatsApp" className="font-semibold underline" />.</p>;
   }
 
   const errList = Object.entries(errors);
   return (
-    <form noValidate onSubmit={(e) => { e.preventDefault(); if (step < 3) next(); else void submit(); }} data-recruitment className="ph-no-capture" aria-describedby="form-required-note">
+    <form noValidate onSubmit={(e) => { e.preventDefault(); if (step < 3) next(); else void submit(); }} data-recruitment className="careers-controls ph-no-capture" aria-describedby="form-required-note">
       <div className="mb-6">
-        <p className="text-sm font-semibold text-[color:var(--pine)]">Step {step + 1} of 4</p>
-        <div className="mt-2 h-2 rounded-full bg-[color:var(--pine)]/15" role="progressbar" aria-label="Application progress" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1}>
-          <div className="h-2 rounded-full bg-[color:var(--pine)] motion-safe:transition-[width]" style={{ width: `${((step + 1) / 4) * 100}%` }} />
+        <p className="text-sm font-semibold text-[color:var(--careers-accent)]">Step {step + 1} of 4</p>
+        <div className="mt-2 h-2 rounded-full bg-surface-3" role="progressbar" aria-label="Application progress" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1}>
+          <div className="h-2 rounded-full bg-[color:var(--careers-accent)] motion-safe:transition-[width]" style={{ width: `${((step + 1) / 4) * 100}%` }} />
         </div>
         <h2 ref={headingRef} tabIndex={-1} className="mt-4 font-display text-3xl focus:outline-none">{STEP_TITLES[step]}</h2>
         <p id="form-required-note" className="mt-1 text-sm">Fields marked <span aria-hidden="true">*</span><span className="sr-only">with an asterisk</span> are required.</p>
@@ -147,7 +147,7 @@ export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: b
 
       <div ref={summaryRef} tabIndex={-1} aria-live="assertive" className="focus:outline-none">
         {(errList.length > 0 || serverError) && (
-          <div role="alert" className="mb-6 rounded-xl border-2 border-red-700 bg-white p-4 text-red-900">
+          <div role="alert" className="mb-6 rounded-xl border-2 border-[color:var(--careers-error)] bg-surface-2 p-4 text-foreground">
             {serverError && <p className="font-semibold">{serverError}</p>}
             {errList.length > 0 && (
               <>
@@ -250,7 +250,7 @@ export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: b
             ["Daily capacity", label(CAPACITY, s.capacity)], ["Earliest start", label(START, s.start)], ["Setup", s.setup.map((v) => label(SETUP, v)).join("; ")],
             ["Interview and demo", s.willingInterview === "yes" ? "Yes" : "No"], ["Restrictions", s.restrictions || "—"], ["Heard via", s.referral || "—"],
           ]} />
-          <fieldset className="space-y-4 rounded-2xl border border-[color:var(--pine)]/25 bg-white p-5">
+          <fieldset className="space-y-4 rounded-2xl border border-gold/25 bg-surface-2 p-5">
             <legend className="px-1 font-semibold">Declaration</legend>
             <CheckLine id="accuracy" checked={s.accuracy} onChange={(v) => set("accuracy", v)} err={errors.accuracy} req>
               I confirm that the information in this application is accurate and complete to the best of my knowledge.
@@ -267,8 +267,8 @@ export function TeacherApplicationForm({ utm, open }: { utm: CareersUtm; open: b
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        {step > 0 && <button type="button" onClick={back} disabled={busy} className="min-h-[48px] rounded-full border border-[color:var(--pine)] px-6 font-semibold text-[color:var(--pine)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--pine)]">Back</button>}
-        <button type="submit" disabled={busy} aria-busy={busy} className="min-h-[48px] rounded-full bg-[color:var(--pine)] px-7 font-semibold text-[color:var(--careers-ivory)] disabled:opacity-70 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--antique-gold)]">
+        {step > 0 && <button type="button" onClick={back} disabled={busy} className="min-h-[48px] rounded-full border border-[color:var(--careers-accent)] px-6 font-semibold text-[color:var(--careers-accent)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--careers-accent)]">Back</button>}
+        <button type="submit" disabled={busy} aria-busy={busy} className="min-h-[48px] rounded-full bg-gold px-7 font-semibold text-onyx transition-colors hover:bg-gold-soft disabled:opacity-70 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-gold">
           {step < 3 ? "Continue" : busy ? "Submitting…" : "Submit Application"}
         </button>
         <span aria-live="polite" className="sr-only">{busy ? "Submitting your application" : ""}</span>
@@ -291,9 +291,9 @@ function friendly(k: string, m: string) {
   return map[k] && /String must contain/.test(m) ? map[k]! : m;
 }
 
-function Req() { return <span aria-hidden="true" className="text-red-800">*</span>; }
+function Req() { return <span aria-hidden="true" className="text-[color:var(--careers-error)]">*</span>; }
 function Err({ id, msg }: { id: string; msg?: string }) {
-  return msg ? <p id={`e-${id}`} className="mt-1 text-sm font-semibold text-red-800">{msg}</p> : null;
+  return msg ? <p id={`e-${id}`} className="mt-1 text-sm font-semibold text-[color:var(--careers-error)]">{msg}</p> : null;
 }
 function Text(p: { id: string; label: string; value: string; onChange: (v: string) => void; err?: string; req?: boolean; max: number; type?: string; autoComplete?: string; hint?: string; inputMode?: "numeric"; placeholder?: string }) {
   const desc = [p.hint ? `h-${p.id}` : "", p.err ? `e-${p.id}` : ""].filter(Boolean).join(" ") || undefined;
@@ -324,8 +324,8 @@ function Radio(p: { id: string; legend: string; value: string; onChange: (v: str
       <legend className={LABEL}>{p.legend} {p.req && <Req />}</legend>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {p.options.map((o) => (
-          <label key={o.value} className="flex min-h-[48px] cursor-pointer items-start gap-3 rounded-xl border border-[color:var(--pine)]/30 bg-white px-3 py-3 has-[:checked]:border-[color:var(--pine)] has-[:checked]:bg-[color:var(--pine)]/5 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-[color:var(--pine)]">
-            <input type="radio" name={p.id} value={o.value} checked={p.value === o.value} onChange={() => p.onChange(o.value)} className="mt-1 h-4 w-4 accent-[color:var(--pine)]" />
+          <label key={o.value} className="flex min-h-[48px] cursor-pointer items-start gap-3 rounded-xl border border-[color:var(--careers-control-border)] bg-surface-2 px-3 py-3 has-[:checked]:border-[color:var(--careers-accent)] has-[:checked]:bg-surface-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-[color:var(--careers-accent)]">
+            <input type="radio" name={p.id} value={o.value} checked={p.value === o.value} onChange={() => p.onChange(o.value)} className="mt-1 h-4 w-4 accent-[color:var(--careers-accent)]" />
             <span><span className="font-medium">{o.label}</span>{o.hint && <span className="block text-sm">{o.hint}</span>}</span>
           </label>
         ))}
@@ -341,8 +341,8 @@ function Checks(p: { id: string; legend: string; values: string[]; onToggle: (v:
       {p.hint && <p id={`h-${p.id}`} className="mt-1 text-sm">{p.hint}</p>}
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {p.options.map((o) => (
-          <label key={o.value} className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border border-[color:var(--pine)]/30 bg-white px-3 py-2 has-[:checked]:border-[color:var(--pine)] has-[:checked]:bg-[color:var(--pine)]/5 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-[color:var(--pine)]">
-            <input type="checkbox" value={o.value} checked={p.values.includes(o.value)} onChange={() => p.onToggle(o.value)} className="h-4 w-4 accent-[color:var(--pine)]" />
+          <label key={o.value} className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border border-[color:var(--careers-control-border)] bg-surface-2 px-3 py-2 has-[:checked]:border-[color:var(--careers-accent)] has-[:checked]:bg-surface-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-[color:var(--careers-accent)]">
+            <input type="checkbox" value={o.value} checked={p.values.includes(o.value)} onChange={() => p.onToggle(o.value)} className="h-4 w-4 accent-[color:var(--careers-accent)]" />
             <span>{o.label}</span>
           </label>
         ))}
@@ -355,7 +355,7 @@ function CheckLine(p: { id: string; checked: boolean; onChange: (v: boolean) => 
   return (
     <div>
       <label className="flex cursor-pointer items-start gap-3">
-        <input id={`f-${p.id}`} type="checkbox" checked={p.checked} onChange={(e) => p.onChange(e.target.checked)} aria-required={p.req || undefined} aria-invalid={!!p.err} aria-describedby={p.err ? `e-${p.id}` : undefined} className="mt-1 h-5 w-5 shrink-0 accent-[color:var(--pine)]" />
+        <input id={`f-${p.id}`} type="checkbox" checked={p.checked} onChange={(e) => p.onChange(e.target.checked)} aria-required={p.req || undefined} aria-invalid={!!p.err} aria-describedby={p.err ? `e-${p.id}` : undefined} className="mt-1 h-5 w-5 shrink-0 accent-[color:var(--careers-accent)]" />
         <span>{p.children} {p.req && <Req />}</span>
       </label>
       <Err id={p.id} msg={p.err} />
@@ -364,10 +364,10 @@ function CheckLine(p: { id: string; checked: boolean; onChange: (v: boolean) => 
 }
 function Review({ title, rows, onEdit }: { title: string; rows: [string, string][]; onEdit: () => void }) {
   return (
-    <section className="rounded-2xl border border-[color:var(--pine)]/25 bg-white p-5">
+    <section className="rounded-2xl border border-gold/25 bg-surface-2 p-5">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-display text-xl">{title}</h3>
-        <button type="button" onClick={onEdit} className="min-h-[44px] rounded-full px-3 font-semibold text-[color:var(--pine)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--pine)]">Edit<span className="sr-only"> {title}</span></button>
+        <button type="button" onClick={onEdit} className="min-h-[44px] rounded-full px-3 font-semibold text-[color:var(--careers-accent)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--careers-accent)]">Edit<span className="sr-only"> {title}</span></button>
       </div>
       <dl className="mt-3 grid gap-x-6 gap-y-2 text-[0.95rem] sm:grid-cols-[12rem_1fr]">
         {rows.map(([k, v]) => <div key={k} className="contents"><dt className="font-semibold">{k}</dt><dd className="whitespace-pre-wrap break-words">{v}</dd></div>)}
@@ -384,7 +384,7 @@ function EligibilityNote({ flags }: { flags: string[] }) {
     english_below_advanced: "This role requires excellent spoken English for independent teaching.",
   };
   return (
-    <div role="note" className="rounded-xl border border-amber-700/60 bg-amber-50 p-4 text-[0.95rem] text-amber-950">
+    <div role="note" className="rounded-xl border border-gold/40 bg-surface-2 p-4 text-[0.95rem] text-foreground">
       <p className="font-semibold">Please note the stated requirements:</p>
       <ul className="mt-1 list-disc pl-5">{flags.map((f) => text[f] && <li key={f}>{text[f]}</li>)}</ul>
       <p className="mt-2">You can still submit honest answers. A person reviews every application; nothing is rejected automatically.</p>

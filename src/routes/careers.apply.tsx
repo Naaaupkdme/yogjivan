@@ -23,7 +23,7 @@ function ApplyPage() {
   const search = Route.useSearch();
   const role = Route.useLoaderData();
   return (
-    <section className="bg-[color:var(--careers-ivory)] px-5 pb-16 pt-28 text-[color:var(--careers-ink)] sm:px-8">
+    <section className="bg-surface px-5 pb-16 pt-28 text-foreground sm:px-8">
       <div className="mx-auto max-w-3xl">
         <Link to="/careers" className="text-sm font-semibold underline">Back to Careers</Link>
         <h1 className="mt-4 font-display text-4xl sm:text-5xl">Apply to teach online</h1>

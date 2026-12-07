@@ -24,7 +24,7 @@ function RolePage() {
   const role = Route.useLoaderData();
   useEffect(() => { careersEvent("careers_page_view", { page_type: "role_detail" }); }, []);
   return (
-    <div className="bg-[color:var(--careers-ivory)]">
+    <div className="bg-surface">
       <CareersHero role={role} title="Online Yoga Teacher" lead="Remote, from your home in India. Teach authentic yoga live online across private 1-on-1, live group, couples and family classes." />
       <Opportunity />
       <Requirements />
