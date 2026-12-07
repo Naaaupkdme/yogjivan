@@ -63,19 +63,21 @@ const LIVE_54 = [
   "/yoga-for-weight-loss",
 ];
 
-// Candidate: 54 live baseline + 2 booking guides + Vietnamese About = 57 URLs.
-const CANDIDATE_56 = [
+// Baseline, two booking guides, Vietnamese About and two public Careers pages.
+const EXPECTED_PUBLIC_PATHS = [
   ...LIVE_54,
   "/blog/choose-family-yoga-booking",
   "/blog/planning-online-yoga-together",
   "/vi/gioi-thieu",
+  "/careers",
+  "/careers/online-yoga-teacher",
 ];
 
 describe("automatic sitemap", () => {
-  it("matches the baseline plus booking guides and Vietnamese About", () => {
+  it("matches the baseline plus booking guides, Vietnamese About and Careers", () => {
     const paths = buildSitemapEntries(generateIndex(join(__dirname, "../routes")), BLOG_POSTS).map((e) => e.path);
-    expect([...paths].sort()).toEqual([...CANDIDATE_56].sort());
-    expect(paths.length).toBe(57);
+    expect([...paths].sort()).toEqual([...EXPECTED_PUBLIC_PATHS].sort());
+    expect(paths.length).toBe(59);
     expect(paths[0]).toBe("/");
   });
   it("excludes noindex, redirect and /go routes", () => {

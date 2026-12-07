@@ -869,3 +869,16 @@ body.consent-open [data-floating-cta] {
 body.consent-open {
   padding-bottom: var(--consent-h, 0px);
 }
+
+/* Careers palette: pine green, antique gold, warm ivory (recruitment pages only). */
+:root {
+  --pine: oklch(0.31 0.05 162);
+  --pine-deep: oklch(0.21 0.035 162);
+  --antique-gold: oklch(0.80 0.09 82);
+  --careers-ivory: oklch(0.97 0.012 85);
+  --careers-ink: oklch(0.22 0.02 160);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .careers-rise { animation: careers-rise 0.5s ease-out both; }
+}
+@keyframes careers-rise { from { opacity: 0.001; transform: translateY(8px); } to { opacity: 1; transform: none; } }
