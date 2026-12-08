@@ -53,6 +53,13 @@ function ViOnlineGroup() {
         <p>{SAFETY_NOTE_VI}</p>
       </ViSection>
 
+      <ViSection heading="Tìm giờ học theo múi giờ của bạn">
+        <p>
+          Lớp nhóm có giờ học cố định. Hãy cho Yog Jivan biết thành phố và những ngày bạn có thể tập để đội ngũ xác nhận
+          lịch hiện tại và gửi giờ học theo múi giờ của bạn.
+        </p>
+      </ViSection>
+
       <ViSection id="hoc-phi" heading="Học phí gói online">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ONLINE_PLANS.map((plan) => (

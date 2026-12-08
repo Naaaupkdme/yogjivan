@@ -6,6 +6,7 @@ import {
   perSessionUSD,
   pricingPhaseAt,
   privatePackagesFor,
+  privatePriceAnswer,
   resolvePricingPhase,
 } from "./pricing";
 import { SHARED_PRICING_TABLE, sharedPackagesFor, sharedPlansFor, COUPLES_PLANS, getSharedPlanSummary } from "./shared-offers";
@@ -42,6 +43,19 @@ describe("solo private packages", () => {
   it("standalone stays US$25 for 60 minutes", () => {
     expect(PRIVATE_PRICING.singleUSD).toBe(25);
     expect(PRIVATE_PRICING.sessionMinutes).toBe(60);
+  });
+  it("keeps English and Vietnamese public answers aligned across the offer expiry", () => {
+    const during = pricingPhaseAt(LAST_MS);
+    expect(privatePriceAnswer(during)).toContain("US$99 for 12 sessions, US$159 for 20 sessions, US$185 for 24 sessions");
+    expect(privatePriceAnswer(during)).toContain(DECEMBER_OFFER_DEADLINE_LABEL);
+    expect(privatePriceAnswer(during, "VI")).toContain("12 buổi giá 99 USD, 20 buổi giá 159 USD, 24 buổi giá 185 USD");
+    expect(privatePriceAnswer(during, "VI")).toContain("31/12/2026");
+
+    const after = resolvePricingPhase(LAST_MS, END);
+    expect(privatePriceAnswer(after)).toContain("US$149 for 12 sessions, US$239 for 20 sessions, US$279 for 24 sessions");
+    expect(privatePriceAnswer(after, "VI")).toContain("12 buổi giá 149 USD, 20 buổi giá 239 USD, 24 buổi giá 279 USD");
+    expect(privatePriceAnswer(after)).not.toMatch(/US\$25\b|31 December|US\$99/);
+    expect(privatePriceAnswer(after, "VI")).not.toMatch(/25 USD\b|31\/12\/2026|99 USD/);
   });
   it("rounds per-session price to cents", () => {
     expect(perSessionUSD(185, 24)).toBe("7.71");

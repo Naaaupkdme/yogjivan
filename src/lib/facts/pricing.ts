@@ -95,6 +95,24 @@ export function privatePackagesFor(phase: PricingPhase): readonly PackagePrice[]
   return phase === "december2026" ? PRIVATE_DECEMBER_PACKAGES : PRIVATE_PRICING.packages;
 }
 
+/** Public price answer shared by the English and Vietnamese plan sections. */
+export function privatePriceAnswer(phase: PricingPhase, lang: "EN" | "VI" = "EN"): string {
+  const packages = privatePackagesFor(phase);
+  if (lang === "VI") {
+    const totals = packages.map(({ sessions, totalUSD }) => `${sessions} buổi giá ${totalUSD} USD`).join(", ");
+    const expiry = phase === "december2026"
+      ? ` Ưu đãi áp dụng đến ${DECEMBER_OFFER_DEADLINE_LABEL_VI}.`
+      : "";
+    return `Giá trọn gói yoga 1 kèm 1 online tại Yog Jivan: ${totals}. Mỗi buổi kéo dài ${PRIVATE_PRICING.sessionMinutes} phút.${expiry}`;
+  }
+
+  const totals = packages.map(({ sessions, totalUSD }) => `US${formatUSD(totalUSD)} for ${sessions} sessions`).join(", ");
+  const expiry = phase === "december2026"
+    ? ` These offer prices are available until ${DECEMBER_OFFER_DEADLINE_LABEL}.`
+    : "";
+  return `Yog Jivan private online yoga packages cost ${totals}. Each one-to-one session lasts ${PRIVATE_PRICING.sessionMinutes} minutes.${expiry}`;
+}
+
 /** Rounded per-session price, always 2 decimals (e.g. "8.25"). */
 export function perSessionUSD(totalUSD: number, sessions: number): string {
   return (Math.round((totalUSD / sessions) * 100) / 100).toFixed(2);

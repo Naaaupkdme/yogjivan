@@ -473,7 +473,7 @@ function FamilyYogaPage() {
             Compare online family yoga plans
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground/80 md:text-base">
-            Choose your household size to see the total for everyone in the session.
+            Choose three or four household members to see the USD total for everyone. Before class, space the mats so each person has room to move and check that all participants fit on the shared camera while standing and on the floor.
             Each plan shows the full package total and the effective rate per session for your whole household.
           </p>
           <p className="mt-2 text-xs font-semibold text-[color:var(--gold)]">

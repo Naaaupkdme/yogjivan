@@ -163,7 +163,7 @@ function CorporatePage() {
             Live online yoga for remote teams
           </h2>
           <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-            Teams that work from home or across offices can join a live, teacher-led session by video call. The teacher guides the group in real time, alongside our on-site sessions.
+            Yog Jivan offers live online chair or mat yoga for remote and hybrid teams. Employees can join the same video session from different locations. The instructor guides the group in real time.
           </p>
           <ul className="mt-4 space-y-2 text-sm text-foreground/90">
             <li><strong className="text-[color:var(--gold)]">Desk-friendly:</strong> seated stretches and breathing staff can follow from their chair.</li>
@@ -171,7 +171,7 @@ function CorporatePage() {
             <li><strong className="text-[color:var(--gold)]">Time zones:</strong> we coordinate session times with you when you enquire.</li>
           </ul>
           <p className="mt-3 text-xs text-muted-foreground">
-            Group size, language, session length and pricing are confirmed when you enquire. Mention "online" in the logistics notes of the form.
+            When you request an online team quote, share the headcount, preferred language, time zones and suitable times. We’ll confirm the session length and price directly.
           </p>
           <button
             type="button"

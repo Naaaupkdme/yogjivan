@@ -18,6 +18,7 @@ export const BUYER_POSTS: BlogPost[] = [
       `See monthly group membership prices and what each class includes. ${PRIVATE_ONLINE_SINGLE_SUMMARY}`,
     read: "6 min",
     date: "2026-09-26",
+    updated: "2026-12-08",
     keyTakeaways: [
       "Yog Jivan live online memberships are $36 for one month or $300 total for 12 months.",
       "Every membership includes live 60-minute classes with a maximum of eight students and real-time correction.",
@@ -42,7 +43,7 @@ export const BUYER_POSTS: BlogPost[] = [
         "A short 15-minute onboarding and practice-safety conversation before your first class.",
       ]},
       { type: "h2", text: "What does a private online session cost?" },
-      { type: "p", text: `${PRIVATE_ONLINE_SINGLE_SUMMARY} You have the teacher’s attention for the full session. The private class page lists multi-session totals. Ask the team about availability or a custom plan.` },
+      { type: "p", text: "Yog Jivan prices private online yoga in USD per package. Choose 12, 20 or 24 live 60-minute one-to-one sessions, or ask for a custom plan. The plans below the private class introduction show the current totals and any offer deadline. You can request a free 60-minute private demo, and the team confirms the time with you." },
       { type: "h2", text: "Is live online yoga worth it compared with free videos?" },
       { type: "p", text: "Free videos are excellent for following along when you already know the postures. What they cannot do is tell you that your knee is tracking inward, that your lower back is compensating, or that a posture should be modified for you today. A live class is the paid part of that difference. If you practise mainly for relaxation and already move well, free video may be enough; if you want your alignment watched and adjusted, a live class is the reason to pay." },
       { type: "h2", text: "How to work out your real cost" },
@@ -50,7 +51,7 @@ export const BUYER_POSTS: BlogPost[] = [
     ],
     related: [
       { label: "Live Online Yoga Classes", to: "/online-yoga-classes" },
-      { label: "Private 1-on-1 Online Yoga", to: "/private-online-yoga" },
+      { label: "See current private yoga package prices", to: "/private-online-yoga", hash: "private-plans" },
       { label: "Programs & Pricing", to: "/programs" },
       { label: "Live online yoga vs YouTube", to: "/blog/live-online-yoga-vs-youtube" },
     ],
@@ -64,7 +65,7 @@ export const BUYER_POSTS: BlogPost[] = [
       title: "Not sure which plan fits?",
       sub: "Tell us how often you can realistically practise and we will suggest the sensible option — not the most expensive one.",
       primary: { label: "See live online classes", to: "/online-yoga-classes" },
-      secondary: { label: "Ask about private 1-on-1", to: "/private-online-yoga" },
+      secondary: { label: "See private yoga packages", to: "/private-online-yoga", hash: "private-plans" },
     },
   },
   {
