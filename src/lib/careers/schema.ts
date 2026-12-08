@@ -89,6 +89,7 @@ export const step4Schema = z.object({
   accuracy: z.literal(true, { errorMap: () => ({ message: "Please confirm your answers are accurate" }) }),
   privacyAck: z.literal(true, { errorMap: () => ({ message: "Please acknowledge the applicant privacy notice" }) }),
   futureConsent: z.boolean().optional().default(false),
+  whatsappConsent: z.literal(true).optional(),
 });
 
 export const applicationSchema = z.object({

@@ -3,6 +3,7 @@ import { applicationMode, REQUIRED_SETUP, ROLE_SLUG } from "./content";
 import { csvCell, SCORE_FIELDS, scorePatchSchema, scoreTotal, statusSchema } from "./scorecard";
 import { applicationSchema, type ApplicationInput } from "./schema";
 import { handleApplication, type IntakeDeps } from "./submit.server";
+import { isWhatsAppPilotActive, sendWhatsAppReceipt } from "./whatsapp-receipt.server";
 
 function application(): ApplicationInput {
   return {
@@ -30,6 +31,61 @@ function application(): ApplicationInput {
 }
 
 describe("teacher application intake", () => {
+  it("persists WhatsApp opt-in and attempts a receipt only for a newly accepted application", async () => {
+    const a = application();
+    const id = "fake-id";
+    const reference = "YJT-AAAAA-BBBBB";
+    const rpc = vi.fn<IntakeDeps["rpc"]>()
+      .mockResolvedValueOnce({ outcome: "accepted", id, reference })
+      .mockResolvedValueOnce({ outcome: "accepted", id, reference })
+      .mockResolvedValueOnce({ outcome: "replay", id, reference });
+    const whatsappReceipt = vi.fn().mockRejectedValue(new Error("transport unavailable"));
+    const deps = { rpc, ipKey: async () => "key", whatsappReceipt };
+    await handleApplication(a, null, deps);
+    expect(whatsappReceipt).not.toHaveBeenCalled();
+    a.step4.whatsappConsent = true;
+    expect((await handleApplication(a, null, deps)).status).toBe(200);
+    expect(rpc).toHaveBeenLastCalledWith(expect.objectContaining({
+      p_answers: expect.objectContaining({ contact: { whatsapp_application_updates: true } }),
+    }));
+    expect((await handleApplication(a, null, deps)).status).toBe(200);
+    expect(whatsappReceipt).toHaveBeenCalledExactlyOnceWith({
+      id, reference, firstName: "Synthetic", whatsapp: "+919990000000",
+    });
+  });
+
+  it("gates WATI delivery to the six-day pilot window", () => {
+    const start = "2026-12-08T12:00:00Z";
+    const first = Date.parse(start);
+    const end = Date.parse("2026-12-14T12:00:00Z");
+    expect(isWhatsAppPilotActive(undefined, first)).toBe(false);
+    expect(isWhatsAppPilotActive("2026-12-08T12:00", first)).toBe(false);
+    expect(isWhatsAppPilotActive(start, first - 1)).toBe(false);
+    expect(isWhatsAppPilotActive(start, first)).toBe(true);
+    expect(isWhatsAppPilotActive(start, end - 1)).toBe(true);
+    expect(isWhatsAppPilotActive(start, end)).toBe(false);
+  });
+
+  it("sends only approved template variables and does not report API acceptance as delivery", async () => {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ result: true }));
+    const recipient = { reference: "YJT-AAAAA-BBBBB", firstName: "Synthetic", whatsapp: "+919990000000" };
+    expect(await sendWhatsAppReceipt(recipient, "test-token", request)).toBe("whatsapp_receipt_accepted");
+    expect(request).toHaveBeenCalledTimes(1);
+    const [url, init] = request.mock.calls[0]!;
+    expect(String(url)).toContain("whatsappNumber=919990000000");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      template_name: "yogjivan_teacher_application_received",
+      channel_number: "84782046066",
+      broadcast_name: "Yog Jivan Careers",
+      parameters: [{ name: "name", value: "Synthetic" }, { name: "application_reference", value: "YJT-AAAAA-BBBBB" }],
+    });
+    request.mockResolvedValueOnce(Response.json({ result: false }));
+    expect(await sendWhatsAppReceipt(recipient, "test-token", request)).toBe("whatsapp_receipt_rejected");
+    request.mockRejectedValueOnce(new Error("timeout"));
+    expect(await sendWhatsAppReceipt(recipient, "test-token", request)).toBe("whatsapp_receipt_uncertain");
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
   it("saves all four formats with minimal campaign data and private answers", async () => {
     const a = application();
     const rpc = vi.fn<IntakeDeps["rpc"]>().mockResolvedValue({ outcome: "accepted", reference: "YJT-AAAAA-BBBBB" });

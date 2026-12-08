@@ -10,12 +10,12 @@ type Opt = readonly { value: string; label: string }[];
 type FormState = {
   fullName: string; email: string; whatsappCountry: string; whatsappLocal: string; basedInIndia: string;
   qualificationLevel: string; experience: string; english: string;
-  days: string[]; setupReady: string; acknowledged: boolean; hp: string;
+  days: string[]; setupReady: string; acknowledged: boolean; whatsappConsent: boolean; hp: string;
 };
 const EMPTY: FormState = {
   fullName: "", email: "", whatsappCountry: "+91", whatsappLocal: "", basedInIndia: "",
   qualificationLevel: "", experience: "", english: "",
-  days: [], setupReady: "", acknowledged: false, hp: "",
+  days: [], setupReady: "", acknowledged: false, whatsappConsent: false, hp: "",
 };
 const COUNTRY_CODES = [
   { v: "+91", l: "India +91" }, { v: "+977", l: "Nepal +977" }, { v: "+84", l: "Vietnam +84" }, { v: "+971", l: "UAE +971" },
@@ -100,7 +100,10 @@ export function TeacherApplicationForm({ utm, preview }: { utm: CareersUtm; prev
     const body = {
       role: ROLE_SLUG, idempotencyKey: keyRef.current, hp: s.hp, utm,
       step1: { ...pick(s, STEP_FIELDS[0]!), qualificationLevel: s.qualificationLevel, experience: s.experience, english: s.english },
-      step2: {}, step3: pick(s, STEP_FIELDS[2]!), step4: step4Schema.parse({ accuracy: s.acknowledged, privacyAck: s.acknowledged }),
+      step2: {}, step3: pick(s, STEP_FIELDS[2]!), step4: step4Schema.parse({
+        accuracy: s.acknowledged, privacyAck: s.acknowledged,
+        whatsappConsent: s.whatsappConsent ? true : undefined,
+      }),
     };
     try {
       const res = await fetch("/api/public/careers/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), credentials: "omit" });
@@ -204,6 +207,9 @@ export function TeacherApplicationForm({ utm, preview }: { utm: CareersUtm; prev
             hint="A laptop or desktop, stable internet, clear audio and enough space for a full-body camera view." />
           <CheckLine id="acknowledged" checked={s.acknowledged} onChange={(v) => set("acknowledged", v)} err={errors.acknowledged} req>
             I confirm my answers are accurate and have read the <Link to="/careers/applicant-privacy" target="_blank" className="font-semibold underline">applicant privacy notice</Link>. Yog Jivan may contact me about this application.
+          </CheckLine>
+          <CheckLine id="whatsappConsent" checked={s.whatsappConsent} onChange={(v) => set("whatsappConsent", v)}>
+            I agree to receive WhatsApp updates from Yog Jivan about this application and any interview arrangements. I can opt out by replying STOP.
           </CheckLine>
         </div>
       )}

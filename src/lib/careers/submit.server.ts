@@ -3,11 +3,13 @@ import { createHash, createHmac, randomBytes } from "crypto";
 import { applicationSchema, canonicalJson, eligibilityFlags, normalizeWhatsApp, type Application } from "./schema";
 import { NOTICE_VERSION, ROLE_TITLE, SITE } from "./content";
 import { sendReceipt, type ReceiptProvider } from "./receipt";
+import { isWhatsAppPilotActive, sendWhatsAppReceipt } from "./whatsapp-receipt.server";
 
 export type RpcResult = { outcome: "accepted" | "replay" | "conflict" | "closed" | "unknown_role" | "rate_limited"; reference?: string; id?: string };
 export type IntakeDeps = {
   rpc: (args: Record<string, unknown>) => Promise<RpcResult>;
   ipKey: () => Promise<string | null>;
+  whatsappReceipt?: (application: { id: string; reference: string; firstName: string; whatsapp: string }) => Promise<void>;
   notifyStaff?: (application: { id: string; reference: string }) => Promise<void>;
   receipt?: { enabled: () => Promise<boolean>; provider: ReceiptProvider | null; record: (id: string, status: string) => Promise<void> };
 };
@@ -44,7 +46,10 @@ export async function handleApplication(json: unknown, ip: string | null, deps: 
   const whatsapp = normalizeWhatsApp(a.step1.whatsappCountry, a.step1.whatsappLocal)!;
   const utm = Object.fromEntries(Object.entries(a.utm).filter(([k, v]) => /^utm_(source|medium|campaign|content)$/.test(k) && /^[a-z0-9_.-]{1,40}$/i.test(v)));
   const { fullName, email, whatsappCountry: _c, whatsappLocal: _l, ...step1Rest } = a.step1;
-  const answers = { step1: step1Rest, step2: a.step2, step3: a.step3 };
+  const answers = {
+    step1: step1Rest, step2: a.step2, step3: a.step3,
+    ...(a.step4.whatsappConsent ? { contact: { whatsapp_application_updates: true } } : {}),
+  };
 
   let r: RpcResult;
   try {
@@ -62,6 +67,13 @@ export async function handleApplication(json: unknown, ip: string | null, deps: 
   switch (r.outcome) {
     case "accepted":
     case "replay": {
+      if (r.outcome === "accepted" && r.id && r.reference && a.step4.whatsappConsent && deps.whatsappReceipt) {
+        try {
+          await deps.whatsappReceipt({ id: r.id, reference: r.reference, firstName: fullName.split(/\s+/)[0]!, whatsapp });
+        } catch {
+          console.warn("recruitment WhatsApp receipt outcome could not be recorded");
+        }
+      }
       if (r.outcome === "accepted" && r.id && r.reference && deps.notifyStaff) {
         try {
           await deps.notifyStaff({ id: r.id, reference: r.reference });
@@ -101,6 +113,25 @@ export async function liveDeps(): Promise<IntakeDeps> {
     ipKey: async () => {
       const { data } = await admin.from("automation_settings").select("fingerprint_key").eq("id", 1).maybeSingle();
       return (data?.fingerprint_key as string | undefined) ?? process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? null;
+    },
+    whatsappReceipt: async ({ id, ...recipient }) => {
+      const record = async (action: string) => {
+        const { error } = await admin.from("teacher_application_events").insert({ application_id: id, action });
+        if (error) throw new Error("recruitment WhatsApp event unavailable");
+      };
+      if (process.env.WATI_CAREERS_ENABLED !== "true" || !process.env.WATI_CAREERS_API_TOKEN?.trim()) {
+        await record("whatsapp_receipt_unconfigured");
+        return;
+      }
+      if (!isWhatsAppPilotActive(process.env.WATI_CAREERS_PILOT_START_UTC, Date.now())) {
+        await record("whatsapp_receipt_pilot_inactive");
+        return;
+      }
+      // Only the request which inserted the application can reach this point.
+      // Log before transmission so an interrupted attempt remains distinguishable.
+      await record("whatsapp_receipt_attempting");
+      const outcome = await sendWhatsAppReceipt(recipient, process.env.WATI_CAREERS_API_TOKEN);
+      await record(outcome);
     },
     notifyStaff: async ({ id, reference }) => {
       const { data: settings } = await admin.from("automation_settings")
