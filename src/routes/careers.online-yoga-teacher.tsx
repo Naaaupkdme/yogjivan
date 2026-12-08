@@ -11,7 +11,7 @@ export const Route = createFileRoute("/careers/online-yoga-teacher")({
   head: ({ loaderData }) => {
     const base = careersMeta({
       title: "Online Yoga Teacher (Remote, India) | Yog Jivan Careers",
-      description: "Full role description: teach private 1-on-1, live group, couples and family yoga online from home in India. Requirements, setup and selection stages.",
+      description: "Teach live online yoga from your home in India across Yog Jivan’s programmes. See requirements, teaching setup and selection stages.",
       path: "/careers/online-yoga-teacher",
     });
     const ld = loaderData ? jobPostingJsonLd(loaderData) : null;
@@ -25,7 +25,7 @@ function RolePage() {
   useEffect(() => { careersEvent("careers_page_view", { page_type: "role_detail" }); }, []);
   return (
     <div className="bg-surface">
-      <CareersHero role={role} title="Online Yoga Teacher" lead="Remote, from your home in India. Teach authentic yoga live online across private 1-on-1, live group, couples and family classes." />
+      <CareersHero role={role} title="Online Yoga Teacher" lead="Teach authentic yoga live online from your home in India. Class assignments and times are confirmed after selection." />
       <Opportunity />
       <Requirements />
       <Responsibilities />

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/careers/")({
   loader: () => getRoleState(),
   head: () => careersMeta({
     title: "Online Yoga Teacher Careers | Yog Jivan",
-    description: "Teach authentic yoga live online from your home in India. Yog Jivan is hiring Online Yoga Teachers for private, group, couples and family classes.",
+    description: "Teach authentic yoga live online from your home in India. Yog Jivan is hiring Online Yoga Teachers across its live online programmes.",
     path: "/careers",
   }),
   component: CareersPage,

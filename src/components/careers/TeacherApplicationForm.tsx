@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  DAYS, ENGLISH, EXPERIENCE, FORMATS, QUALIFICATIONS, ROLE_SLUG, TIME_WINDOWS, type CareersUtm,
+  DAYS, ENGLISH, EXPERIENCE, QUALIFICATIONS, ROLE_SLUG, type CareersUtm,
 } from "@/lib/careers/content";
 import { contactStepSchema, eligibilityFlags, teachingStepSchema, step3Schema, step4Schema } from "@/lib/careers/schema";
 import { careersEvent } from "@/lib/careers/analytics";
@@ -9,13 +9,13 @@ import { careersEvent } from "@/lib/careers/analytics";
 type Opt = readonly { value: string; label: string }[];
 type FormState = {
   fullName: string; email: string; whatsappCountry: string; whatsappLocal: string; basedInIndia: string;
-  qualificationLevel: string; experience: string; english: string; formats: string[];
-  days: string[]; timeWindows: string[]; setupReady: string; acknowledged: boolean; hp: string;
+  qualificationLevel: string; experience: string; english: string;
+  days: string[]; setupReady: string; acknowledged: boolean; hp: string;
 };
 const EMPTY: FormState = {
   fullName: "", email: "", whatsappCountry: "+91", whatsappLocal: "", basedInIndia: "",
-  qualificationLevel: "", experience: "", english: "", formats: [],
-  days: [], timeWindows: [], setupReady: "", acknowledged: false, hp: "",
+  qualificationLevel: "", experience: "", english: "",
+  days: [], setupReady: "", acknowledged: false, hp: "",
 };
 const COUNTRY_CODES = [
   { v: "+91", l: "India +91" }, { v: "+977", l: "Nepal +977" }, { v: "+84", l: "Vietnam +84" }, { v: "+971", l: "UAE +971" },
@@ -24,8 +24,8 @@ const COUNTRY_CODES = [
 const STEP_TITLES = ["Contact details", "Teaching experience", "Availability and consent"];
 const STEP_FIELDS: (keyof FormState)[][] = [
   ["fullName", "email", "whatsappCountry", "whatsappLocal", "basedInIndia"],
-  ["qualificationLevel", "experience", "english", "formats"],
-  ["days", "timeWindows", "setupReady"],
+  ["qualificationLevel", "experience", "english"],
+  ["days", "setupReady"],
 ];
 const SCHEMAS = [contactStepSchema, teachingStepSchema, step3Schema];
 const LAST_STEP = STEP_TITLES.length - 1;
@@ -63,8 +63,8 @@ export function TeacherApplicationForm({ utm, preview }: { utm: CareersUtm; prev
     setS((p) => ({ ...p, [k]: v }));
     if (errors[k as string]) setErrors((e) => { const n = { ...e }; delete n[k as string]; return n; });
   }
-  function toggle(k: "formats" | "days" | "timeWindows", v: string) {
-    set(k, s[k].includes(v) ? s[k].filter((x) => x !== v) : [...s[k], v]);
+  function toggleDay(day: string) {
+    set("days", s.days.includes(day) ? s.days.filter((selected) => selected !== day) : [...s.days, day]);
   }
 
   function validate(i: number): boolean {
@@ -100,7 +100,7 @@ export function TeacherApplicationForm({ utm, preview }: { utm: CareersUtm; prev
     const body = {
       role: ROLE_SLUG, idempotencyKey: keyRef.current, hp: s.hp, utm,
       step1: { ...pick(s, STEP_FIELDS[0]!), qualificationLevel: s.qualificationLevel, experience: s.experience, english: s.english },
-      step2: { formats: s.formats }, step3: pick(s, STEP_FIELDS[2]!), step4: step4Schema.parse({ accuracy: s.acknowledged, privacyAck: s.acknowledged }),
+      step2: {}, step3: pick(s, STEP_FIELDS[2]!), step4: step4Schema.parse({ accuracy: s.acknowledged, privacyAck: s.acknowledged }),
     };
     try {
       const res = await fetch("/api/public/careers/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), credentials: "omit" });
@@ -191,16 +191,15 @@ export function TeacherApplicationForm({ utm, preview }: { utm: CareersUtm; prev
           <Choice id="qualificationLevel" label="Highest yoga qualification" value={s.qualificationLevel} onChange={(v) => set("qualificationLevel", v)} err={errors.qualificationLevel} options={QUALIFICATIONS} />
           <Choice id="experience" label="Years of professional teaching experience" value={s.experience} onChange={(v) => set("experience", v)} err={errors.experience} options={EXPERIENCE} />
           <Choice id="english" label="Spoken English for teaching" value={s.english} onChange={(v) => set("english", v)} err={errors.english} options={ENGLISH} />
-          <Checks id="formats" legend="Teaching formats you can lead" req values={s.formats} onToggle={(v) => toggle("formats", v)} err={errors.formats} options={FORMATS} />
           <EligibilityNote flags={flags} />
         </div>
       )}
 
       {step === LAST_STEP && (
         <div className="space-y-5">
-          <Checks id="days" legend="Available days" req values={s.days} onToggle={(v) => toggle("days", v)} err={errors.days} options={DAYS}
+          <Checks id="days" legend="Available days" req values={s.days} onToggle={toggleDay} err={errors.days} options={DAYS}
             all={{ checked: allDays, onChange: (checked) => set("days", checked ? [...ALL_DAYS] : []) }} />
-          <Checks id="timeWindows" legend="Preferred time windows (IST)" req values={s.timeWindows} onToggle={(v) => toggle("timeWindows", v)} err={errors.timeWindows} options={TIME_WINDOWS} />
+          <p className="text-sm">Yog Jivan will confirm class times and teaching assignments with selected teachers.</p>
           <Choice id="setupReady" label="Online teaching setup" value={s.setupReady} onChange={(v) => set("setupReady", v)} err={errors.setupReady} options={SETUP_OPTIONS}
             hint="A laptop or desktop, stable internet, clear audio and enough space for a full-body camera view." />
           <CheckLine id="acknowledged" checked={s.acknowledged} onChange={(v) => set("acknowledged", v)} err={errors.acknowledged} req>
@@ -225,7 +224,7 @@ function friendly(k: string, m: string) {
     fullName: "Enter your full name", email: "Enter a valid email address",
     basedInIndia: "Tell us whether you are based in India", qualificationLevel: "Choose your highest yoga qualification",
     experience: "Choose your teaching experience", english: "Choose your spoken English level",
-    formats: "Choose at least one format", days: "Choose at least one day", timeWindows: "Choose at least one time window",
+    days: "Choose at least one day",
   };
   if (/Required|Invalid enum|Expected|least 1|at least/i.test(m) && map[k]) return map[k]!;
   return map[k] && /String must contain/.test(m) ? map[k]! : m;

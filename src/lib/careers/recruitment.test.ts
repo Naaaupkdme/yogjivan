@@ -154,15 +154,15 @@ describe("application preview availability", () => {
 });
 
 describe("short Careers application", () => {
-  it("accepts the shorter submission with all seven days and without written screening answers", async () => {
+  it("accepts all seven days without teaching-format or fixed time-window selections", async () => {
     const legacy = application();
     const { fullName, email, whatsappCountry, whatsappLocal, basedInIndia, qualificationLevel, experience, english } = legacy.step1;
     const days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
     const short = {
       ...legacy,
       step1: { fullName, email, whatsappCountry, whatsappLocal, basedInIndia, qualificationLevel, experience, english },
-      step2: { formats: ["private", "group", "couples", "family"] },
-      step3: { days, timeWindows: ["08_12"], setupReady: "discuss" },
+      step2: {},
+      step3: { days, setupReady: "discuss" },
     };
     const rpc = vi.fn<IntakeDeps["rpc"]>().mockResolvedValue({ outcome: "accepted", reference: "YJT-AAAAA-BBBBB" });
     await expect(handleApplication(short, null, { rpc, ipKey: async () => "key" })).resolves.toMatchObject({ status: 200 });
@@ -170,7 +170,9 @@ describe("short Careers application", () => {
       p_flags: ["setup_incomplete"], p_future_consent: false,
       p_answers: expect.objectContaining({ step3: expect.objectContaining({ days, setupReady: "discuss" }) }),
     }));
-    expect((rpc.mock.calls[0]?.[0].p_answers as { step2: object }).step2).not.toHaveProperty("answerBeginner");
-    expect(applicationSchema.safeParse({ ...short, step3: { days, timeWindows: ["08_12"] } }).success).toBe(false);
+    const answers = rpc.mock.calls[0]?.[0].p_answers as { step2: object; step3: object };
+    expect(answers.step2).not.toHaveProperty("formats");
+    expect(answers.step3).not.toHaveProperty("timeWindows");
+    expect(applicationSchema.safeParse({ ...short, step3: { days } }).success).toBe(false);
   });
 });
