@@ -18,7 +18,7 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 - Request a free 60-minute private yoga demo; the team confirms the time directly. A request is not a confirmed booking.
 - 12-, 20- and 24-session packages: current USD totals (they change with dated offers) are shown at https://www.yogjivan.com/private-online-yoga#private-plans
 - Custom schedules: Tailored frequency and timing on enquiry
-- Includes: Live 60-minute one-to-one video sessions with a dedicated matched teacher kept for continuity, initial posture and mobility onboarding, personalised practice progression, and between-session support
+- Includes: Live 60-minute one-to-one video sessions with a dedicated matched teacher kept for continuity, initial posture and mobility onboarding, and personalised practice progression
 - Format: Live two-way video worldwide
 
 ## Private Online Couples Yoga (2 adults)
@@ -43,7 +43,7 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 - Privacy note: No child names, dates of birth, photos, or medical records collected
 
 ## Corporate Workplace Yoga (On-site & Virtual)
-- Complimentary demo: 30-minute first workplace session
+- Complimentary on-site demo: 30-minute first session at your workplace. Virtual sessions are quoted on enquiry.
 - Ongoing programs: Tailored weekly, bi-weekly, or monthly packages quoted upon enquiry
 - Includes: Gentle chair and mat sequences, ergonomic reset for neck/shoulders, and flexible scheduling for HR teams
 - Delivery: On-site across Hai Duong urban area, Hai Phong, and Northern Vietnam; live virtual worldwide

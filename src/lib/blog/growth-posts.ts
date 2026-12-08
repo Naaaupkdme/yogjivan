@@ -330,7 +330,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Set up your camera for live online yoga. Check that your teacher can see you on the mat, then find the right setup for one person, two adults or family.",
     read: "6 min",
     date: "2026-08-06",
-    updated: "2026-11-23",
+    updated: "2026-12-08",
     keyTakeaways: [
       "Place the camera on a stable surface in landscape, angled front-diagonally toward your mat.",
       "Check that the preview shows your head and feet while standing, and your whole mat while lying down.",
@@ -367,6 +367,11 @@ export const GROWTH_POSTS: BlogPost[] = [
       {
         type: "p",
         text: "If you want the teacher to check your view at the start, [see how a private session works](/blog/what-happens-in-a-private-online-yoga-session) or read our guide on [what to expect at your first live class](/blog/first-live-online-yoga-class).",
+      },
+      { type: "h2", text: "What a live camera check sounds like" },
+      {
+        type: "p",
+        text: "For example, a teacher may say: ‘I can see your shoulders, but your front foot is out of frame. Can you move the camera back a little?’ They may ask you to show the starting position again before offering a cue. At the start of class, check that you can hear the teacher clearly and speak up if you need a cue repeated.",
       },
       { type: "h2", text: "Set up for one, two or family" },
       {

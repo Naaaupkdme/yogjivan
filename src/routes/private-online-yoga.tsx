@@ -15,7 +15,7 @@ import { TEAM_MODEL, TEACHING_TEAM } from "@/lib/facts/team";
 import { PUBLIC_TRUST } from "@/lib/facts/trust";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import { CONTACT } from "@/lib/facts/contact";
-import { formatUSD, perSessionUSD, PRIVATE_PRICING, privatePackagesFor, type PricingPhase } from "@/lib/facts/pricing";
+import { formatUSD, perSessionUSD, PRIVATE_PRICING, privatePackagesFor, privatePriceAnswer, type PricingPhase } from "@/lib/facts/pricing";
 import { usePricingPhase } from "@/lib/pricing/phase";
 import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 import teachingAdjustment from "@/assets/paid/teaching-adjustment.webp.asset.json";
@@ -54,7 +54,7 @@ const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "How much does private online yoga cost?",
-    a: "Request a free 60-minute private yoga demo. Paid packages of 12, 20 and 24 sessions are available, with current totals shown in the plans section of this page, or custom counts by enquiry.",
+    a: "Yog Jivan offers 12-, 20- and 24-session private online yoga packages in USD. The plans section shows the current total for each package. You can separately request a free 60-minute demo, and the team will confirm a time with you.",
   },
   {
     q: "Is private online yoga better than a group class?",
@@ -562,8 +562,7 @@ function PrivateYogaPage() {
             Compare private yoga plans
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground/80 md:text-base">
-            Request a free 60-minute private yoga demo, or choose a paid 12-, 20- or 24-session plan for a regular practice.
-            Each plan shows the full price and the price per session. If you need a different number of sessions, ask us about a custom plan.
+            {privatePriceAnswer(pricingPhase)}
           </p>
           <p className="mt-2 text-xs font-semibold text-[color:var(--gold)]">
             Every session is led by an experienced, certified Yog Jivan yoga teacher.

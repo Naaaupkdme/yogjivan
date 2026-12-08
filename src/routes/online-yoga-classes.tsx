@@ -657,6 +657,16 @@ function OnlineYogaClassesPage() {
         </div>
       </section>
 
+      <section className="section-tight" aria-labelledby="group-schedule-heading">
+        <div className="container-luxe max-w-3xl">
+          <h2 id="group-schedule-heading" className="font-display text-2xl">Find a live group class in your time zone</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            Group classes run at fixed times. Share your city and preferred days so we can confirm the current timetable and translate the class times into your time zone.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed">{TRIAL.summary}</p>
+        </div>
+      </section>
+
       {/* Pricing */}
       <section id="pricing" className="section-y">
         <div className="container-luxe">

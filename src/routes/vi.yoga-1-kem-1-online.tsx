@@ -9,8 +9,9 @@ import { hreflangLinks, PAIR_PRIVATE, SITE_ORIGIN } from "@/lib/locale-routes";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import { SAFETY_NOTE_VI } from "@/lib/facts/vi-copy";
 import { CONTACT } from "@/lib/facts/contact";
-import { perSessionUSD, PRIVATE_PRICING, privatePackagesFor } from "@/lib/facts/pricing";
+import { perSessionUSD, PRIVATE_PRICING, privatePackagesFor, privatePriceAnswer } from "@/lib/facts/pricing";
 import { usePricingPhase } from "@/lib/pricing/phase";
+import { serviceSchema } from "@/lib/schema";
 import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 
 const VI_PACKAGE_CARDS = [
@@ -56,6 +57,16 @@ export const Route = createFileRoute("/vi/yoga-1-kem-1-online")({
         media: "(min-width: 769px)",
       },
     ],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify(serviceSchema({
+        name: "Yoga 1 Kèm 1 Online",
+        serviceType: "Lớp yoga riêng trực tuyến",
+        description: DESC,
+        areaServed: "Worldwide",
+        url: "/vi/yoga-1-kem-1-online",
+      })),
+    }],
   }),
   component: ViPrivate,
 });
@@ -209,6 +220,7 @@ function ViPrivate() {
       </ViSection>
 
       <ViSection id="goi-tap" heading="Học phí và các gói buổi tập">
+        <p>{privatePriceAnswer(phase, "VI")}</p>
         <div className="rounded-2xl border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-5 md:p-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>

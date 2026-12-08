@@ -285,7 +285,7 @@ function CouplesYogaPage() {
               </h2>
               <div className="mt-6 space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
                 <p>
-                  Tell your teacher about your experience and goals. Set up your camera so both people are visible, begin with a gentle warm-up, then practise guided movements and finish with a short cooldown.
+                  Tell your teacher about your experience and goals. Lay two mats side by side where both people fit in one camera frame, standing and lying down. Start with an easy warm-up. Your teacher can offer a gentler or stronger version of the same movement to each person.
                 </p>
                 <p>
                   Sessions focus on authentic, grounded yoga practice side by side. No acrobatic partner lifts, forced stretches, or awkward partner gymnastics are required.
