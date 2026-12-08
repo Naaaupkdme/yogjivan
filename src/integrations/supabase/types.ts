@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
   public: {
     Tables: {
       automation_locks: {
@@ -15,6 +20,7 @@ export type Database = {
           name: string
           owner: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           name: string
@@ -40,6 +46,7 @@ export type Database = {
           telegram_enabled: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           dispatch_token?: string
           fingerprint_key?: string
@@ -77,6 +84,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -109,6 +117,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -137,6 +146,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -159,6 +169,7 @@ export type Database = {
           day: string
           outcome: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day: string
@@ -177,6 +188,7 @@ export type Database = {
           day: string
           ip_hash: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day: string
@@ -206,6 +218,7 @@ export type Database = {
           reviewed_at: string | null
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           has_contact?: boolean
@@ -247,6 +260,7 @@ export type Database = {
           created_at: string
           feedback_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_at?: string
           contact: string
@@ -281,6 +295,7 @@ export type Database = {
           telegram_chat_id: string
           telegram_user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -339,6 +354,7 @@ export type Database = {
           telegram_status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           crm_lead_id: string
@@ -414,6 +430,7 @@ export type Database = {
           session_fp: string | null
           source: string | null
         }
+        ComputedFields: never
         Insert: {
           contact_fps?: string[]
           created_at?: string
@@ -460,6 +477,7 @@ export type Database = {
           ip_fp: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           blocked_until: string
           created_at?: string
@@ -508,6 +526,7 @@ export type Database = {
           whatsapp: string
           whatsapp_full_number: string | null
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           archived_at?: string | null
@@ -521,7 +540,7 @@ export type Database = {
           experience_level?: string | null
           goals?: string[] | null
           health_notes?: string | null
-          health_present?: boolean | null
+          health_present?: never
           health_tags?: string[] | null
           id?: string
           meta?: Json | null
@@ -552,7 +571,7 @@ export type Database = {
           experience_level?: string | null
           goals?: string[] | null
           health_notes?: string | null
-          health_present?: boolean | null
+          health_present?: never
           health_tags?: string[] | null
           id?: string
           meta?: Json | null
@@ -572,81 +591,6 @@ export type Database = {
         }
         Relationships: []
       }
-      recruitment_job_roles: {
-        Row: {
-          date_posted: string | null
-          openings: number
-          slug: string
-          status: Database["public"]["Enums"]["job_role_status"]
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          date_posted?: string | null
-          openings?: number
-          slug: string
-          status?: Database["public"]["Enums"]["job_role_status"]
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          date_posted?: string | null
-          openings?: number
-          slug?: string
-          status?: Database["public"]["Enums"]["job_role_status"]
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      recruitment_settings: {
-        Row: {
-          id: number
-          receipt_email_enabled: boolean
-          retention_days: number | null
-          retention_policy: string | null
-          reviewers_nominated: boolean
-          updated_at: string
-        }
-        Insert: {
-          id?: number
-          receipt_email_enabled?: boolean
-          retention_days?: number | null
-          retention_policy?: string | null
-          reviewers_nominated?: boolean
-          updated_at?: string
-        }
-        Update: {
-          id?: number
-          receipt_email_enabled?: boolean
-          retention_days?: number | null
-          retention_policy?: string | null
-          reviewers_nominated?: boolean
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      recruitment_staff_roles: {
-        Row: {
-          created_at: string
-          id: string
-          role: Database["public"]["Enums"]["recruitment_role"]
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          role: Database["public"]["Enums"]["recruitment_role"]
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["recruitment_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -655,6 +599,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -670,192 +615,6 @@ export type Database = {
           reason?: string
         }
         Relationships: []
-      }
-      teacher_application_attempts: {
-        Row: {
-          created_at: string
-          id: number
-          ip_hash: string
-        }
-        Insert: {
-          created_at?: string
-          id?: number
-          ip_hash: string
-        }
-        Update: {
-          created_at?: string
-          id?: number
-          ip_hash?: string
-        }
-        Relationships: []
-      }
-      teacher_application_events: {
-        Row: {
-          action: string
-          actor: string | null
-          application_id: string
-          created_at: string
-          from_status: Database["public"]["Enums"]["application_status"] | null
-          id: string
-          to_status: Database["public"]["Enums"]["application_status"] | null
-        }
-        Insert: {
-          action: string
-          actor?: string | null
-          application_id: string
-          created_at?: string
-          from_status?: Database["public"]["Enums"]["application_status"] | null
-          id?: string
-          to_status?: Database["public"]["Enums"]["application_status"] | null
-        }
-        Update: {
-          action?: string
-          actor?: string | null
-          application_id?: string
-          created_at?: string
-          from_status?: Database["public"]["Enums"]["application_status"] | null
-          id?: string
-          to_status?: Database["public"]["Enums"]["application_status"] | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "teacher_application_events_application_id_fkey"
-            columns: ["application_id"]
-            isOneToOne: false
-            referencedRelation: "teacher_applications"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      teacher_application_notes: {
-        Row: {
-          application_id: string
-          author: string
-          body: string
-          created_at: string
-          id: string
-        }
-        Insert: {
-          application_id: string
-          author?: string
-          body: string
-          created_at?: string
-          id?: string
-        }
-        Update: {
-          application_id?: string
-          author?: string
-          body?: string
-          created_at?: string
-          id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "teacher_application_notes_application_id_fkey"
-            columns: ["application_id"]
-            isOneToOne: false
-            referencedRelation: "teacher_applications"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      teacher_applications: {
-        Row: {
-          answers: Json
-          assigned_reviewer: string | null
-          attribution: Json
-          created_at: string
-          eligibility_flags: string[]
-          email: string
-          full_name: string
-          future_vacancies_consent: boolean
-          id: string
-          idempotency_key: string
-          interview_at: string | null
-          notice_acknowledged_at: string
-          notice_version: string
-          payload_hash: string
-          receipt_status: string
-          reference: string
-          role_slug: string
-          score_demo: number | null
-          score_english: number | null
-          score_knowledge: number | null
-          score_professionalism: number | null
-          score_safety: number | null
-          score_setup: number | null
-          status: Database["public"]["Enums"]["application_status"]
-          updated_at: string
-          verification: Json
-          whatsapp: string
-        }
-        Insert: {
-          answers: Json
-          assigned_reviewer?: string | null
-          attribution?: Json
-          created_at?: string
-          eligibility_flags?: string[]
-          email: string
-          full_name: string
-          future_vacancies_consent?: boolean
-          id?: string
-          idempotency_key: string
-          interview_at?: string | null
-          notice_acknowledged_at: string
-          notice_version: string
-          payload_hash: string
-          receipt_status?: string
-          reference: string
-          role_slug: string
-          score_demo?: number | null
-          score_english?: number | null
-          score_knowledge?: number | null
-          score_professionalism?: number | null
-          score_safety?: number | null
-          score_setup?: number | null
-          status?: Database["public"]["Enums"]["application_status"]
-          updated_at?: string
-          verification?: Json
-          whatsapp: string
-        }
-        Update: {
-          answers?: Json
-          assigned_reviewer?: string | null
-          attribution?: Json
-          created_at?: string
-          eligibility_flags?: string[]
-          email?: string
-          full_name?: string
-          future_vacancies_consent?: boolean
-          id?: string
-          idempotency_key?: string
-          interview_at?: string | null
-          notice_acknowledged_at?: string
-          notice_version?: string
-          payload_hash?: string
-          receipt_status?: string
-          reference?: string
-          role_slug?: string
-          score_demo?: number | null
-          score_english?: number | null
-          score_knowledge?: number | null
-          score_professionalism?: number | null
-          score_safety?: number | null
-          score_setup?: number | null
-          status?: Database["public"]["Enums"]["application_status"]
-          updated_at?: string
-          verification?: Json
-          whatsapp?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "teacher_applications_role_slug_fkey"
-            columns: ["role_slug"]
-            isOneToOne: false
-            referencedRelation: "recruitment_job_roles"
-            referencedColumns: ["slug"]
-          },
-        ]
       }
       whatsapp_clicks: {
         Row: {
@@ -880,6 +639,7 @@ export type Database = {
           utm_source: string | null
           utm_term: string | null
         }
+        ComputedFields: never
         Insert: {
           consent?: string | null
           created_at?: string
@@ -985,27 +745,29 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
       format_crm_lead_id: { Args: { n: number }; Returns: string }
-      has_recruitment_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["recruitment_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
       help_ai_outcome: { Args: { p_outcome: string }; Returns: undefined }
       help_ai_take: {
         Args: { p_global_cap: number; p_ip_hash: string; p_user_cap: number }
         Returns: string
       }
-      lead_outbox_arm_retry: { Args: never; Returns: undefined }
-      lead_outbox_retry_tick: { Args: never; Returns: undefined }
-      lead_outbox_wake: { Args: never; Returns: undefined }
+      lead_outbox_arm_retry: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      lead_outbox_retry_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      lead_outbox_wake: { Args: Record<PropertyKey, never>; Returns: undefined }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -1023,7 +785,10 @@ export type Database = {
           read_ct: number
         }[]
       }
-      recover_lead_outbox_leases: { Args: never; Returns: undefined }
+      recover_lead_outbox_leases: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       release_automation_lock: {
         Args: { p_name: string; p_owner: string }
         Returns: undefined
@@ -1040,43 +805,13 @@ export type Database = {
         }
         Returns: Json
       }
-      submit_teacher_application: {
-        Args: {
-          p_answers: Json
-          p_attribution: Json
-          p_email: string
-          p_flags: string[]
-          p_full_name: string
-          p_future_consent: boolean
-          p_idempotency_key: string
-          p_ip_hash: string
-          p_notice_version: string
-          p_payload_hash: string
-          p_reference: string
-          p_role_slug: string
-          p_whatsapp: string
-        }
-        Returns: Json
-      }
       try_automation_lock: {
         Args: { p_name: string; p_owner: string; p_seconds: number }
         Returns: boolean
       }
     }
     Enums: {
-      application_status:
-        | "new"
-        | "under_review"
-        | "shortlisted"
-        | "interview"
-        | "demo"
-        | "verification"
-        | "selected"
-        | "on_hold"
-        | "not_selected"
-        | "withdrawn"
-      job_role_status: "open" | "paused" | "closed"
-      recruitment_role: "reviewer" | "manager"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1203,21 +938,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      application_status: [
-        "new",
-        "under_review",
-        "shortlisted",
-        "interview",
-        "demo",
-        "verification",
-        "selected",
-        "on_hold",
-        "not_selected",
-        "withdrawn",
-      ],
-      job_role_status: ["open", "paused", "closed"],
-      recruitment_role: ["reviewer", "manager"],
-    },
+    Enums: {},
   },
 } as const
