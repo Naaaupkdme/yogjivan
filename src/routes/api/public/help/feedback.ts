@@ -23,13 +23,14 @@ export const Route = createFileRoute("/api/public/help/feedback")({
         if (!parsed.success) return Response.json({ ok: false, error: "invalid" }, { status: 400 });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: st } = await supabaseAdmin.from("automation_settings").select("fingerprint_key").eq("id", 1).maybeSingle();
-        const ipHash = await sha256(`${st?.fingerprint_key ?? "yj"}:help:${clientIp(request.headers) ?? "unknown"}`);
+        if (!st?.fingerprint_key) return Response.json({ ok: false }, { status: 503, headers: nostore });
+        const ipHash = await sha256(`${st.fingerprint_key}:help:${clientIp(request.headers) ?? "unknown"}`);
         const since = new Date(Date.now() - 3600_000).toISOString();
         const { count, error: cErr } = await supabaseAdmin
           .from("help_feedback").select("id", { count: "exact", head: true })
           .eq("ip_hash", ipHash).gte("created_at", since);
         if (cErr) return Response.json({ ok: false }, { status: 500 });
-        if ((count ?? 0) >= FEEDBACK_MAX_PER_HOUR) return Response.json({ ok: false, error: "rate" }, { status: 429 });
+        if ((count ?? 0) >= FEEDBACK_MAX_PER_HOUR) return Response.json({ ok: false }, { status: 429, headers: nostore });
         const d = parsed.data;
         const hasContact = Boolean(d.reply_contact && d.contact_consent);
         const { data: row, error } = await supabaseAdmin.from("help_feedback").insert({
@@ -42,9 +43,8 @@ export const Route = createFileRoute("/api/public/help/feedback")({
           if (ce) await supabaseAdmin.from("help_feedback").update({ has_contact: false }).eq("id", row.id);
         }
         const { notifyFeedback } = await import("@/lib/help/notify.server");
-        let notify = "failed";
-        try { notify = await notifyFeedback(supabaseAdmin, row.id); } catch { /* stays pending for catch-up */ }
-        return Response.json({ ok: true, ticket_id: row.ticket_id, notified: notify === "sent" }, { headers: nostore });
+        try { await notifyFeedback(supabaseAdmin, row.id); } catch { /* stays pending for catch-up */ }
+        return Response.json({ ok: true, ticket_id: row.ticket_id }, { headers: nostore });
       },
     },
   },
