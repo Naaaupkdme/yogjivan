@@ -1,13 +1,14 @@
 // Server-only teacher application intake. Dependencies are injectable for tests.
 import { createHash, createHmac, randomBytes } from "crypto";
 import { applicationSchema, canonicalJson, eligibilityFlags, normalizeWhatsApp, type Application } from "./schema";
-import { NOTICE_VERSION } from "./content";
+import { NOTICE_VERSION, ROLE_TITLE, SITE } from "./content";
 import { sendReceipt, type ReceiptProvider } from "./receipt";
 
 export type RpcResult = { outcome: "accepted" | "replay" | "conflict" | "closed" | "unknown_role" | "rate_limited"; reference?: string; id?: string };
 export type IntakeDeps = {
   rpc: (args: Record<string, unknown>) => Promise<RpcResult>;
   ipKey: () => Promise<string | null>;
+  notifyStaff?: (application: { id: string; reference: string }) => Promise<void>;
   receipt?: { enabled: () => Promise<boolean>; provider: ReceiptProvider | null; record: (id: string, status: string) => Promise<void> };
 };
 export type IntakeResponse = { status: number; body: { ok: boolean; reference?: string; error?: string; fields?: Record<string, string> } };
@@ -61,6 +62,13 @@ export async function handleApplication(json: unknown, ip: string | null, deps: 
   switch (r.outcome) {
     case "accepted":
     case "replay": {
+      if (r.outcome === "accepted" && r.id && r.reference && deps.notifyStaff) {
+        try {
+          await deps.notifyStaff({ id: r.id, reference: r.reference });
+        } catch {
+          console.warn("recruitment notification could not be recorded");
+        }
+      }
       if (r.outcome === "accepted" && deps.receipt && r.id) {
         try {
           const status = await sendReceipt(deps.receipt.provider, await deps.receipt.enabled(), email, r.reference!);
@@ -93,6 +101,38 @@ export async function liveDeps(): Promise<IntakeDeps> {
     ipKey: async () => {
       const { data } = await admin.from("automation_settings").select("fingerprint_key").eq("id", 1).maybeSingle();
       return (data?.fingerprint_key as string | undefined) ?? process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? null;
+    },
+    notifyStaff: async ({ id, reference }) => {
+      const { data: settings } = await admin.from("automation_settings")
+        .select("telegram_enabled,telegram_chat_id").eq("id", 1).maybeSingle();
+      const lovableKey = process.env.LOVABLE_API_KEY;
+      const telegramKey = process.env.TELEGRAM_API_KEY;
+      let action = "telegram_alert_unavailable";
+
+      if (settings?.telegram_enabled && settings.telegram_chat_id && lovableKey && telegramKey) {
+        action = "telegram_alert_failed";
+        try {
+          const response = await fetch("https://connector-gateway.lovable.dev/telegram/sendMessage", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${lovableKey}`,
+              "X-Connection-Api-Key": telegramKey,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              chat_id: settings.telegram_chat_id,
+              text: `New ${ROLE_TITLE} application: ${reference}\nReview in the private dashboard: ${SITE}/admin/recruitment`,
+              disable_web_page_preview: true,
+            }),
+            signal: AbortSignal.timeout(4000),
+          });
+          const result = response.ok ? await response.json() as { ok?: boolean } : null;
+          if (result?.ok === true) action = "telegram_alert_sent";
+        } catch { /* The saved application remains available to staff. */ }
+      }
+
+      const { error } = await admin.from("teacher_application_events").insert({ application_id: id, action });
+      if (error) console.warn("recruitment notification outcome could not be saved");
     },
     receipt: {
       enabled: async () => {
