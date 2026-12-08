@@ -5,7 +5,7 @@ export const ROLE_SLUG = "online-yoga-teacher" as const;
 export const ROLE_TITLE = "Online Yoga Teacher";
 export const ROLE_OPENINGS_DEFAULT = 10;
 export const SITE = "https://www.yogjivan.com";
-export const NOTICE_VERSION = "applicant-notice-2026-12-v1";
+export const NOTICE_VERSION = "applicant-notice-2026-12-v2";
 
 export type RoleStatus = "open" | "paused" | "closed" | "unknown";
 export type RoleState = { status: RoleStatus; openings: number; datePosted: string | null };
