@@ -9,7 +9,7 @@ import { SCORE_FIELDS, scorePatchSchema, statusSchema, toCsv, scoreTotal, VERIFI
 type Ctx = { supabase: any; userId: string };
 type ApplicationSummary = {
   id: string; reference: string; full_name: string; status: string; eligibility_flags: string[];
-  created_at: string; score_total: number | null;
+  created_at: string; interview_at: string | null; score_total: number | null;
 };
 type StaffMember = { user_id: string; role: "reviewer" | "manager" };
 

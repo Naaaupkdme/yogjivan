@@ -10,7 +10,33 @@ export const SCORE_FIELDS = [
   { key: "score_setup", label: "Technical setup", max: 5 },
 ] as const;
 export type ScoreKey = (typeof SCORE_FIELDS)[number]["key"];
-export const SUGGESTED_THRESHOLD = 75;
+/** Use the same prompts and examples for every candidate. Scores remain manual. */
+export const INTERVIEW_EVIDENCE: Record<ScoreKey, { prompt: string; anchors: readonly [string, string, string] }> = {
+  score_english: {
+    prompt: "Ask the candidate to explain a movement in English to a new student and respond to a follow-up.",
+    anchors: ["Instructions are difficult to follow.", "Gives clear, usable cues and answers the question.", "Adjusts phrasing and checks that the student understood."],
+  },
+  score_knowledge: {
+    prompt: "Ask why they chose the sequence, warm-up and progression for a beginner session.",
+    anchors: ["The sequence has no clear rationale.", "Explains a coherent order and a suitable beginner progression.", "Explains trade-offs and adapts the sequence when a student's needs change."],
+  },
+  score_demo: {
+    prompt: "Use the same five-minute live teaching demonstration with every candidate.",
+    anchors: ["The class is difficult to follow on video.", "Demonstrates clearly, paces cues and observes the participant.", "Uses what they see to give timely feedback and checks the adjustment."],
+  },
+  score_safety: {
+    prompt: "During the demo, say that a movement feels sharp or uncomfortable. Ask how they would respond.",
+    anchors: ["Continues without checking or offers an unsafe cue.", "Pauses, checks and offers an appropriate simpler option or stops.", "Explains the limits of remote observation and when to stop or refer out."],
+  },
+  score_professionalism: {
+    prompt: "Ask how they would handle a late student or an unexpected schedule change.",
+    anchors: ["Gives no clear plan or sets unrealistic expectations.", "Communicates clearly and respects agreed boundaries.", "Explains how they would confirm the next step and follow through."],
+  },
+  score_setup: {
+    prompt: "Check sound, camera framing and available space during the same live demo.",
+    anchors: ["Sound or framing prevents instruction.", "Sound and full-body framing are usable.", "Shows consistent framing and a practical fallback if equipment fails."],
+  },
+};
 
 export const scorePatchSchema = z.object(
   Object.fromEntries(SCORE_FIELDS.map((f) => [f.key, z.number().int().min(0).max(f.max).nullable().optional()])) as Record<ScoreKey, z.ZodOptional<z.ZodNullable<z.ZodNumber>>>,
