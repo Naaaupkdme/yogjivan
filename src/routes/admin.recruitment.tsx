@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   addNote, deleteApplication, exportApplicationsCsv, getApplication, getMyRecruitmentAccess,
   listApplications, purgeExpiredApplications, updateApplication, updateRecruitmentSettings,
 } from "@/lib/careers/admin.functions";
 import { careersMeta } from "@/lib/careers/head";
-import { SCORE_FIELDS, STATUSES, VERIFICATION_CHECKS } from "@/lib/careers/scorecard";
+import { DAYS, ENGLISH, EXPERIENCE, QUALIFICATIONS } from "@/lib/careers/content";
+import { INTERVIEW_EVIDENCE, SCORE_FIELDS, STATUSES, VERIFICATION_CHECKS, scoreTotal, type ScoreKey } from "@/lib/careers/scorecard";
 
 export const Route = createFileRoute("/admin/recruitment")({
   head: () => careersMeta({ title: "Recruitment review | Yog Jivan", description: "Private recruitment management.", path: "/admin/recruitment", noindex: true, image: false }),
@@ -20,6 +21,16 @@ const describe = (value: unknown): string => Array.isArray(value)
   ? value.map(describe).join(", ")
   : value == null || value === "" ? "—" : String(value);
 const label = (key: string) => key.replace(/([A-Z])/g, " $1").replace(/_/g, " ");
+const stageLabel = (value: string) => STATUSES.find((stage) => stage.value === value)?.label ?? label(value);
+const reviewQueues = ["new", "under_review", "shortlisted", "interview", "demo", "selected"] as const;
+const timeZone = (zone: string) => new Intl.DateTimeFormat("en-GB", {
+  timeZone: zone, dateStyle: "medium", timeStyle: "short",
+});
+const indiaTime = timeZone("Asia/Kolkata");
+const vietnamTime = timeZone("Asia/Ho_Chi_Minh");
+const optionLabel = (options: readonly { value: string; label: string }[], value: unknown) =>
+  options.find((option) => option.value === value)?.label ?? describe(value);
+const hasAnswer = (value: unknown) => Array.isArray(value) ? value.length > 0 : value !== "" && value != null;
 
 function RecruitmentAdmin() {
   const [access, setAccess] = useState<"manager" | "reviewer" | null | undefined>();
@@ -52,6 +63,8 @@ function RecruitmentWorkspace({ manager }: { manager: boolean }) {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const detailPanel = useRef<HTMLElement>(null);
+  const listPanel = useRef<HTMLElement>(null);
   const refresh = () => setRevision((v) => v + 1);
   useEffect(() => {
     let active = true;
@@ -70,6 +83,15 @@ function RecruitmentWorkspace({ manager }: { manager: boolean }) {
     });
     return () => { active = false; };
   }, [selected, revision]);
+
+  useEffect(() => {
+    if (selected && detail?.app.id === selected) detailPanel.current?.focus();
+  }, [selected, detail?.app.id]);
+
+  function closeApplication() {
+    setSelected(null);
+    listPanel.current?.focus();
+  }
 
   async function run(action: () => Promise<unknown>, success: string, reload = true) {
     if (busy) return;
@@ -106,12 +128,24 @@ function RecruitmentWorkspace({ manager }: { manager: boolean }) {
 
   return <>
     {message && <p role="status" className="rounded-lg border border-gold/30 bg-surface-2 p-3">{message}</p>}
-    {manager && overview && (
-      <Management key={revision} overview={overview} busy={busy} run={run} exportCsv={exportCsv} />
-    )}
-    <section className={panel} aria-labelledby="application-list">
-      <h2 id="application-list" className="text-xl font-semibold">Applications</h2>
-      <form onSubmit={search} className="grid gap-3 sm:grid-cols-[2fr_1fr_auto_auto] sm:items-end">
+    <section ref={listPanel} tabIndex={-1} className={panel} aria-labelledby="application-list">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div>
+          <h2 id="application-list" className="text-xl font-semibold">Applications</h2>
+          {overview?.jobRole && <p className="mt-1 text-sm">{overview.jobRole.openings} openings · {label(overview.jobRole.status)}</p>}
+        </div>
+        <button type="button" className={button} onClick={refresh} disabled={loading}>Refresh</button>
+      </div>
+      <nav aria-label="Hiring stage" className="flex flex-wrap gap-2">
+        {["", ...reviewQueues].map((status) => (
+          <button type="button" key={status} aria-pressed={query.status === status}
+            className={button + (query.status === status ? " bg-gold text-onyx" : "")}
+            onClick={() => setQuery((value) => ({ ...value, status, page: 1 }))}>
+            {status ? stageLabel(status) : "All applications"}
+          </button>
+        ))}
+      </nav>
+      <form key={`${query.q}:${query.status}:${query.flagged}`} onSubmit={search} className="grid gap-3 sm:grid-cols-[2fr_1fr_auto_auto] sm:items-end">
         <label>Search name, email or reference<input name="q" maxLength={100} defaultValue={query.q} className={field} /></label>
         <label>Status<select name="status" defaultValue={query.status} className={field}><option value="">All statuses</option>{STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" name="flagged" defaultChecked={query.flagged} /> Flagged only</label>
@@ -122,7 +156,8 @@ function RecruitmentWorkspace({ manager }: { manager: boolean }) {
         <ul className="divide-y divide-zinc-200">
           {overview.rows.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div><button type="button" onClick={() => setSelected(item.id)} className="min-h-11 text-left font-semibold underline">{item.full_name}</button>
-              <p className="text-sm">{item.reference} · {label(item.status)} · {formatDate(item.created_at)}</p>
+              <p className="text-sm">{item.reference} · {stageLabel(item.status)} · {formatDate(item.created_at)}</p>
+              {item.interview_at && <p className="text-sm">Interview · {indiaTime.format(new Date(item.interview_at))} IST · {vietnamTime.format(new Date(item.interview_at))} ICT</p>}
             </div>
             <p className="text-sm">{item.eligibility_flags?.length ? "Review flags" : "No eligibility flags"} · {item.score_total ?? "Score incomplete"}</p>
           </li>)}
@@ -134,10 +169,16 @@ function RecruitmentWorkspace({ manager }: { manager: boolean }) {
         </div>
       </>}
     </section>
-    {selected && <section className={panel} aria-label="Selected application">
-      <button className={button} onClick={() => setSelected(null)}>Close application</button>
-      {detail ? <ApplicationDetail key={detail.app.id + ":" + revision} detail={detail} manager={manager} busy={busy} run={run} close={() => setSelected(null)} /> : <p role="status">Loading application…</p>}
+    {selected && <section ref={detailPanel} tabIndex={-1} className={panel} aria-label="Selected application">
+      <button type="button" className={button} onClick={closeApplication}>Back to applications</button>
+      {detail?.app.id === selected ? <ApplicationDetail key={detail.app.id + ":" + revision} detail={detail} manager={manager} busy={busy} run={run} close={closeApplication} /> : <p role="status">Loading application…</p>}
     </section>}
+    {manager && overview && (
+      <details className={panel}>
+        <summary className="cursor-pointer font-semibold">Manager settings and exports</summary>
+        <Management key={revision} overview={overview} busy={busy} run={run} exportCsv={exportCsv} />
+      </details>
+    )}
   </>;
 }
 
@@ -180,6 +221,23 @@ function Management({ overview, busy, run, exportCsv }: { overview: Overview; bu
 
 function ApplicationDetail({ detail, manager, busy, run, close }: { detail: Detail; manager: boolean; busy: boolean; run: Runner; close: () => void }) {
   const { app } = detail;
+  const [draftScores, setDraftScores] = useState<Partial<Record<ScoreKey, number | null>>>(() =>
+    Object.fromEntries(SCORE_FIELDS.map(({ key }) => [key, app[key] ?? null])),
+  );
+  const scoredCount = SCORE_FIELDS.filter(({ key }) => typeof draftScores[key] === "number").length;
+  const draftTotal = scoreTotal(draftScores);
+  const applicationAnswers = (app.answers ?? {}) as Record<string, Record<string, unknown>>;
+  const background = applicationAnswers.step1 ?? {};
+  const availability = applicationAnswers.step3 ?? {};
+  const days = Array.isArray(availability.days) ? availability.days.map((day) => optionLabel(DAYS, day)).join(", ") : "—";
+  const candidateDetails = [
+    ["Qualification", optionLabel(QUALIFICATIONS, background.qualificationLevel)],
+    ["Teaching experience", optionLabel(EXPERIENCE, background.experience)],
+    ["Spoken English", optionLabel(ENGLISH, background.english)],
+    ["Available days", days],
+    ["Home setup", availability.setupReady === "ready" ? "Ready to teach online" : availability.setupReady === "discuss" ? "Discuss at interview" : describe(availability.setup)],
+    ["Campaign source", describe(app.attribution?.utm_source)],
+  ];
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
@@ -205,30 +263,71 @@ function ApplicationDetail({ detail, manager, busy, run, close }: { detail: Deta
 
   const localInterview = app.interview_at ? new Date(new Date(app.interview_at).getTime() - new Date(app.interview_at).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
   return <>
-    <h2 className="text-2xl font-semibold">{app.full_name} · {app.reference}</h2>
-    <p>{app.email} · {app.whatsapp}</p>
+    <div>
+      <h2 className="text-2xl font-semibold">{app.full_name}</h2>
+      <p className="mt-1 text-sm">{app.reference} · {stageLabel(app.status)}</p>
+    </div>
+    <div className="flex flex-wrap gap-3">
+      <a className={button} href={`mailto:${app.email}`}>Email applicant</a>
+      {/^\+[0-9]{8,15}$/.test(app.whatsapp) && <a className={button} href={`https://wa.me/${app.whatsapp.slice(1)}`} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>}
+    </div>
+    <p className="break-words text-sm">{app.email} · {app.whatsapp}</p>
+    <section className="rounded-lg border border-gold/20 p-4" aria-labelledby="applicant-summary">
+      <h3 id="applicant-summary" className="font-semibold">Applicant summary</h3>
+      <p className="mt-1 text-sm">Teaching and availability details are from the applicant’s form.</p>
+      <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {candidateDetails.map(([name, value]) => <div key={name} className="min-w-0"><dt className="text-sm font-semibold">{name}</dt><dd className="break-words">{value}</dd></div>)}
+      </dl>
+    </section>
     <p>Submitted {formatDate(app.created_at)} · Notice {app.notice_version} acknowledged {formatDate(app.notice_acknowledged_at)}</p>
     <p>Future vacancy consent {app.future_vacancies_consent ? "given" : "not given"} · Receipt email {label(app.receipt_status)}</p>
     <p>Eligibility flags {describe(app.eligibility_flags)} · Score {app.score_total ?? "Incomplete"} / 100</p>
     <details>
-      <summary className="cursor-pointer font-semibold">Application answers and campaign</summary>
-      {Object.entries((app.answers ?? {}) as Record<string, Record<string, unknown>>).map(([section, rows]) => (
-        <dl className="mt-3 grid gap-2 sm:grid-cols-2" key={section}>{Object.entries(rows).map(([key, value]) => <div key={key}><dt className="font-semibold capitalize">{label(key)}</dt><dd className="whitespace-pre-wrap break-words">{describe(value)}</dd></div>)}</dl>
-      ))}
+      <summary className="cursor-pointer font-semibold">All submitted answers and campaign</summary>
+      {Object.entries(applicationAnswers).map(([section, rows]) => {
+        const answers = Object.entries(rows ?? {}).filter(([, value]) => hasAnswer(value));
+        if (!answers.length) return null;
+        const titles: Record<string, string> = { step1: "Background and teaching", step2: "Teaching responses", step3: "Availability and setup" };
+        return <div key={section} className="mt-4">
+          <h3 className="font-semibold">{titles[section] ?? label(section)}</h3>
+          <dl className="mt-2 grid gap-2 sm:grid-cols-2">{answers.map(([key, value]) => <div key={key}><dt className="capitalize">{label(key)}</dt><dd className="whitespace-pre-wrap break-words">{describe(value)}</dd></div>)}</dl>
+        </div>;
+      })}
       <dl className="mt-3">{Object.entries(app.attribution ?? {}).map(([key, value]) => <div key={key}><dt className="font-semibold">{label(key)}</dt><dd>{describe(value)}</dd></div>)}</dl>
     </details>
     <form onSubmit={review} className="grid gap-3 sm:grid-cols-2">
       <label>Status<select name="status" className={field} defaultValue={app.status}>{STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
-      <label>Interview date and time (your device’s time zone)<input name="interview" type="datetime-local" className={field} defaultValue={localInterview} /></label>
+      <label>Interview date and time ({Intl.DateTimeFormat().resolvedOptions().timeZone})<input name="interview" type="datetime-local" className={field} defaultValue={localInterview} />
+        {app.interview_at && <span className="mt-1 block text-sm">{indiaTime.format(new Date(app.interview_at))} IST · {vietnamTime.format(new Date(app.interview_at))} ICT</span>}
+      </label>
       {manager ? <label>Assigned reviewer<select name="assigned" className={field} defaultValue={app.assigned_reviewer ?? ""}><option value="">Unassigned</option>{Array.from(new Map(detail.staff.map((staff: { user_id: string; role: string }) => [staff.user_id, staff.role]))).map(([id, role]) => <option key={id} value={id}>{role} · {id}</option>)}</select></label> : <p>Assigned reviewer {app.assigned_reviewer ?? "unassigned"}</p>}
       <fieldset className="space-y-2 sm:col-span-2">
         <legend className="font-semibold">Verification checks</legend>
         {VERIFICATION_CHECKS.map((check) => <label className="flex items-center gap-2" key={check.key}><input type="checkbox" name={check.key} defaultChecked={app.verification?.[check.key] === true} /> {check.label}</label>)}
       </fieldset>
-      <fieldset className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
-        <legend className="font-semibold">Manual scorecard</legend>
-        <p className="sm:col-span-2">Suggested review threshold 75/100. A reviewer makes the hiring decision and confirms qualification and safety.</p>
-        {SCORE_FIELDS.map(({ key, label: criterion, max }) => <label key={key}>{criterion} / {max}<input className={field} type="number" min={0} max={max} name={key} defaultValue={app[key] ?? ""} /></label>)}
+      <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+        <legend className="font-semibold">Manual interview scorecard</legend>
+        <p className="sm:col-span-2">Use the same prompts for every candidate. Score what you observe and record examples in an internal note. Leave anything you have not assessed blank.</p>
+        <p aria-live="polite" className="font-semibold sm:col-span-2">{scoredCount} of {SCORE_FIELDS.length} areas scored · {draftTotal === null ? "Total incomplete" : `${draftTotal} / 100`}</p>
+        {SCORE_FIELDS.map(({ key, label: criterion, max }) => {
+          const guide = INTERVIEW_EVIDENCE[key];
+          const anchors = [`0 / ${max} · Needs improvement`, `${Math.round(max * 0.6)} / ${max} · Meets expectations`, `${max} / ${max} · Strong evidence`];
+          return <div key={key} className="min-w-0 rounded-lg border border-gold/20 p-3">
+            <label htmlFor={key} className="font-semibold">{criterion} / {max}</label>
+            <input id={key} className={field} type="number" min={0} max={max} name={key} defaultValue={app[key] ?? ""}
+              onChange={(event) => {
+                const { valueAsNumber: value } = event.currentTarget;
+                setDraftScores((previous) => ({ ...previous, [key]: Number.isInteger(value) && value >= 0 && value <= max ? value : null }));
+              }} />
+            <details className="mt-2 text-sm">
+              <summary className="cursor-pointer">Interview prompt and scoring examples</summary>
+              <p className="my-2">{guide.prompt}</p>
+              <ul className="space-y-2">
+                {guide.anchors.map((example, index) => <li key={example}><strong>{anchors[index]}</strong> {example}</li>)}
+              </ul>
+            </details>
+          </div>;
+        })}
       </fieldset>
       <button disabled={busy} className={button}>Save review</button>
     </form>
