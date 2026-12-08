@@ -42,28 +42,12 @@ export function CareersHero({ role, headingLevel = 1, title, lead }: { role: Rol
   );
 }
 
-const FORMAT_COPY = [
-  { t: "Private 1-on-1", d: "60-minute personalised sessions with an individual camera view, live corrections and continuity from week to week." },
-  { t: "Live group", d: "Pacing a class of mixed levels, offering options so everyone can follow safely on a shared screen." },
-  { t: "Couples / partners", d: "Supporting two adults in one camera frame, with clear cues for each person and safe partner work." },
-  { t: "Family / parent–child", d: "Adult-led family classes, including participating adults with children, kept playful, calm and safe." },
-];
-
 export function Opportunity() {
   return (
-    <Section id="opportunity" eyebrow="The opportunity" title="One role, every online format we teach">
+    <Section id="opportunity" eyebrow="The opportunity" title="Teach across our online yoga programmes">
       <p className="max-w-3xl">
-        Yog Jivan teaches authentic Indian yoga live online to students around the world. We are building a team of Online Yoga Teachers, based in India and teaching from home, across all of our current online formats. Assignments depend on agreed needs and your verified experience; nobody is assigned to every format automatically, and classes that are advertised as led by Master Anil Choudhary stay with him.
+        Yog Jivan teaches authentic Indian yoga live online to students worldwide. This role covers the full range of live online classes we offer. After selection, we will confirm the classes and times we need you to teach based on student demand, your experience and agreed availability.
       </p>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-        {FORMAT_COPY.map((f) => (
-          <li key={f.t} className="careers-rise rounded-2xl border border-gold/20 bg-surface-2 p-5">
-            <h3 className="font-display text-xl">{f.t}</h3>
-            <p className="mt-1 text-[0.95rem]">{f.d}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 text-sm">Online corporate sessions or other specialities are offered only where they are part of our current service and you hold relevant verified training.</p>
     </Section>
   );
 }
@@ -74,7 +58,7 @@ const REQUIRED = [
   "A completed Degree or Diploma in Yoga (a certificate-only course does not replace this)",
   "Excellent spoken English, clear instruction and professional communication",
   "Strong knowledge of alignment, sequencing, anatomy awareness and safe modifications",
-  "Ability to personalise live online sessions, including 60-minute private sessions",
+  "Ability to adapt live online instruction to different students and class settings",
 ];
 const PREFERRED = ["Experience teaching international students", "Previous online teaching experience"];
 
@@ -96,9 +80,7 @@ export function Requirements() {
 
 const RESPONSIBILITIES = [
   "Personalised instruction with appropriate modifications for each student",
-  "Teaching individual and shared-camera layouts: one student, two partners, or a family on screen",
-  "Pacing groups of different levels and supporting two people safely at once",
-  "Leading family classes through the participating adults",
+  "Adjusting pace and guidance to the needs of each assigned class",
   "Punctuality, clear English communication and professional boundaries",
   "Student continuity, with short progress notes after sessions",
   "Specialised teaching (for example prenatal or children) only with verified relevant training",
@@ -168,10 +150,10 @@ export const CAREERS_FAQ = [
   { q: "Who can apply?", a: "Yoga teachers currently based in India with at least three years of professional teaching experience, a completed Degree or Diploma in Yoga and excellent spoken English. If your answers do not match, you can still submit honestly and a person will review it." },
   { q: "Is this a remote role?", a: "Yes. You teach live online from your home in India. This is not a relocation role and does not involve moving to Vietnam." },
   { q: "Does a yoga certificate count as a diploma?", a: "No. A certificate-only course does not replace a completed Degree or Diploma in Yoga. We verify qualifications after shortlisting." },
-  { q: "Which formats will I teach?", a: "The role covers private 1-on-1, live group, couples and family classes. What you actually teach depends on agreed needs and your verified experience." },
+  { q: "Which formats will I teach?", a: "The role covers the full range of live online classes Yog Jivan offers. We will confirm your teaching assignments after selection." },
   { q: "What happens after I apply?", a: "A team member reviews your application. Shortlisted candidates are invited to an English screening, a technical interview and a live teaching demonstration, followed by qualification verification." },
   { q: "Do I need a CV or video to apply?", a: "You can apply without uploading a CV or video. We may ask for documents privately after shortlisting." },
-  { q: "When is the schedule discussed?", a: "After selection. Availability you share in the form is not an assigned shift or a promise of paid classes." },
+  { q: "When is the schedule discussed?", a: "After selection, Yog Jivan will discuss class times with you and confirm your schedule." },
   { q: "Does applying guarantee selection?", a: "No. Submitting an application does not guarantee selection." },
 ];
 

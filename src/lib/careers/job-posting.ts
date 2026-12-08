@@ -10,7 +10,7 @@ export function jobPostingJsonLd(role: RoleState) {
     "@type": "JobPosting",
     title: "Online Yoga Teacher",
     description:
-      "<p>Teach authentic yoga live online from your home in India across private 1-on-1, live group, couples and family classes.</p><p>Requirements: based in India; at least three years of professional yoga teaching; a completed Degree or Diploma in Yoga; excellent spoken English; strong knowledge of alignment, sequencing, anatomy awareness and safe modifications; ability to personalise live 60-minute sessions; reliable internet and a suitable home teaching space.</p><p>Selection: application review, English screening, technical interview, teaching demonstration and qualification verification.</p>",
+      "<p>Teach authentic yoga live online from your home in India across Yog Jivan’s programmes. Class assignments and times are confirmed after selection.</p><p>Requirements: based in India; at least three years of professional yoga teaching; a completed Degree or Diploma in Yoga; excellent spoken English; strong knowledge of alignment, sequencing, anatomy awareness and safe modifications; ability to personalise live 60-minute sessions; reliable internet and a suitable home teaching space.</p><p>Selection: application review, English screening, technical interview, teaching demonstration and qualification verification.</p>",
     datePosted: role.datePosted,
     hiringOrganization: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Yog Jivan", sameAs: SITE },
     jobLocationType: "TELECOMMUTE",

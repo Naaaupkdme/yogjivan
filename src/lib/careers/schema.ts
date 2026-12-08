@@ -59,7 +59,7 @@ export const step1Schema = contactFields.merge(teachingQualifications).extend({
 export const step2Schema = z.object({
   styles: multi(STYLES).optional(),
   styleOther: optText(100),
-  formats: multi(FORMATS),
+  formats: multi(FORMATS).optional(), // Older forms may still supply this.
   formatOther: optText(100),
   onlineExperience: z.enum(vals(ONLINE_EXPERIENCE)).optional(),
   international: z.enum(vals(INTERNATIONAL)).optional(),
@@ -71,11 +71,11 @@ export const step2Schema = z.object({
   videoLink: httpsLink,
 });
 
-export const teachingStepSchema = step2Schema.merge(teachingQualifications);
+export const teachingStepSchema = teachingQualifications;
 
 export const step3Schema = z.object({
   days: multi(DAYS),
-  timeWindows: multi(TIME_WINDOWS),
+  timeWindows: multi(TIME_WINDOWS).optional(), // Older forms may still supply this.
   capacity: z.enum(vals(CAPACITY)).optional(),
   start: z.enum(vals(START)).optional(),
   setup: multi(SETUP).optional(),
