@@ -18,7 +18,7 @@ export default function HelpPanel({ pathname, onClose }: { pathname: string; onC
   const [state, setState] = useState<"idle" | "sending" | "done" | "error" | "rate">("idle");
   const [q, setQ] = useState("");
   const [ai, setAi] = useState<{ state: "idle" | "loading" | "done" | "error"; res?: AskRes }>({ state: "idle" });
-  const [ticket, setTicket] = useState<{ id: string; notified: boolean } | null>(null);
+  const [ticket, setTicket] = useState<string | null>(null);
 
   const kindLabel = vi
     ? { suggestion: "Góp ý", problem: "Báo lỗi", compliment: "Lời khen" }
@@ -51,7 +51,7 @@ export default function HelpPanel({ pathname, onClose }: { pathname: string; onC
       });
       if (r.ok) {
         const j = await r.json();
-        setTicket({ id: j.ticket_id, notified: Boolean(j.notified) });
+        setTicket(j.ticket_id);
         setMessage(""); setContact(""); setConsent(false);
         setState("done");
       } else setState(r.status === 429 ? "rate" : "error");
@@ -138,8 +138,8 @@ export default function HelpPanel({ pathname, onClose }: { pathname: string; onC
             <button type="submit" disabled={state === "sending"} className="rounded-full bg-primary px-4 py-2 text-primary-foreground disabled:opacity-60">{vi ? "Gửi" : "Send"}</button>
             <p aria-live="polite" className="text-xs">
               {state === "done" && ticket && (vi
-                ? `Cảm ơn bạn! Mã góp ý: ${ticket.id}. ${ticket.notified ? "Đội ngũ đã nhận được thông báo." : "Góp ý đã được lưu và sẽ được xem xét."}`
-                : `Thank you! Ticket ${ticket.id}. ${ticket.notified ? "The team has been notified." : "Your feedback is saved and will be reviewed."}`)}
+                ? `Cảm ơn bạn! Mã góp ý: ${ticket}. Góp ý đã được lưu và sẽ được xem xét.`
+                : `Thank you! Ticket ${ticket}. Your feedback is saved and will be reviewed.`)}
               {state === "error" && (vi ? "Chưa gửi được. Nội dung vẫn còn — bấm Gửi để thử lại." : "Couldn't send. Your text is kept — press Send to try again.")}
               {state === "rate" && (vi ? "Bạn đã gửi nhiều lần, vui lòng thử lại sau." : "Too many messages — please try later.")}
             </p>
@@ -150,7 +150,7 @@ export default function HelpPanel({ pathname, onClose }: { pathname: string; onC
   );
 }
 
-type AskRes = { kind: "price" | "ai" | "handoff" | "cap" | "unavailable"; reason?: string; answer?: string; sources?: { id: string; title: string; url: string }[] };
+type AskRes = { kind: "price" | "ai" | "handoff" | "unavailable"; reason?: string; answer?: string; sources?: { id: string; title: string; url: string }[] };
 
 function AiAnswer({ res, vi, chatHref, chatName }: { res: AskRes; vi: boolean; chatHref: string; chatName: string }) {
   const team = (
@@ -171,8 +171,8 @@ function AiAnswer({ res, vi, chatHref, chatName }: { res: AskRes; vi: boolean; c
   const msg =
     res.kind === "handoff" && res.reason === "health"
       ? vi ? "Câu hỏi về sức khỏe nên được trao đổi với đội ngũ và bác sĩ của bạn. Bạn không cần gửi thông tin sức khỏe tại đây." : "Health questions are best discussed with our team and your doctor. You don't need to share health details here."
-      : res.kind === "cap"
-        ? vi ? "Đã hết lượt hỏi AI hôm nay. Hãy dùng tìm kiếm hoặc nhắn đội ngũ." : "AI questions are used up for today. Please use search or message the team."
+      : res.kind === "unavailable"
+        ? vi ? "Trợ lý AI hiện chưa trả lời được. Hãy dùng tìm kiếm hoặc nhắn đội ngũ." : "The AI assistant is temporarily unavailable. Please use search or message the team."
         : vi ? "Trợ lý không chắc chắn về câu này — đội ngũ sẽ trả lời chính xác hơn." : "The assistant isn't sure about this one — our team can answer properly.";
   return <p className="mt-2 rounded-lg bg-muted/40 p-3 text-sm">{msg} {team}</p>;
 }

@@ -41,12 +41,13 @@ export const Route = createFileRoute("/api/public/help/ask")({
         const key = process.env.LOVABLE_API_KEY;
         if (!key) return Response.json({ ok: true, kind: "unavailable", lang }, { headers: h });
         const { data: st } = await supabaseAdmin.from("automation_settings").select("fingerprint_key").eq("id", 1).maybeSingle();
-        const ipHash = await sha256(`${st?.fingerprint_key ?? "yj"}:helpai:${clientIp(request.headers) ?? "unknown"}`);
+        if (!st?.fingerprint_key) return Response.json({ ok: true, kind: "unavailable", lang }, { headers: h });
+        const ipHash = await sha256(`${st.fingerprint_key}:helpai:${clientIp(request.headers) ?? "unknown"}`);
         const { data: take, error } = await supabaseAdmin.rpc("help_ai_take", { p_ip_hash: ipHash, p_user_cap: HELP_AI.perVisitorPerDay, p_global_cap: HELP_AI.globalPerDay });
         if (error) return Response.json({ ok: true, kind: "unavailable", lang }, { headers: h });
         if (take !== "ok") {
           await outcome(String(take));
-          return Response.json({ ok: true, kind: "cap", cap: take, lang }, { headers: h });
+          return Response.json({ ok: true, kind: "unavailable", lang }, { headers: h });
         }
         const { askAi } = await import("@/lib/help/ask.server");
         let r = null;
