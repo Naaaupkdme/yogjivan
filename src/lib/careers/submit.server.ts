@@ -3,7 +3,7 @@ import { createHash, createHmac, randomBytes } from "crypto";
 import { applicationSchema, canonicalJson, eligibilityFlags, normalizeWhatsApp, type Application } from "./schema";
 import { NOTICE_VERSION, ROLE_TITLE, SITE } from "./content";
 import { sendReceipt, type ReceiptProvider } from "./receipt";
-import { sendWhatsAppReceipt } from "./whatsapp-receipt.server";
+import { isWhatsAppPilotActive, sendWhatsAppReceipt } from "./whatsapp-receipt.server";
 
 export type RpcResult = { outcome: "accepted" | "replay" | "conflict" | "closed" | "unknown_role" | "rate_limited"; reference?: string; id?: string };
 export type IntakeDeps = {
@@ -121,6 +121,10 @@ export async function liveDeps(): Promise<IntakeDeps> {
       };
       if (process.env.WATI_CAREERS_ENABLED !== "true" || !process.env.WATI_CAREERS_API_TOKEN?.trim()) {
         await record("whatsapp_receipt_unconfigured");
+        return;
+      }
+      if (!isWhatsAppPilotActive(process.env.WATI_CAREERS_PILOT_START_UTC, Date.now())) {
+        await record("whatsapp_receipt_pilot_inactive");
         return;
       }
       // Only the request which inserted the application can reach this point.

@@ -3,7 +3,7 @@ import { applicationMode, REQUIRED_SETUP, ROLE_SLUG } from "./content";
 import { csvCell, SCORE_FIELDS, scorePatchSchema, scoreTotal, statusSchema } from "./scorecard";
 import { applicationSchema, type ApplicationInput } from "./schema";
 import { handleApplication, type IntakeDeps } from "./submit.server";
-import { sendWhatsAppReceipt } from "./whatsapp-receipt.server";
+import { isWhatsAppPilotActive, sendWhatsAppReceipt } from "./whatsapp-receipt.server";
 
 function application(): ApplicationInput {
   return {
@@ -52,6 +52,18 @@ describe("teacher application intake", () => {
     expect(whatsappReceipt).toHaveBeenCalledExactlyOnceWith({
       id, reference, firstName: "Synthetic", whatsapp: "+919990000000",
     });
+  });
+
+  it("gates WATI delivery to the six-day pilot window", () => {
+    const start = "2026-12-08T12:00:00Z";
+    const first = Date.parse(start);
+    const end = Date.parse("2026-12-14T12:00:00Z");
+    expect(isWhatsAppPilotActive(undefined, first)).toBe(false);
+    expect(isWhatsAppPilotActive("2026-12-08T12:00", first)).toBe(false);
+    expect(isWhatsAppPilotActive(start, first - 1)).toBe(false);
+    expect(isWhatsAppPilotActive(start, first)).toBe(true);
+    expect(isWhatsAppPilotActive(start, end - 1)).toBe(true);
+    expect(isWhatsAppPilotActive(start, end)).toBe(false);
   });
 
   it("sends only approved template variables and does not report API acceptance as delivery", async () => {

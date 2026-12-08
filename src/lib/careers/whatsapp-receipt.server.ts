@@ -5,6 +5,12 @@ const TEMPLATE = "yogjivan_teacher_application_received";
 type Recipient = { reference: string; firstName: string; whatsapp: string };
 type Outcome = "whatsapp_receipt_accepted" | "whatsapp_receipt_rejected" | "whatsapp_receipt_uncertain";
 
+export function isWhatsAppPilotActive(startsAt: string | undefined, now: number): boolean {
+  if (!startsAt || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(startsAt)) return false;
+  const start = Date.parse(startsAt);
+  return now >= start && now < start + 6 * 24 * 60 * 60 * 1000;
+}
+
 export async function sendWhatsAppReceipt(
   recipient: Recipient,
   token: string,
