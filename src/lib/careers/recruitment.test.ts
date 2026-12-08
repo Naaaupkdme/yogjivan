@@ -84,6 +84,35 @@ describe("teacher application intake", () => {
   });
 });
 
+describe("staff notifications", () => {
+  const accepted = { outcome: "accepted", id: "synthetic-id", reference: "YJT-AAAAA-BBBBB" } as const;
+
+  it("notifies staff only for a newly saved application and only receives its reference and ID", async () => {
+    const rpc = vi.fn<IntakeDeps["rpc"]>()
+      .mockResolvedValueOnce(accepted)
+      .mockResolvedValueOnce({ outcome: "replay", reference: accepted.reference });
+    const notifyStaff = vi.fn().mockResolvedValue(undefined);
+    const deps = { rpc, ipKey: async () => "key", notifyStaff };
+    const first = await handleApplication(application(), null, deps);
+    const retry = await handleApplication(application(), null, deps);
+    expect(first).toEqual(retry);
+    expect(notifyStaff).toHaveBeenCalledExactlyOnceWith({ id: accepted.id, reference: accepted.reference });
+  });
+
+  it("keeps the saved application available even if staff notification errors", async () => {
+    const rpc = vi.fn<IntakeDeps["rpc"]>().mockResolvedValue(accepted);
+    const notifyStaff = vi.fn().mockRejectedValue(new Error("test notification failure"));
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await expect(handleApplication(application(), null, { rpc, ipKey: async () => "key", notifyStaff }))
+        .resolves.toEqual({ status: 200, body: { ok: true, reference: accepted.reference } });
+      expect(log).toHaveBeenCalledOnce();
+    } finally {
+      log.mockRestore();
+    }
+  });
+});
+
 describe("staff scorecard and receipts", () => {
   it("enforces the manual score and valid review statuses", () => {
     const full = Object.fromEntries(SCORE_FIELDS.map(({ key, max }) => [key, max]));
