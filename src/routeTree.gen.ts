@@ -19,6 +19,8 @@ import { Route as CorporateRouteImport } from './routes/corporate'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as KidsYogaHaiDuongRouteImport } from './routes/kids-yoga-hai-duong'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as MemberRouteImport } from './routes/member'
+import { Route as MemberPreviewRouteImport } from './routes/member-preview'
 import { Route as OnlineRouteImport } from './routes/online'
 import { Route as OnlineCouplesYogaRouteImport } from './routes/online-couples-yoga'
 import { Route as OnlineFamilyYogaRouteImport } from './routes/online-family-yoga'
@@ -130,6 +132,16 @@ const KidsYogaHaiDuongRoute = KidsYogaHaiDuongRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemberRoute = MemberRouteImport.update({
+  id: '/member',
+  path: '/member',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemberPreviewRoute = MemberPreviewRouteImport.update({
+  id: '/member-preview',
+  path: '/member-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnlineRoute = OnlineRouteImport.update({
@@ -462,6 +474,8 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof GalleryRoute
   '/kids-yoga-hai-duong': typeof KidsYogaHaiDuongRoute
   '/mcp': typeof McpRoute
+  '/member': typeof MemberRoute
+  '/member-preview': typeof MemberPreviewRoute
   '/online': typeof OnlineRoute
   '/online-couples-yoga': typeof OnlineCouplesYogaRoute
   '/online-family-yoga': typeof OnlineFamilyYogaRoute
@@ -536,6 +550,8 @@ export interface FileRoutesByTo {
   '/gallery': typeof GalleryRoute
   '/kids-yoga-hai-duong': typeof KidsYogaHaiDuongRoute
   '/mcp': typeof McpRoute
+  '/member': typeof MemberRoute
+  '/member-preview': typeof MemberPreviewRoute
   '/online': typeof OnlineRoute
   '/online-couples-yoga': typeof OnlineCouplesYogaRoute
   '/online-family-yoga': typeof OnlineFamilyYogaRoute
@@ -610,6 +626,8 @@ export interface FileRoutesById {
   '/gallery': typeof GalleryRoute
   '/kids-yoga-hai-duong': typeof KidsYogaHaiDuongRoute
   '/mcp': typeof McpRoute
+  '/member': typeof MemberRoute
+  '/member-preview': typeof MemberPreviewRoute
   '/online': typeof OnlineRoute
   '/online-couples-yoga': typeof OnlineCouplesYogaRoute
   '/online-family-yoga': typeof OnlineFamilyYogaRoute
@@ -686,6 +704,8 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/kids-yoga-hai-duong'
     | '/mcp'
+    | '/member'
+    | '/member-preview'
     | '/online'
     | '/online-couples-yoga'
     | '/online-family-yoga'
@@ -760,6 +780,8 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/kids-yoga-hai-duong'
     | '/mcp'
+    | '/member'
+    | '/member-preview'
     | '/online'
     | '/online-couples-yoga'
     | '/online-family-yoga'
@@ -833,6 +855,8 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/kids-yoga-hai-duong'
     | '/mcp'
+    | '/member'
+    | '/member-preview'
     | '/online'
     | '/online-couples-yoga'
     | '/online-family-yoga'
@@ -908,6 +932,8 @@ export interface RootRouteChildren {
   GalleryRoute: typeof GalleryRoute
   KidsYogaHaiDuongRoute: typeof KidsYogaHaiDuongRoute
   McpRoute: typeof McpRoute
+  MemberRoute: typeof MemberRoute
+  MemberPreviewRoute: typeof MemberPreviewRoute
   OnlineRoute: typeof OnlineRoute
   OnlineCouplesYogaRoute: typeof OnlineCouplesYogaRoute
   OnlineFamilyYogaRoute: typeof OnlineFamilyYogaRoute
@@ -1040,6 +1066,20 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/member': {
+      id: '/member'
+      path: '/member'
+      fullPath: '/member'
+      preLoaderRoute: typeof MemberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/member-preview': {
+      id: '/member-preview'
+      path: '/member-preview'
+      fullPath: '/member-preview'
+      preLoaderRoute: typeof MemberPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/online': {
@@ -1504,6 +1544,8 @@ const rootRouteChildren: RootRouteChildren = {
   GalleryRoute: GalleryRoute,
   KidsYogaHaiDuongRoute: KidsYogaHaiDuongRoute,
   McpRoute: McpRoute,
+  MemberRoute: MemberRoute,
+  MemberPreviewRoute: MemberPreviewRoute,
   OnlineRoute: OnlineRoute,
   OnlineCouplesYogaRoute: OnlineCouplesYogaRoute,
   OnlineFamilyYogaRoute: OnlineFamilyYogaRoute,

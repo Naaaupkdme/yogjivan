@@ -1,0 +1,80 @@
+import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeaders } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { PortalSnapshot, StaffMember, StaffRoster } from "./portal-model";
+
+const uuid = z.string().uuid();
+const stamp = z.string().datetime({ offset: true });
+const meet = z.string().regex(/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/);
+
+const commandSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("roster") }).strict(),
+  z.object({ action: z.literal("member"), member: uuid }).strict(),
+  z.object({
+    action: z.literal("link"), email: z.string().trim().email().max(254), name: z.string().trim().min(1).max(120),
+    timezone: z.string().trim().min(1).max(64), teacher: uuid,
+  }).strict(),
+  z.object({
+    action: z.literal("package"), member: uuid, title: z.string().trim().min(1).max(120),
+    count: z.number().int().min(1).max(100), minutes: z.number().int().min(15).max(180),
+    amount: z.number().int().positive().max(1_000_000_000), currency: z.enum(["USD", "GBP", "EUR", "VND", "INR"]),
+    receipt: z.string().trim().regex(/^[A-Za-z0-9][A-Za-z0-9._:/-]{3,79}$/), expires: stamp.nullable(),
+  }).strict(),
+  z.object({
+    action: z.literal("schedule"), member: uuid, order: uuid.nullable(), start: stamp, meet, request: uuid,
+  }).strict(),
+  z.object({ action: z.literal("settle"), booking: uuid, outcome: z.enum(["completed", "cancelled"]) }).strict(),
+]);
+
+type Command = z.infer<typeof commandSchema>;
+type Rpc = { rpc(name: string, params?: Record<string, unknown>): PromiseLike<{ data: unknown; error: { code?: string } | null }> };
+type StaffResult = { kind: "roster"; data: StaffRoster } | { kind: "member"; data: StaffMember } | { kind: "saved" };
+
+function noStore() {
+  setResponseHeaders(new Headers({
+    "Cache-Control": "private, no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+  }));
+}
+
+async function request<T>(supabase: unknown, name: string, parameters?: Record<string, unknown>): Promise<T> {
+  noStore();
+  const { data, error } = await (supabase as Rpc).rpc(name, parameters);
+  if (error?.code === "42501") throw new Error("Member team access requires two-step verification.");
+  if (error) throw new Error("Unable to complete the request. Check access and entries, then try again.");
+  return data as T;
+}
+
+export const getMemberPortal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) => request<PortalSnapshot | null>(context.supabase, "member_portal_snapshot"));
+
+export const runMemberStaffCommand = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => commandSchema.parse(input))
+  .handler(async ({ data, context }): Promise<StaffResult> => {
+    const rpc = <T,>(name: string, parameters?: Record<string, unknown>) =>
+      request<T>(context.supabase, "member_portal_" + name, parameters);
+    switch (data.action) {
+      case "roster": return { kind: "roster", data: await rpc("staff_roster") };
+      case "member": return { kind: "member", data: await rpc("staff_member", { p_member: data.member }) };
+      case "link":
+        await rpc("link_member", { p_email: data.email, p_name: data.name, p_timezone: data.timezone, p_teacher: data.teacher });
+        break;
+      case "package":
+        await rpc("record_package", {
+          p_member: data.member, p_title: data.title, p_count: data.count, p_minutes: data.minutes, p_amount: data.amount,
+          p_currency: data.currency, p_receipt: data.receipt, p_expires: data.expires,
+        });
+        break;
+      case "schedule":
+        await rpc("schedule", { p_member: data.member, p_order: data.order, p_start: data.start, p_meet: data.meet, p_request: data.request });
+        break;
+      case "settle":
+        await rpc("settle_session", { p_booking: data.booking, p_outcome: data.outcome });
+    }
+    return { kind: "saved" };
+  });
+
+export type { Command };
