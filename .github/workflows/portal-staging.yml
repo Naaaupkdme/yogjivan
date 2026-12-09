@@ -28,6 +28,17 @@ jobs:
           stage="$(mktemp -d)"
           npx --yes supabase@2.72.7 init --workdir "$stage"
           sed -i 's|^additional_redirect_urls.*|additional_redirect_urls = ["http://127.0.0.1:3000/member"]|' "$stage/supabase/config.toml"
+          python3 - "$stage/supabase/config.toml" <<'PYCONFIG'
+          from pathlib import Path
+          import re, sys
+          p = Path(sys.argv[1])
+          config = p.read_text()
+          section = "[auth.mfa.totp]\nenroll_enabled = true\nverify_enabled = true\n"
+          config, replaced = re.subn(r"(?m)^\[auth\.mfa\.totp\]\n[^\[]*", section + "\n", config, count=1)
+          if not replaced:
+              config += "\n" + section
+          p.write_text(config)
+          PYCONFIG
           cat >> "$stage/supabase/config.toml" <<'CONFIG'
 
           [auth.external.google]
