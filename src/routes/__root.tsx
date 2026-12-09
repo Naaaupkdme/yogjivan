@@ -87,6 +87,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+const isMemberPath = (pathname: string) => /^\/member(?:-preview)?(?:\/|$)/.test(pathname);
+const isPrivatePath = (pathname: string) => isMemberPath(pathname) || /^\/(?:auth|admin)(?:\/|$)/.test(pathname);
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: ({ match, matches }) => ({
     meta: [
@@ -97,7 +100,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // single noindex directive instead (no conflicting index tag).
       {
         name: "robots",
-        content: isNotFoundShell(match, matches)
+        content: matches.some((entry) => isPrivatePath(entry.pathname))
+          ? "noindex, nofollow"
+          : isNotFoundShell(match, matches)
           ? "noindex, follow"
           : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       },
@@ -122,8 +127,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "preload", href: "/fonts/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       { rel: "preload", href: "/fonts/xn7gYHE41ni1AdIRggexSvfedN4.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-      { rel: "preconnect", href: "https://www.googletagmanager.com" },
-      { rel: "preconnect", href: "https://connect.facebook.net" },
+      ...(matches.some((entry) => isPrivatePath(entry.pathname)) ? [] : [
+        { rel: "preconnect", href: "https://www.googletagmanager.com" },
+        { rel: "preconnect", href: "https://connect.facebook.net" },
+      ]),
     ],
     scripts: [
       { children: CAPTURE_SCRIPT },
@@ -280,12 +287,12 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang={isViPath(pathname) ? "vi" : "en"}>
       <head>
         {/* Google Tag Manager — container infrastructure only. */}
-        {!isRecruitment && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
+        {!isRecruitment && !isPrivatePath(pathname) && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
         <HeadContent />
       </head>
       <body>
         {/* Google Tag Manager (noscript) */}
-        {!isRecruitment && <noscript>
+        {!isRecruitment && !isPrivatePath(pathname) && <noscript>
           <iframe
             src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
             height="0"
@@ -311,10 +318,10 @@ function RootComponent() {
   // loads (cookieless measurement), Meta Pixel stays blocked until marketing
   // consent. See src/lib/analytics.ts.
   useEffect(() => {
-    initAnalytics();
-    captureAttribution();
     let lastKey = "";
     const sendPageView = () => {
+      if (isPrivatePath(window.location.pathname)) return;
+      initAnalytics();
       captureAttribution();
       const key = window.location.pathname + window.location.search;
       if (key === lastKey) return; // ignore hash-only / repeat resolutions
@@ -418,6 +425,7 @@ function RootComponent() {
       return "body";
     };
     const onClick = (e: MouseEvent) => {
+      if (isPrivatePath(window.location.pathname)) return;
       const target = e.target as Element | null;
       if (!target) return;
       const el = target.closest("a,button") as HTMLElement | null;
@@ -482,6 +490,10 @@ function RootComponent() {
   // Careers and recruitment admin replace student widgets with a role-aware CTA.
   const isCareersPublic = /^\/careers(\/|$)/.test(pathname) && !/^\/careers\/(apply|application-received)/.test(pathname);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
+
+  if (isMemberPath(pathname)) {
+    return <QueryClientProvider client={queryClient}><Outlet /></QueryClientProvider>;
+  }
 
   if (isBareLanding) {
     return (

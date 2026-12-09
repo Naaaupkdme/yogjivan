@@ -13,12 +13,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookOnlineYogaRouteImport } from './routes/book-online-yoga'
+import { Route as BookingTermsRouteImport } from './routes/booking-terms'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ContactUsRouteImport } from './routes/contact-us'
 import { Route as CorporateRouteImport } from './routes/corporate'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as KidsYogaHaiDuongRouteImport } from './routes/kids-yoga-hai-duong'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as MemberRouteImport } from './routes/member'
+import { Route as MemberPreviewRouteImport } from './routes/member-preview'
 import { Route as OnlineRouteImport } from './routes/online'
 import { Route as OnlineCouplesYogaRouteImport } from './routes/online-couples-yoga'
 import { Route as OnlineFamilyYogaRouteImport } from './routes/online-family-yoga'
@@ -56,6 +59,8 @@ import { Route as CareersApplyRouteImport } from './routes/careers.apply'
 import { Route as CareersOnlineYogaTeacherRouteImport } from './routes/careers.online-yoga-teacher'
 import { Route as GoSlugRouteImport } from './routes/go/$slug'
 import { Route as GoWhatsappRouteImport } from './routes/go/whatsapp'
+import { Route as MemberPreviewRoleRouteImport } from './routes/member-preview.$role'
+import { Route as MemberWorkspaceRouteImport } from './routes/member.$workspace'
 import { Route as ResearchYogaParticipationStatisticsRouteImport } from './routes/research.yoga-participation-statistics'
 import { Route as ViIndexRouteImport } from './routes/vi.index'
 import { Route as ViCuaHangRouteImport } from './routes/vi.cua-hang'
@@ -102,6 +107,11 @@ const BookOnlineYogaRoute = BookOnlineYogaRouteImport.update({
   path: '/book-online-yoga',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookingTermsRoute = BookingTermsRouteImport.update({
+  id: '/booking-terms',
+  path: '/booking-terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -130,6 +140,16 @@ const KidsYogaHaiDuongRoute = KidsYogaHaiDuongRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemberRoute = MemberRouteImport.update({
+  id: '/member',
+  path: '/member',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemberPreviewRoute = MemberPreviewRouteImport.update({
+  id: '/member-preview',
+  path: '/member-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnlineRoute = OnlineRouteImport.update({
@@ -321,6 +341,16 @@ const GoWhatsappRoute = GoWhatsappRouteImport.update({
   path: '/go/whatsapp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MemberPreviewRoleRoute = MemberPreviewRoleRouteImport.update({
+  id: '/$role',
+  path: '/$role',
+  getParentRoute: () => MemberPreviewRoute,
+} as any)
+const MemberWorkspaceRoute = MemberWorkspaceRouteImport.update({
+  id: '/$workspace',
+  path: '/$workspace',
+  getParentRoute: () => MemberRoute,
+} as any)
 const ResearchYogaParticipationStatisticsRoute =
   ResearchYogaParticipationStatisticsRouteImport.update({
     id: '/research/yoga-participation-statistics',
@@ -456,12 +486,15 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book-online-yoga': typeof BookOnlineYogaRoute
+  '/booking-terms': typeof BookingTermsRoute
   '/contact': typeof ContactRoute
   '/contact-us': typeof ContactUsRoute
   '/corporate': typeof CorporateRoute
   '/gallery': typeof GalleryRoute
   '/kids-yoga-hai-duong': typeof KidsYogaHaiDuongRoute
   '/mcp': typeof McpRoute
+  '/member': typeof MemberRouteWithChildren
+  '/member-preview': typeof MemberPreviewRouteWithChildren
   '/online': typeof OnlineRoute
   '/online-couples-yoga': typeof OnlineCouplesYogaRoute
   '/online-family-yoga': typeof OnlineFamilyYogaRoute
@@ -497,6 +530,8 @@ export interface FileRoutesByFullPath {
   '/careers/online-yoga-teacher': typeof CareersOnlineYogaTeacherRoute
   '/go/$slug': typeof GoSlugRoute
   '/go/whatsapp': typeof GoWhatsappRoute
+  '/member-preview/$role': typeof MemberPreviewRoleRoute
+  '/member/$workspace': typeof MemberWorkspaceRoute
   '/research/yoga-participation-statistics': typeof ResearchYogaParticipationStatisticsRoute
   '/vi/cua-hang': typeof ViCuaHangRouteWithChildren
   '/vi/doi-tac-san-pham': typeof ViDoiTacSanPhamRoute
@@ -530,12 +565,15 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book-online-yoga': typeof BookOnlineYogaRoute
+  '/booking-terms': typeof BookingTermsRoute
   '/contact': typeof ContactRoute
   '/contact-us': typeof ContactUsRoute
   '/corporate': typeof CorporateRoute
   '/gallery': typeof GalleryRoute
   '/kids-yoga-hai-duong': typeof KidsYogaHaiDuongRoute
   '/mcp': typeof McpRoute
+  '/member': typeof MemberRouteWithChildren
+  '/member-preview': typeof MemberPreviewRouteWithChildren
   '/online': typeof OnlineRoute
   '/online-couples-yoga': typeof OnlineCouplesYogaRoute
   '/online-family-yoga': typeof OnlineFamilyYogaRoute
@@ -571,6 +609,8 @@ export interface FileRoutesByTo {
   '/careers/online-yoga-teacher': typeof CareersOnlineYogaTeacherRoute
   '/go/$slug': typeof GoSlugRoute
   '/go/whatsapp': typeof GoWhatsappRoute
+  '/member-preview/$role': typeof MemberPreviewRoleRoute
+  '/member/$workspace': typeof MemberWorkspaceRoute
   '/research/yoga-participation-statistics': typeof ResearchYogaParticipationStatisticsRoute
   '/vi/doi-tac-san-pham': typeof ViDoiTacSanPhamRoute
   '/vi/gioi-thieu': typeof ViGioiThieuRoute
@@ -604,12 +644,15 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book-online-yoga': typeof BookOnlineYogaRoute
+  '/booking-terms': typeof BookingTermsRoute
   '/contact': typeof ContactRoute
   '/contact-us': typeof ContactUsRoute
   '/corporate': typeof CorporateRoute
   '/gallery': typeof GalleryRoute
   '/kids-yoga-hai-duong': typeof KidsYogaHaiDuongRoute
   '/mcp': typeof McpRoute
+  '/member': typeof MemberRouteWithChildren
+  '/member-preview': typeof MemberPreviewRouteWithChildren
   '/online': typeof OnlineRoute
   '/online-couples-yoga': typeof OnlineCouplesYogaRoute
   '/online-family-yoga': typeof OnlineFamilyYogaRoute
@@ -645,6 +688,8 @@ export interface FileRoutesById {
   '/careers/online-yoga-teacher': typeof CareersOnlineYogaTeacherRoute
   '/go/$slug': typeof GoSlugRoute
   '/go/whatsapp': typeof GoWhatsappRoute
+  '/member-preview/$role': typeof MemberPreviewRoleRoute
+  '/member/$workspace': typeof MemberWorkspaceRoute
   '/research/yoga-participation-statistics': typeof ResearchYogaParticipationStatisticsRoute
   '/vi/cua-hang': typeof ViCuaHangRouteWithChildren
   '/vi/doi-tac-san-pham': typeof ViDoiTacSanPhamRoute
@@ -680,12 +725,15 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/book-online-yoga'
+    | '/booking-terms'
     | '/contact'
     | '/contact-us'
     | '/corporate'
     | '/gallery'
     | '/kids-yoga-hai-duong'
     | '/mcp'
+    | '/member'
+    | '/member-preview'
     | '/online'
     | '/online-couples-yoga'
     | '/online-family-yoga'
@@ -721,6 +769,8 @@ export interface FileRouteTypes {
     | '/careers/online-yoga-teacher'
     | '/go/$slug'
     | '/go/whatsapp'
+    | '/member-preview/$role'
+    | '/member/$workspace'
     | '/research/yoga-participation-statistics'
     | '/vi/cua-hang'
     | '/vi/doi-tac-san-pham'
@@ -754,12 +804,15 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/book-online-yoga'
+    | '/booking-terms'
     | '/contact'
     | '/contact-us'
     | '/corporate'
     | '/gallery'
     | '/kids-yoga-hai-duong'
     | '/mcp'
+    | '/member'
+    | '/member-preview'
     | '/online'
     | '/online-couples-yoga'
     | '/online-family-yoga'
@@ -795,6 +848,8 @@ export interface FileRouteTypes {
     | '/careers/online-yoga-teacher'
     | '/go/$slug'
     | '/go/whatsapp'
+    | '/member-preview/$role'
+    | '/member/$workspace'
     | '/research/yoga-participation-statistics'
     | '/vi/doi-tac-san-pham'
     | '/vi/gioi-thieu'
@@ -827,12 +882,15 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/book-online-yoga'
+    | '/booking-terms'
     | '/contact'
     | '/contact-us'
     | '/corporate'
     | '/gallery'
     | '/kids-yoga-hai-duong'
     | '/mcp'
+    | '/member'
+    | '/member-preview'
     | '/online'
     | '/online-couples-yoga'
     | '/online-family-yoga'
@@ -868,6 +926,8 @@ export interface FileRouteTypes {
     | '/careers/online-yoga-teacher'
     | '/go/$slug'
     | '/go/whatsapp'
+    | '/member-preview/$role'
+    | '/member/$workspace'
     | '/research/yoga-participation-statistics'
     | '/vi/cua-hang'
     | '/vi/doi-tac-san-pham'
@@ -902,12 +962,15 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   BookOnlineYogaRoute: typeof BookOnlineYogaRoute
+  BookingTermsRoute: typeof BookingTermsRoute
   ContactRoute: typeof ContactRoute
   ContactUsRoute: typeof ContactUsRoute
   CorporateRoute: typeof CorporateRoute
   GalleryRoute: typeof GalleryRoute
   KidsYogaHaiDuongRoute: typeof KidsYogaHaiDuongRoute
   McpRoute: typeof McpRoute
+  MemberRoute: typeof MemberRouteWithChildren
+  MemberPreviewRoute: typeof MemberPreviewRouteWithChildren
   OnlineRoute: typeof OnlineRoute
   OnlineCouplesYogaRoute: typeof OnlineCouplesYogaRoute
   OnlineFamilyYogaRoute: typeof OnlineFamilyYogaRoute
@@ -1000,6 +1063,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookOnlineYogaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/booking-terms': {
+      id: '/booking-terms'
+      path: '/booking-terms'
+      fullPath: '/booking-terms'
+      preLoaderRoute: typeof BookingTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -1040,6 +1110,20 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/member': {
+      id: '/member'
+      path: '/member'
+      fullPath: '/member'
+      preLoaderRoute: typeof MemberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/member-preview': {
+      id: '/member-preview'
+      path: '/member-preview'
+      fullPath: '/member-preview'
+      preLoaderRoute: typeof MemberPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/online': {
@@ -1301,6 +1385,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GoWhatsappRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/member-preview/$role': {
+      id: '/member-preview/$role'
+      path: '/$role'
+      fullPath: '/member-preview/$role'
+      preLoaderRoute: typeof MemberPreviewRoleRouteImport
+      parentRoute: typeof MemberPreviewRoute
+    }
+    '/member/$workspace': {
+      id: '/member/$workspace'
+      path: '/$workspace'
+      fullPath: '/member/$workspace'
+      preLoaderRoute: typeof MemberWorkspaceRouteImport
+      parentRoute: typeof MemberRoute
+    }
     '/research/yoga-participation-statistics': {
       id: '/research/yoga-participation-statistics'
       path: '/research/yoga-participation-statistics'
@@ -1479,6 +1577,29 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface MemberRouteChildren {
+  MemberWorkspaceRoute: typeof MemberWorkspaceRoute
+}
+
+const MemberRouteChildren: MemberRouteChildren = {
+  MemberWorkspaceRoute: MemberWorkspaceRoute,
+}
+
+const MemberRouteWithChildren =
+  MemberRoute._addFileChildren(MemberRouteChildren)
+
+interface MemberPreviewRouteChildren {
+  MemberPreviewRoleRoute: typeof MemberPreviewRoleRoute
+}
+
+const MemberPreviewRouteChildren: MemberPreviewRouteChildren = {
+  MemberPreviewRoleRoute: MemberPreviewRoleRoute,
+}
+
+const MemberPreviewRouteWithChildren = MemberPreviewRoute._addFileChildren(
+  MemberPreviewRouteChildren,
+)
+
 interface ViCuaHangRouteChildren {
   ViCuaHangSlugRoute: typeof ViCuaHangSlugRoute
   ViCuaHangIndexRoute: typeof ViCuaHangIndexRoute
@@ -1498,12 +1619,15 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   BookOnlineYogaRoute: BookOnlineYogaRoute,
+  BookingTermsRoute: BookingTermsRoute,
   ContactRoute: ContactRoute,
   ContactUsRoute: ContactUsRoute,
   CorporateRoute: CorporateRoute,
   GalleryRoute: GalleryRoute,
   KidsYogaHaiDuongRoute: KidsYogaHaiDuongRoute,
   McpRoute: McpRoute,
+  MemberRoute: MemberRouteWithChildren,
+  MemberPreviewRoute: MemberPreviewRouteWithChildren,
   OnlineRoute: OnlineRoute,
   OnlineCouplesYogaRoute: OnlineCouplesYogaRoute,
   OnlineFamilyYogaRoute: OnlineFamilyYogaRoute,
