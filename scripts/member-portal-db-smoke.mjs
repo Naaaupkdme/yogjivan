@@ -19,6 +19,8 @@ try {
     CREATE TABLE public.leads (id uuid PRIMARY KEY);
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
       $$ SELECT nullif(current_setting('test.member_user', true), '')::uuid $$;
+    CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS
+      $$ SELECT nullif(current_setting('test.request_role', true), '') $$;
     CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS
       $$ SELECT jsonb_build_object('aal',current_setting('test.member_aal', true)) $$;
   `);
@@ -30,6 +32,15 @@ try {
 
   const teacherMigration = process.argv[4] ?? new URL("../supabase/migrations/20261210000200_member_teacher_dashboard.sql", import.meta.url);
   await db.exec(await readFile(teacherMigration, "utf8"));
+
+  const bookingMigration = process.argv[5] ?? new URL("../supabase/migrations/20261210000300_member_booking_policy.sql", import.meta.url);
+  await db.exec(await readFile(bookingMigration, "utf8"));
+  const careersBaseline = process.argv[6] ?? new URL("../drizzle/migrations/0009_teacher_recruitment.sql", import.meta.url);
+  const careersHardening = process.argv[7] ?? new URL("../drizzle/migrations/0010_recruitment_intake_hardening.sql", import.meta.url);
+  await db.exec(await readFile(careersBaseline, "utf8"));
+  // Lovable's automatic grants can exist even when RLS already denies requests.
+  await db.exec("GRANT ALL ON public.teacher_applications TO anon; GRANT INSERT,TRUNCATE ON public.teacher_applications TO authenticated;");
+  await db.exec(await readFile(careersHardening, "utf8"));
 
   async function as(user, aal = "aal1") {
     await db.exec("RESET ROLE");
@@ -99,9 +110,9 @@ try {
   assert.equal(own.sessions[0].meetUrl, meet);
   assert.equal(own.sessions[0].participant, null);
   await assert.rejects(query("SELECT member_portal_staff_member($1)", [b]), /MFA required/);
-  await as(teacher);
+  await as(teacher, "aal2");
   assert.equal((await value("SELECT member_portal_snapshot() AS value")).sessions.length, 2);
-  await as(otherTeacher);
+  await as(otherTeacher, "aal2");
   assert.equal((await value("SELECT member_portal_snapshot() AS value")).sessions.length, 0);
   await as(staff, "aal2");
   const settle = "SELECT member_portal_settle_session($1,$2)";
@@ -146,12 +157,12 @@ try {
     await as(user, "aal2");
     assert.equal(await value(trainingRead), null);
   }
-  await as(teacher);
+  await as(teacher, "aal2");
   assert.deepEqual(await value(trainingRead), { orientation: true, online_setup: false, practice_class: false });
   const teacherDashboard = await value("SELECT member_portal_snapshot() AS value");
   assert.equal(teacherDashboard.packages.length, 0);
   assert.ok(teacherDashboard.sessions.every(s => !("email" in s) && !("memberId" in s)));
-  await as(otherTeacher);
+  await as(otherTeacher, "aal2");
   assert.deepEqual(await value(trainingRead), { orientation: false, online_setup: false, practice_class: false });
   assert.equal((await value("SELECT member_portal_snapshot() AS value")).sessions.length, 0);
 
@@ -178,7 +189,94 @@ try {
   const finished = await value("SELECT member_portal_snapshot() AS value");
   assert.equal(finished.sessions[0].status, "completed");
   assert.equal(finished.packages.length, 0);
-  console.log("PASS: member portal access, MFA, isolation, receipts, booking conflicts, completion, credit restoration, owner-only member directory and training");
+  await as(owner, "aal2");
+  await query("SELECT member_portal_link_member($1,$2,'Europe/London',$3)", ["member@example.test","Member A",teacher]);
+  const teacherProvision = "SELECT member_portal_owner_provision_teacher($1,$2,'Asia/Kolkata') AS value";
+  await assert.rejects(query(teacherProvision, ["member@example.test","Invalid"]), /different role/);
+  const code = await value(teacherProvision, ["unlinked@example.test","New Teacher"]);
+  assert.match(code, /^YJ-T-/);
+  assert.equal(await value(teacherProvision, ["unlinked@example.test","New Teacher"]),code);
+  await as(staff, "aal2");
+  await assert.rejects(query(teacherProvision, ["member@example.test","Invalid"]), /Owner access/);
+
+  const requestSlot = "SELECT member_portal_request_session($1) AS value";
+  const upcoming = new Date(Date.now()+96*3600000).toISOString();
+  const requests = "SELECT member_portal_requests() AS value";
+  const manage = "SELECT member_portal_manage_request($1,$2,$3,$4)";
+  const cancelOwn = "SELECT member_portal_cancel_own_booking($1,$2) AS value";
+  await as(member);
+  assert.equal((await value(requests)).length,0);
+  await assert.rejects(query(requestSlot, [new Date(Date.now()+12*3600000).toISOString()]), /24 hours/);
+  const requestId = await value(requestSlot,[upcoming]);
+  assert.equal(await value(requestSlot,[upcoming]),requestId);
+  await as(another);
+  assert.equal((await value(requests)).length,0);
+  await assert.rejects(query(manage,[requestId,"withdraw",null,null]), /access denied/);
+  await as(teacher);
+  await assert.rejects(query(requests), /MFA required/);
+  assert.equal((await value("SELECT member_portal_snapshot() AS value")).sessions.length,0);
+  await as(otherTeacher,"aal2");
+  assert.equal((await value(requests)).length,0);
+  await as(teacher,"aal2");
+  assert.equal((await value(requests))[0].id,requestId);
+  await assert.rejects(query(manage,[requestId,"confirm",order,meet]), /MFA required/);
+  await as(owner,"aal2");
+  await query(manage,[requestId,"confirm",order,meet]);
+  await query(manage,[requestId,"confirm",order,meet]);
+  await as(member);
+  const booked = await value("SELECT member_portal_snapshot() AS value");
+  assert.equal(booked.packages[0].available,0);
+  const future = booked.sessions.find(session => session.status==="booked");
+  assert.equal(await value(cancelOwn,[future.id,false]),"cancelled_eligible");
+  assert.equal(await value(cancelOwn,[future.id,false]),"cancelled_eligible");
+  assert.equal((await value("SELECT member_portal_snapshot() AS value")).packages[0].available,1);
+
+  await as(owner,"aal2");
+  const after = new Date(Date.now()+120*3600000).toISOString();
+  await query(schedule,[a,order,after,meet,key(20)]);
+  const late = (await value("SELECT member_portal_staff_member($1) AS value",[a])).sessions.find(session => session.status==="booked");
+  await db.exec("RESET ROLE");
+  await query("UPDATE member_bookings SET created_at=now()-interval '2 hours 1 minute' WHERE id=$1",[late.id]);
+  await as(another);
+  await assert.rejects(query(cancelOwn,[late.id,true]), /access denied/);
+  await as(member);
+  assert.equal(await value(cancelOwn,[late.id,false]),"late_confirmation_required");
+  assert.equal(await value(cancelOwn,[late.id,true]),"cancelled_late");
+  assert.equal((await value("SELECT member_portal_snapshot() AS value")).packages[0].available,0);
+  await as(owner,"aal2");
+  await query(packageSql, [a, "TEST-0002"]);
+  const active = (await value("SELECT member_portal_staff_member($1) AS value",[a])).packages.find(pack=>pack.available===2);
+  await query(schedule,[a,active.id,after,meet,key(21)]);
+  const teacherCancellation = (await value("SELECT member_portal_staff_member($1) AS value",[a])).sessions.find(session => session.status==="booked");
+  await as(teacher);
+  await assert.rejects(query(cancelOwn,[teacherCancellation.id,false]), /access denied/);
+  await as(teacher,"aal2");
+  assert.equal(await value(cancelOwn,[teacherCancellation.id,false]),"teacher_cancelled");
+  await as(member);
+  assert.equal((await value("SELECT member_portal_snapshot() AS value")).packages.find(pack=>pack.id===active.id).available,2);
+  await assert.rejects(query("SELECT member_portal_recent_cancellations()"), /MFA required/);
+  await as(owner,"aal2");
+  assert.equal((await value("SELECT member_portal_recent_cancellations() AS value")).length,3);
+
+  await db.exec("RESET ROLE");
+  await db.exec("UPDATE public.recruitment_job_roles SET status='open', date_posted=current_date; UPDATE public.recruitment_settings SET retention_days=90, retention_policy='Test', reviewers_nominated=true;");
+  await as("");
+  assert.equal((await query("SELECT slug FROM recruitment_job_roles")).rows.length,1);
+  await assert.rejects(query("SELECT * FROM teacher_applications"), /permission denied/);
+  await assert.rejects(query("INSERT INTO teacher_applications DEFAULT VALUES"), /permission denied/);
+  await as(teacher, "aal2");
+  assert.equal((await query("SELECT * FROM teacher_applications")).rows.length,0);
+  await assert.rejects(query("TRUNCATE teacher_applications"), /permission denied/);
+  await db.exec("RESET ROLE; SET ROLE service_role");
+  const careers = "SELECT submit_teacher_application('online-yoga-teacher',$1,'payload',$2,'Test Applicant',$3,'+12025550101','{}','{}','{}','test',false,$4) AS value";
+  const submit = (n, ip, email) => value(careers,[`idempotency-test-${n}`,ip,email,`YJT-TEST-${n}`]);
+  assert.equal((await submit(1,"connection-a","Applicant@example.test")).outcome,"accepted");
+  assert.equal((await submit(1,"connection-a","Applicant@example.test")).outcome,"replay");
+  assert.equal((await submit(2,"connection-b"," applicant@example.test ")).outcome,"rate_limited");
+  for (let i=3;i<=6;i++) assert.equal((await submit(i,"connection-a",`applicant-${i}@example.test`)).outcome,"accepted");
+  assert.equal((await submit(7,"connection-a","other@example.test")).outcome,"rate_limited");
+  assert.equal((await query("SELECT * FROM teacher_applications")).rows.length,5);
+  console.log("PASS: booking request scope, 24-hour window, cancellation credit rules, role grants, MFA, recruitment read restrictions and duplicate-email cooldown");
 } finally {
   await db.close();
 }

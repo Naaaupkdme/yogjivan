@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, GraduationCap, Search, Users } from "lucide-react";
-import { getOwnerDirectory, updateTeacherTraining } from "./portal.functions";
+import { getOwnerDirectory, provisionTeacher, updateTeacherTraining } from "./portal.functions";
 import { sessionDate, trainingSteps, type DirectoryQuery, type OwnerDirectory, type TrainingStep } from "./portal-model";
-import { field, panel, secondary } from "./portal-view";
+import { field, panel, primary, secondary } from "./portal-view";
 import { StaffWorkspace } from "./staff-view";
 
 const initialQuery: DirectoryQuery = { search: "", offset: 0, teacher: null };
@@ -16,6 +16,7 @@ export function OwnerWorkspace({ name, timezone, preview }: { name: string; time
   const [draftSearch, setDraftSearch] = useState("");
   const [directory, setDirectory] = useState(preview);
   const [loading, setLoading] = useState(false);
+  const [provisioning, setProvisioning] = useState(false);
   const [trainingBusy, setTrainingBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [revision, refresh] = useState(0);
@@ -26,7 +27,7 @@ export function OwnerWorkspace({ name, timezone, preview }: { name: string; time
     let current = true;
     setLoading(true);
     getOwnerDirectory({ data: query }).then(result => {
-      if (current) { setDirectory(result); setMessage(""); }
+      if (current) setDirectory(result);
     }).catch(() => {
       if (current) setMessage("Could not refresh the owner workspace. Try again.");
     }).finally(() => { if (current) setLoading(false); });
@@ -41,6 +42,23 @@ export function OwnerWorkspace({ name, timezone, preview }: { name: string; time
   function find(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setQuery(q => ({ ...q, search: draftSearch.trim(), offset: 0 }));
+  }
+
+  async function addTeacher(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const read = (name: string) => String(values.get(name) ?? "").trim();
+    setProvisioning(true);
+    setMessage("");
+    try {
+      const code = await provisionTeacher({ data: { email: read("email"), name: read("name"), timezone: read("timezone") } });
+      form.reset();
+      setQuery({ ...query });
+      setMessage(`Teacher account enabled. Teacher ID: ${code}`);
+    } catch {
+      setMessage("Could not enable this teacher. Verify their login email and check whether they already have another portal role.");
+    } finally { setProvisioning(false); }
   }
 
   async function saveTraining(teacher: string, step: TrainingStep, done: boolean) {
@@ -134,6 +152,14 @@ export function OwnerWorkspace({ name, timezone, preview }: { name: string; time
       </section>}
       {directory && section === "Teachers" && <section>
         <h2 className="mb-3 font-display text-2xl">Teachers &amp; training</h2>
+        {!preview && <form className={panel + " mb-4 grid gap-4 sm:grid-cols-3"} onSubmit={addTeacher}>
+          <div className="sm:col-span-3"><h3 className="font-display text-xl">Enable a teacher login</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Use the verified email the teacher signs in with. Their Teacher ID is generated automatically.</p></div>
+          <label className="text-sm">Teacher name<input name="name" className={field} required maxLength={120} /></label>
+          <label className="text-sm">Verified email<input name="email" type="email" className={field} required maxLength={254} /></label>
+          <label className="text-sm">Time zone<input name="timezone" className={field} required defaultValue="Asia/Kolkata" maxLength={64} /></label>
+          <button type="submit" className={primary + " sm:justify-self-start"} disabled={provisioning}>Enable teacher access</button>
+        </form>}
         {!directory.teachers.length && <p className={panel}>No verified teachers have been added.</p>}
         <div className="grid gap-3 lg:grid-cols-2">
           {directory.teachers.map(t => {

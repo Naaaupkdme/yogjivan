@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookOnlineYogaRouteImport } from './routes/book-online-yoga'
+import { Route as BookingTermsRouteImport } from './routes/booking-terms'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ContactUsRouteImport } from './routes/contact-us'
 import { Route as CorporateRouteImport } from './routes/corporate'
@@ -104,6 +105,11 @@ const AuthRoute = AuthRouteImport.update({
 const BookOnlineYogaRoute = BookOnlineYogaRouteImport.update({
   id: '/book-online-yoga',
   path: '/book-online-yoga',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookingTermsRoute = BookingTermsRouteImport.update({
+  id: '/booking-terms',
+  path: '/booking-terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -480,6 +486,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book-online-yoga': typeof BookOnlineYogaRoute
+  '/booking-terms': typeof BookingTermsRoute
   '/contact': typeof ContactRoute
   '/contact-us': typeof ContactUsRoute
   '/corporate': typeof CorporateRoute
@@ -558,6 +565,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book-online-yoga': typeof BookOnlineYogaRoute
+  '/booking-terms': typeof BookingTermsRoute
   '/contact': typeof ContactRoute
   '/contact-us': typeof ContactUsRoute
   '/corporate': typeof CorporateRoute
@@ -636,6 +644,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book-online-yoga': typeof BookOnlineYogaRoute
+  '/booking-terms': typeof BookingTermsRoute
   '/contact': typeof ContactRoute
   '/contact-us': typeof ContactUsRoute
   '/corporate': typeof CorporateRoute
@@ -716,6 +725,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/book-online-yoga'
+    | '/booking-terms'
     | '/contact'
     | '/contact-us'
     | '/corporate'
@@ -794,6 +804,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/book-online-yoga'
+    | '/booking-terms'
     | '/contact'
     | '/contact-us'
     | '/corporate'
@@ -871,6 +882,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/book-online-yoga'
+    | '/booking-terms'
     | '/contact'
     | '/contact-us'
     | '/corporate'
@@ -950,6 +962,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   BookOnlineYogaRoute: typeof BookOnlineYogaRoute
+  BookingTermsRoute: typeof BookingTermsRoute
   ContactRoute: typeof ContactRoute
   ContactUsRoute: typeof ContactUsRoute
   CorporateRoute: typeof CorporateRoute
@@ -1048,6 +1061,13 @@ declare module '@tanstack/react-router' {
       path: '/book-online-yoga'
       fullPath: '/book-online-yoga'
       preLoaderRoute: typeof BookOnlineYogaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/booking-terms': {
+      id: '/booking-terms'
+      path: '/booking-terms'
+      fullPath: '/booking-terms'
+      preLoaderRoute: typeof BookingTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1599,6 +1619,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   BookOnlineYogaRoute: BookOnlineYogaRoute,
+  BookingTermsRoute: BookingTermsRoute,
   ContactRoute: ContactRoute,
   ContactUsRoute: ContactUsRoute,
   CorporateRoute: CorporateRoute,

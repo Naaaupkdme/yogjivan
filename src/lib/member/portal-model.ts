@@ -21,6 +21,8 @@ export interface PortalSession {
   teacher: string | null;
   participant?: string | null;
   meetUrl?: string | null;
+  canCancel?: boolean;
+  freeCancelUntil?: string | null;
 }
 
 export interface PortalSnapshot {
@@ -101,3 +103,12 @@ export const workspaceByRole = {
 export const workspaceLabels = {
   practice: "Member dashboard", teaching: "Teacher dashboard", owner: "Owner dashboard", staff: "Staff workspace",
 } as const;
+
+export interface SessionRequest {
+  id: string;
+  startsAt: string;
+  status: "pending" | "confirmed" | "withdrawn" | "declined";
+  memberId: string | null;
+  member: string | null;
+  teacher: string;
+}

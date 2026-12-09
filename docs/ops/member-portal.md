@@ -11,7 +11,7 @@
 
 ## Staging and production setup
 
-1. Check the migration baseline and review `supabase/migrations/20261209000100_member_portal.sql`. Apply it to a verified staging Supabase project first, followed by `20261210000100_member_owner_workspace.sql` and `20261210000200_member_teacher_dashboard.sql`. Use a separate Supabase project or preview branch with no copied customer data. It references the existing `public.leads` table without changing it.
+1. Check the migration baseline and review `supabase/migrations/20261209000100_member_portal.sql`. Apply it to a verified staging Supabase project first, followed by `20261210000100_member_owner_workspace.sql` `20261210000200_member_teacher_dashboard.sql`, and `20261210000300_member_booking_policy.sql`. Use a separate Supabase project or preview branch with no copied customer data. It references the existing `public.leads` table without changing it.
 2. In Supabase Auth, allowlist the exact staging and production `/member` return URLs. Verify the Google provider and its exact OAuth callback if using Google sign-in. Verify the existing SMTP and magic-link template with staging accounts. Do not paste secrets into Git or chat. Staging should have its own Supabase credentials when testing real authentication.
 3. Verify the owner’s individual sign-in identity and assign it the `admin` role. Have the designated staff and teachers sign in and verify their own accounts. Bootstrap their roles using the reviewed user UUIDs from Auth. Use a separate individual login per staff member with an authenticator. Do not automatically use recruitment roles for access here. A trusted operator can run a statement like this for each verified UUID, replacing all placeholders:
 
@@ -38,10 +38,30 @@
   cp scripts/member-portal-db-smoke.mjs /tmp/yj-member-db-test/run.mjs
   node /tmp/yj-member-db-test/run.mjs "$PWD/supabase/migrations/20261209000100_member_portal.sql" \
     "$PWD/supabase/migrations/20261210000100_member_owner_workspace.sql" \
-    "$PWD/supabase/migrations/20261210000200_member_teacher_dashboard.sql"
+    "$PWD/supabase/migrations/20261210000200_member_teacher_dashboard.sql" \
+    "$PWD/supabase/migrations/20261210000300_member_booking_policy.sql" \
+    "$PWD/drizzle/migrations/0009_teacher_recruitment.sql" \
+    "$PWD/drizzle/migrations/0010_recruitment_intake_hardening.sql"
   ```
 
 - Local development offers three fictional-data previews at `/member-preview/member`, `/member-preview/teacher` and `/member-preview/owner`. Production builds return 404 on them. The public site links to `/member` for sign-in, then sends the session to `/member/practice`, `/member/teaching`, `/member/staff` or `/member/owner` using its authenticated role. Visiting a different workspace denies access. No role selector is shown.
 - New users can request access or browse online classes. A verified login still needs a staff-linked membership or an explicitly provisioned team role. Existing site registration settings remain in effect.
 - Keep recording and outbound automations off until permissions, access and retention are agreed. Limit team access to authorized users. Remove a departing team member's profile association promptly.
 - To roll back the UI, revert the deploy and keep the database and audit ledger intact. Avoid dropping the portal tables once real orders or bookings exist.
+
+## Booking timeline and access
+
+- The member submits a preferred time at least 24 hours ahead. The portal routes it to the member's assigned teacher and the MFA-protected staff request queue. A request does not reserve a credit or confirm a class. The teacher sees the request after signing in with MFA. Staff checks Google Calendar, creates the invitation, and confirms the matching request with its Meet link.
+- A confirmed paid booking starts a two-hour free cancellation window. If the member cancels before class and within that window, return the reserved credit. After the window, require explicit confirmation and consume the existing reservation once. Withdrawing a pending request and cancelling a free demo use no credit.
+- A teacher can cancel their own upcoming appointment after MFA. It returns any reserved member credit and records a staff-visible cancellation. Staff updates Google Calendar. The portal has no automatic WhatsApp, email or external calendar sender for these changes.
+- Keep teacher cancellation records for review. Pay or deduct teacher compensation only through the applicable contract and approved payroll procedure. No automatic penalty is configured.
+- Owner enables a newly hired teacher from the Teachers page after the teacher signs in and verifies their email. The database allocates a Teacher ID. The Teacher ID identifies the profile in operations; the verified email or Google identity authenticates the user. A verified account already mapped to another role cannot be converted by this flow.
+- Local database checks also use `supabase/migrations/20261210000300_member_booking_policy.sql`, after the three earlier files. Recruitment permission and duplicate-email controls are in the separately tracked Drizzle migration `0010_recruitment_intake_hardening.sql`. Reviews and applications remain separate from portal roles.
+
+## Authentication release settings
+
+- Bootstrap only the designated owner via their confirmed Auth UUID and email in the isolated environment, then independently in production after release approval. Keep live account identifiers and credentials out of committed seed data. Require TOTP MFA for teachers, staff and Owner. Use the lowest permissions for recruiters and remove staff access when they leave.
+- In Auth, verify origin-specific redirect allowlists, Google OAuth provider, email delivery and CAPTCHA coverage before exposing portal entry. Existing account recovery and recruitment login must continue to work. The forms use generic errors and no-store private responses. The Auth provider must enforce throttling on its endpoints; a browser can be bypassed.
+- Starting settings to approve in staging: 5 failed attempts in a short window followed by a temporary challenge or increasing delay, coordinated by account and trusted edge IP. Avoid permanent account lockout. Require 15+ characters for new password-only accounts, support password managers and password blocks at the provider. Suggested staff/owner session policy is 30 minutes idle and 8 hours maximum; suggested member policy is 30 days maximum on a trusted device. Enable only settings supported by the managed Auth project and validate session expiry and recovery before release. These thresholds are not production settings yet.
+- Recruitment is public write-only through the website. The database checks five accepted submissions per IP per hour and one application per normalized email per role per 24 hours. Database role permissions remain independent of this limit. Introduce an edge challenge if abuse persists, and test the alternate applicant support path before enforcing it.
+- The GitHub workflow runs disposable Supabase/Postgres with no production credentials. Local Mailpit checks auth email delivery and TOTP. A dummy OAuth client verifies the Google initiation redirect only; complete real Google consent, real email delivery and the selected Owner's real enrollment in the hosted staging environment.

@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUpRight, CalendarDays, CheckCircle2, Clock3, Download, GraduationCap, Layers3, LifeBuoy, LockKeyhole, Mail, Video } from "lucide-react";
-import { getTeacherTraining } from "./portal.functions";
+import { BookingRequests } from "./booking-view";
+import { cancelOwnBooking, getTeacherTraining } from "./portal.functions";
 import { trainingSteps, packageState, safeMeetUrl, sessionDate, sortSessions, type PortalPackage, type PortalSession, type PortalSnapshot, type TrainingStep } from "./portal-model";
 
-export const panel = "rounded-2xl border border-gold/20 bg-surface-2/65 p-5 sm:p-6";
-export const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-onyx hover:brightness-110 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
-export const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gold/30 px-4 py-2 text-sm hover:border-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
-export const field = "mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-background px-3 py-2 text-sm text-foreground";
+import { panel, primary, secondary } from "./portal-controls";
+export { field, panel, primary, secondary } from "./portal-controls";
 
 const stateStyle = {
   active: ["Sessions available", "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"],
@@ -68,7 +67,21 @@ function calendarFile(session: PortalSession) {
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(content)}`;
 }
 
-function SessionLine({ item, timezone, upcoming }: { item: PortalSession; timezone: string; upcoming?: boolean }) {
+function SessionLine({ item, timezone, upcoming, onChange }: {
+  item: PortalSession; timezone: string; upcoming?: boolean; onChange?: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function cancel(acceptLate = false) {
+    setBusy(true);
+    try {
+      const outcome = await cancelOwnBooking({ data: { booking: item.id, acceptLate } });
+      if (outcome === "late_confirmation_required") { setMessage("late"); return; }
+      setMessage("Cancelled.");
+      onChange?.();
+    } catch { setMessage("Could not cancel this class. Refresh and try again."); }
+    finally { setBusy(false); }
+  }
   const meeting = upcoming ? safeMeetUrl(item.meetUrl) : null;
   return (
     <li className="border-t border-gold/15 first:border-0">
@@ -87,7 +100,18 @@ function SessionLine({ item, timezone, upcoming }: { item: PortalSession; timezo
           {upcoming && <div className="mt-3 flex flex-wrap gap-2">
             {meeting && <a href={meeting} target="_blank" rel="noopener noreferrer" className={primary}><Video size={16} aria-hidden="true" /> Join session</a>}
             <CalendarAction session={item} />
+            {onChange && item.canCancel && message !== "late" && <button type="button" className={secondary} disabled={busy}
+              onClick={() => { if (window.confirm("Cancel this confirmed class?")) void cancel(); }}>Cancel class</button>}
           </div>}
+          {item.freeCancelUntil && item.canCancel && item.kind === "pack_session" && !item.participant &&
+            <p className="mt-2 text-xs text-muted-foreground">Credit return cutoff: {sessionDate(item.freeCancelUntil, timezone)}</p>}
+          {message === "late" ? <div className="mt-3 space-y-2">
+            <p role="alert" className="text-sm">The free cancellation window has passed. Cancelling now uses one package session.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={busy} className={primary} onClick={() => void cancel(true)}>Cancel and use one session</button>
+              <button type="button" disabled={busy} className={secondary} onClick={() => setMessage("")}>Keep booking</button>
+            </div>
+          </div> : message && <p role="status" className="mt-2 text-sm">{message}</p>}
         </div>
       </details>
     </li>
@@ -130,15 +154,15 @@ function NextSession({ session, timezone, code, teacher = false }: {
   </section>;
 }
 
-function SessionPanel({ id, title, sessions, timezone, upcoming = false }: { id: string; title: string; sessions: PortalSession[]; timezone: string; upcoming?: boolean }) {
+function SessionPanel({ id, title, sessions, timezone, upcoming = false, onChange }: { id: string; title: string; sessions: PortalSession[]; timezone: string; upcoming?: boolean; onChange?: () => void }) {
   return <section id={id} className={panel + " scroll-mt-24"} aria-labelledby={id + "-heading"}>
     <h2 id={id + "-heading"} className="font-display text-2xl">{title}</h2>
-    {sessions.length ? <ul className="mt-2">{sessions.map(item => <SessionLine key={item.id} item={item} timezone={timezone} upcoming={upcoming} />)}</ul>
+    {sessions.length ? <ul className="mt-2">{sessions.map(item => <SessionLine key={item.id} item={item} timezone={timezone} upcoming={upcoming} onChange={onChange} />)}</ul>
       : <p className="mt-3 text-sm text-muted-foreground">{upcoming ? "There are no upcoming confirmed classes." : "Past classes will appear here."}</p>}
   </section>;
 }
 
-export function MemberDashboard({ value, now = Date.now() }: { value: PortalSnapshot; now?: number }) {
+export function MemberDashboard({ value, now = Date.now(), onChange }: { value: PortalSnapshot; now?: number; onChange?: () => void }) {
   const { next, history } = sortSessions(value.sessions, now);
   const usable = value.packages.filter(p => !["inactive", "expired"].includes(packageState(p, now)));
   const available = usable.reduce((total, p) => total + p.available, 0);
@@ -148,7 +172,7 @@ export function MemberDashboard({ value, now = Date.now() }: { value: PortalSnap
         <h1 className="break-words font-display text-3xl sm:text-5xl">Welcome, {value.name}</h1>
         <p className="break-words text-sm text-muted-foreground">{value.code} · {value.timezone.replaceAll("_", " ")}</p>
       </header>
-      <PortalLinks links={[["My classes", "#my-classes"], ["Packages", "#packages"], ["History", "#history"], ["Help", "#portal-help"]]} />
+      <PortalLinks links={[["My classes", "#my-classes"], ["Packages", "#packages"], ...(onChange ? [["Requests", "#session-requests"] as [string, string]] : []), ["History", "#history"], ["Help", "#portal-help"]]} />
       <div className="grid gap-4 lg:grid-cols-[1.65fr_1fr]">
         <NextSession session={next[0]} timezone={value.timezone} code={value.code} />
         <section className={panel}>
@@ -159,7 +183,7 @@ export function MemberDashboard({ value, now = Date.now() }: { value: PortalSnap
         </section>
       </div>
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <SessionPanel id="my-classes" title="My classes" sessions={next} timezone={value.timezone} upcoming />
+        <SessionPanel id="my-classes" title="My classes" sessions={next} timezone={value.timezone} upcoming onChange={onChange} />
         <section id="packages" className={panel + " scroll-mt-24"}>
           <h2 className="font-display text-2xl">Packages</h2>
           {value.packages.length ? <div className="mt-4 space-y-3">{value.packages.map(pack => <PackageCard key={pack.id} pack={pack} now={now} timezone={value.timezone} />)}</div>
@@ -167,6 +191,7 @@ export function MemberDashboard({ value, now = Date.now() }: { value: PortalSnap
           <a className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm text-gold underline underline-offset-4" href={contact("Yog Jivan yoga packages", value.code)}>Ask about a package <ArrowUpRight aria-hidden="true" size={14} /></a>
         </section>
       </div>
+      {onChange && <BookingRequests timezone={value.timezone} />}
       <SessionPanel id="history" title="Class history" sessions={history} timezone={value.timezone} />
       <section id="portal-help" className={panel + " scroll-mt-24"}>
         <h2 className="flex items-center gap-2 font-display text-2xl"><LifeBuoy size={19} aria-hidden="true" className="text-gold" /> Teacher and support</h2>
@@ -180,8 +205,8 @@ export function MemberDashboard({ value, now = Date.now() }: { value: PortalSnap
   );
 }
 
-export function TeacherDashboard({ value, now = Date.now(), previewTraining }: {
-  value: PortalSnapshot; now?: number; previewTraining?: Record<TrainingStep, boolean>;
+export function TeacherDashboard({ value, now = Date.now(), previewTraining, onChange }: {
+  value: PortalSnapshot; now?: number; onChange?: () => void; previewTraining?: Record<TrainingStep, boolean>;
 }) {
   const [training, setTraining] = useState(previewTraining);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(previewTraining ? "ready" : "loading");
@@ -204,10 +229,10 @@ export function TeacherDashboard({ value, now = Date.now(), previewTraining }: {
       <h1 className="font-display text-3xl sm:text-5xl">Teaching workspace</h1>
       <p className="break-words text-sm text-muted-foreground">{value.name} · {value.code} · {value.timezone.replaceAll("_", " ")}</p>
     </header>
-    <PortalLinks links={[["Schedule", "#teaching-schedule"], ["Training", "#teacher-training"], ["Past classes", "#teaching-history"], ["Studio support", "#teacher-support"]]} />
+    <PortalLinks links={[["Schedule", "#teaching-schedule"], ["Training", "#teacher-training"], ...(onChange ? [["Requests", "#session-requests"] as [string, string]] : []), ["Past classes", "#teaching-history"], ["Studio support", "#teacher-support"]]} />
     <NextSession teacher session={next[0]} timezone={value.timezone} code={value.code} />
     <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-      <SessionPanel id="teaching-schedule" title="Assigned schedule" sessions={next} timezone={value.timezone} upcoming />
+      <SessionPanel id="teaching-schedule" title="Assigned schedule" sessions={next} timezone={value.timezone} upcoming onChange={onChange} />
       <section id="teacher-training" className={panel + " scroll-mt-24"}>
         <h2 className="flex items-center gap-2 font-display text-2xl"><GraduationCap size={20} aria-hidden="true" className="text-gold" /> My training</h2>
         {status === "loading" && <p role="status" className="mt-3 text-sm">Loading training checklist…</p>}
@@ -221,6 +246,7 @@ export function TeacherDashboard({ value, now = Date.now(), previewTraining }: {
         <a className={secondary + " mt-3"} href={contact("Yoga teacher training", value.code)}>Ask about training</a>
       </section>
     </div>
+    {onChange && <BookingRequests teacher timezone={value.timezone} />}
     <SessionPanel id="teaching-history" title="Past classes" sessions={history} timezone={value.timezone} />
     <section id="teacher-support" className={panel + " scroll-mt-24"}>
       <h2 className="flex items-center gap-2 font-display text-2xl"><Clock3 size={19} aria-hidden="true" className="text-gold" /> Studio support</h2>

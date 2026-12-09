@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CalendarCheck, ClipboardCheck, UserRoundPlus } from "lucide-react";
-import { runMemberStaffCommand, type Command } from "./portal.functions";
-import { sessionDate, type StaffMember, type StaffRoster } from "./portal-model";
+import { useSessionRequests } from "./booking-view";
+import { getRecentCancellations, manageSessionRequest, runMemberStaffCommand, type Command } from "./portal.functions";
+import { sessionDate, type SessionRequest, type StaffMember, type StaffRoster } from "./portal-model";
 import { field, panel, primary, secondary } from "./portal-view";
 
 const staffTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Ho_Chi_Minh";
@@ -13,11 +14,21 @@ export function StaffWorkspace({ initialMember }: { initialMember?: { id: string
   const [selected, select] = useState(initialMember?.id ?? "");
   const [detail, setDetail] = useState<StaffMember>();
   const [revision, revise] = useState(0);
+  const { rows: requests, error: requestsError } = useSessionRequests(revision);
+  const [cancellations, setCancellations] = useState<Awaited<ReturnType<typeof getRecentCancellations>>>();
+  const [pending, setPending] = useState<SessionRequest>();
   const [message, setMessage] = useState("");
   const [locked, setLocked] = useState(false);
   const bookingRequest = useRef<{ key: string; id: string } | null>(null);
   const busy = useRef(false);
   const timezone = staffTimezone();
+
+  useEffect(() => {
+    let current = true;
+    getRecentCancellations().then(rows => { if (current) setCancellations(rows); })
+      .catch(() => { if (current) setCancellations(undefined); });
+    return () => { current = false; };
+  }, [revision]);
 
   useEffect(() => {
     let current = true;
@@ -55,6 +66,23 @@ export function StaffWorkspace({ initialMember }: { initialMember?: { id: string
     }
   }
 
+  async function applyRequest(row: SessionRequest, command: "confirm" | "decline", form?: HTMLFormElement) {
+    if (busy.current) return;
+    const values = form ? new FormData(form) : null;
+    busy.current = true; setLocked(true); setMessage("");
+    try {
+      if (command === "confirm" && values) {
+        await manageSessionRequest({ data: { action: "confirm", request: row.id, order: read(values,"order") || null, meet: read(values,"meet") } });
+      } else {
+        await manageSessionRequest({ data: { action: "decline", request: row.id } });
+      }
+      form?.reset();
+      setPending(undefined); revise(n => n + 1);
+      setMessage(command === "confirm" ? "Request confirmed in the portal." : "Request declined.");
+    } catch { setMessage("The request did not update. Check the assigned teacher, Calendar slot, available credit and meeting link."); }
+    finally { busy.current = false; setLocked(false); }
+  }
+
   function submit(event: FormEvent<HTMLFormElement>, kind: "link" | "package" | "schedule") {
     event.preventDefault();
     const form = event.currentTarget;
@@ -76,6 +104,7 @@ export function StaffWorkspace({ initialMember }: { initialMember?: { id: string
           receipt: read(data, "receipt"), expires: expires ? asIso(expires) : null,
         }, form);
       }
+      if (pending) return void applyRequest(pending, "confirm", form);
       const order = read(data, "order") || null;
       const start = asIso(read(data, "start"));
       const meet = read(data, "meet");
@@ -91,6 +120,31 @@ export function StaffWorkspace({ initialMember }: { initialMember?: { id: string
     <div className="space-y-5">
       <h1 className="font-display text-3xl sm:text-5xl">Member administration</h1>
       {message && <p role="status" className="rounded-xl border border-gold/25 bg-surface-2 p-3 text-sm">{message}</p>}
+      <section className={panel}>
+        <h2 className="font-display text-2xl">Pending session requests</h2>
+        {requestsError ? <button className={secondary + " mt-3"} onClick={() => revise(n => n + 1)}>Reload requests</button>
+          : !requests ? <p className="mt-3 text-sm" role="status">Loading requests…</p>
+          : requests.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No requests need confirmation.</p>
+          : <ul className="mt-3 divide-y divide-gold/15">{requests.map(row => <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div><p className="text-sm font-medium">{row.member} · {row.teacher}</p><p className="text-sm text-muted-foreground">{sessionDate(row.startsAt, timezone)}</p></div>
+            <div className="flex flex-wrap gap-2"><button className={secondary} disabled={locked} onClick={() => {
+              if (!row.memberId) return;
+              if (selected !== row.memberId) setDetail(undefined);
+              select(row.memberId); setPending(row);
+            }}>Review request</button>
+            <button className={secondary} disabled={locked} onClick={() => { if (window.confirm("Decline this session request?")) void applyRequest(row,"decline"); }}>Decline</button></div>
+          </li>)}</ul>}
+      </section>
+      <section className={panel}>
+        <h2 className="font-display text-2xl">Recent cancellations</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Update the corresponding Google Calendar invitation when needed.</p>
+        {!cancellations ? <button className={secondary + " mt-3"} onClick={() => revise(n => n + 1)}>Refresh cancellations</button>
+          : !cancellations.length ? <p className="mt-3 text-sm text-muted-foreground">No account cancellations in the last seven days.</p>
+          : <ul className="mt-2 divide-y divide-gold/15">{cancellations.map(row => <li className="py-3 text-sm" key={row.id}>
+            <p>{row.member} · {row.teacher ?? "Teacher unassigned"} · {sessionDate(row.startsAt, timezone)}</p>
+            <p className="text-muted-foreground">{row.status === "teacher_cancelled" ? "Teacher cancelled" : row.status === "cancelled_late" ? "Late cancellation" : "Member cancelled"}</p>
+          </li>)}</ul>}
+      </section>
       {!roster ? <button className={secondary} onClick={() => revise(n => n + 1)}>Reload roster</button> : <>
         <section className={panel}>
           <h2 className="flex items-center gap-2 font-display text-2xl"><UserRoundPlus size={20} className="text-gold" /> Link a member</h2>
@@ -105,7 +159,7 @@ export function StaffWorkspace({ initialMember }: { initialMember?: { id: string
           {!roster.teachers.length && <p className="mt-3 text-sm text-muted-foreground">Add verified teacher accounts before linking members.</p>}
         </section>
         <section className={panel}>
-          <label className="block text-sm font-medium">Choose member<select className={field} value={selected} onChange={e => { setDetail(undefined); select(e.target.value); }}><option value="">Select a member</option>{initialMember && !roster.members.some(m => m.id === initialMember.id) && <option value={initialMember.id}>{initialMember.name}</option>}{roster.members.map(m => <option key={m.id} value={m.id}>{m.name} · {m.code}</option>)}</select></label>
+          <label className="block text-sm font-medium">Choose member<select className={field} value={selected} onChange={e => { setDetail(undefined); setPending(undefined); select(e.target.value); }}><option value="">Select a member</option>{pending?.memberId && !roster.members.some(m => m.id === pending.memberId) && initialMember?.id !== pending.memberId && <option value={pending.memberId}>{pending.member}</option>}{initialMember && !roster.members.some(m => m.id === initialMember.id) && <option value={initialMember.id}>{initialMember.name}</option>}{roster.members.map(m => <option key={m.id} value={m.id}>{m.name} · {m.code}</option>)}</select></label>
           {selected && !detail && <p className="mt-3 text-sm text-muted-foreground" role="status">Loading member…</p>}
         </section>
         {selected && detail && <div key={selected} className="grid gap-5 xl:grid-cols-2">
@@ -128,9 +182,10 @@ export function StaffWorkspace({ initialMember }: { initialMember?: { id: string
             <p className="mt-2 text-sm text-muted-foreground">Check the teacher’s Google Calendar and confirm the time with the member first. Dates here use {timezone.replaceAll("_", " ")}.</p>
             <form onSubmit={e => submit(e, "schedule")} className="mt-4 space-y-3">
               <label className="block text-sm">Session type<select name="order" className={field}><option value="">Free 60-minute demo</option>{detail.packages.filter(p => p.available > 0).map(p => <option key={p.id} value={p.id}>{p.title} · {p.available} available</option>)}</select></label>
-              <label className="block text-sm">Confirmed date and time<input type="datetime-local" name="start" required className={field} /></label>
+              {pending ? <p className="text-sm">Requested time: {sessionDate(pending.startsAt, timezone)} <button type="button" className={secondary + " ml-2"} onClick={() => setPending(undefined)}>Clear request</button></p>
+                : <label className="block text-sm">Confirmed date and time<input type="datetime-local" name="start" required className={field} /></label>}
               <label className="block text-sm">Google Meet link<input type="url" name="meet" placeholder="https://meet.google.com/abc-defg-hij" required maxLength={80} className={field} /></label>
-              <button type="submit" className={primary} disabled={locked}>Save confirmed session</button>
+              <button type="submit" className={primary} disabled={locked}>{pending ? "Confirm requested session" : "Save confirmed session"}</button>
             </form>
           </section>
           <section className={panel + " xl:col-span-2"}>
@@ -138,7 +193,7 @@ export function StaffWorkspace({ initialMember }: { initialMember?: { id: string
             {!detail.sessions.length && <p className="mt-3 text-sm text-muted-foreground">No sessions for this member.</p>}
             <ul className="mt-2 divide-y divide-gold/15">
               {detail.sessions.map(s => <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div className="text-sm"><p>{s.kind === "demo" ? "Demo" : "Package session"} · {s.status === "cancelled_eligible" ? "Cancelled" : s.status}</p><p className="text-muted-foreground">{sessionDate(s.startsAt, timezone)} · {s.teacher ?? "Teacher unassigned"}</p></div>
+                <div className="text-sm"><p>{s.kind === "demo" ? "Demo" : "Package session"} · {s.status === "cancelled_late" ? "Late cancellation" : s.status === "teacher_cancelled" ? "Teacher cancelled" : s.status === "cancelled_eligible" ? "Cancelled" : s.status}</p><p className="text-muted-foreground">{sessionDate(s.startsAt, timezone)} · {s.teacher ?? "Teacher unassigned"}</p></div>
                 {s.status === "booked" && <div className="flex flex-wrap gap-2">
                   {Date.parse(s.startsAt) + s.duration * 60_000 <= Date.now() && <button disabled={locked} className={secondary} onClick={() => void apply({ action: "settle", booking: s.id, outcome: "completed" })}>Mark completed</button>}
                   <button disabled={locked} className={secondary} onClick={() => { if (window.confirm("Cancel this portal session and release its reserved credit?")) void apply({ action: "settle", booking: s.id, outcome: "cancelled" }); }}>Cancel session</button>

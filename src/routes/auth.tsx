@@ -11,6 +11,7 @@ function safeNext(value: unknown): string {
 export const Route = createFileRoute("/auth")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>) => ({ next: safeNext(s.next) }),
+  headers: () => ({ "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" }),
   head: () => ({
     meta: [
       { title: "Sign in | Yog Jivan Sanctuary" },
@@ -37,25 +38,25 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     setMessage(null);
-    if (mode === "signup") {
+    try {
       const origin = window.location.origin;
       const safePath = sanitizeAuthRedirect(next, origin);
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: new URL(safePath, origin).toString() },
-      });
+      if (mode === "signup") {
+        await supabase.auth.signUp({ email, password, options: { emailRedirectTo: new URL(safePath, origin).toString() } });
+        setMessage("If this address can register, you’ll receive an email to continue.");
+        return;
+      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setMessage("Could not sign in. Check your email and password, or wait before trying again.");
+        return;
+      }
+      window.location.assign(safePath);
+    } catch {
+      setMessage("Could not finish this request. Please try again shortly.");
+    } finally {
       setBusy(false);
-      setMessage(error ? error.message : "Check your email to confirm your account.");
-      return;
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) {
-      setMessage(error.message);
-      return;
-    }
-    window.location.assign(sanitizeAuthRedirect(next, window.location.origin));
   }
 
   return (
@@ -73,16 +74,18 @@ function AuthPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email"
+          aria-label="Email"
           autoComplete="email"
           className="w-full rounded-xl border border-[color:var(--gold)]/25 bg-transparent px-4 py-3 text-sm"
         />
         <input
           type="password"
           required
-          minLength={8}
+          minLength={mode === "signup" ? 15 : undefined}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password"
+          aria-label="Password"
           autoComplete={mode === "signin" ? "current-password" : "new-password"}
           className="w-full rounded-xl border border-[color:var(--gold)]/25 bg-transparent px-4 py-3 text-sm"
         />

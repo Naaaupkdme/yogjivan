@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { OwnerDirectory, PortalSnapshot, StaffMember, StaffRoster, TrainingStep } from "./portal-model";
+import type { OwnerDirectory, PortalSnapshot, SessionRequest, StaffMember, StaffRoster, TrainingStep } from "./portal-model";
 
 const uuid = z.string().uuid();
 const stamp = z.string().datetime({ offset: true });
@@ -98,3 +98,44 @@ export const updateTeacherTraining = createServerFn({ method: "POST" })
 export const getTeacherTraining = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(({ context }) => request<Record<TrainingStep, boolean> | null>(context.supabase, "member_portal_teacher_training"));
+
+export const getSessionRequests = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) => request<SessionRequest[]>(context.supabase, "member_portal_requests"));
+
+export const requestMemberSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({ starts: stamp }).strict())
+  .handler(({ data, context }) => request<string>(context.supabase, "member_portal_request_session", { p_starts: data.starts }));
+
+export const manageSessionRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.discriminatedUnion("action", [
+    z.object({ request: uuid, action: z.enum(["withdraw", "decline"]) }).strict(),
+    z.object({ request: uuid, action: z.literal("confirm"), order: uuid.nullable(), meet }).strict(),
+  ]))
+  .handler(({ data, context }) => request<null>(context.supabase, "member_portal_manage_request", {
+    p_request: data.request, p_action: data.action,
+    p_order: data.action === "confirm" ? data.order : null,
+    p_meet: data.action === "confirm" ? data.meet : null,
+  }));
+
+export const cancelOwnBooking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({ booking: uuid, acceptLate: z.boolean() }).strict())
+  .handler(({ data, context }) => request<string>(context.supabase, "member_portal_cancel_own_booking", {
+    p_booking: data.booking, p_accept_late: data.acceptLate,
+  }));
+
+export const provisionTeacher = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({ email: z.string().trim().email().max(254), name: z.string().trim().min(1).max(120), timezone: z.string().trim().min(1).max(64) }).strict())
+  .handler(({ data, context }) => request<string>(context.supabase, "member_portal_owner_provision_teacher", {
+    p_email: data.email, p_name: data.name, p_timezone: data.timezone,
+  }));
+
+export const getRecentCancellations = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) => request<Array<{ id: string; startsAt: string; status: string; recordedAt: string; member: string; teacher: string | null }>>(
+    context.supabase, "member_portal_recent_cancellations",
+  ));

@@ -26,6 +26,7 @@ function MemberPortal() {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") setResult(undefined);
+      if (event === "MFA_CHALLENGE_VERIFIED") retryLoad(v => v + 1);
       setUserId(session?.user.id ?? null);
     });
     return () => subscription.unsubscribe();
@@ -70,9 +71,8 @@ function MemberPortal() {
           : pathname !== assignedPath ? <section className={panel + " max-w-xl"}><h1 className="font-display text-3xl">This workspace belongs to another role</h1>
             <p className="mt-2 text-muted-foreground">Open the dashboard assigned to your account.</p>
             <a className={primary + " mt-4"} href={assignedPath ?? "/member"}>Open my dashboard</a></section>
-          : result.value.role === "staff" || result.value.role === "admin" ? <StaffVerification key={userId} identity={result.value} />
-          : result.value.role === "teacher" ? <TeacherDashboard value={result.value} />
-          : <MemberDashboard value={result.value} />}
+          : result.value.role !== "member" ? <StaffVerification key={userId} identity={result.value} onChange={() => retryLoad(v => v + 1)} />
+          : <MemberDashboard value={result.value} onChange={() => retryLoad(v => v + 1)} />}
       </main>
     </div>
   );
@@ -128,7 +128,7 @@ function PortalSignIn() {
   );
 }
 
-function StaffVerification({ identity }: { identity: PortalSnapshot }) {
+function StaffVerification({ identity, onChange }: { identity: PortalSnapshot; onChange: () => void }) {
   const [ready, setReady] = useState<boolean>();
   const [factor, setFactor] = useState<string | null>(null);
   const [setup, setSetup] = useState<{ qr: string; secret: string } | null>(null);
@@ -160,11 +160,12 @@ function StaffVerification({ identity }: { identity: PortalSnapshot }) {
     finally { busy.current = false; setWorking(false); }
   }
 
-  if (ready) return identity.role === "admin" ? <OwnerWorkspace name={identity.name} timezone={identity.timezone} /> : <StaffWorkspace />;
+  if (ready) return identity.role === "admin" ? <OwnerWorkspace name={identity.name} timezone={identity.timezone} />
+    : identity.role === "teacher" ? <TeacherDashboard value={identity} onChange={onChange} /> : <StaffWorkspace />;
   return (
     <section className={panel + " max-w-md"}>
       <h1 className="font-display text-3xl">Verify team access</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Staff actions require a code from your authenticator app.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Team workspaces require a code from your authenticator app.</p>
       {ready === undefined ? <p className="mt-4" role="status">Checking verification…</p>
         : factor ? <form className="mt-4 space-y-4" onSubmit={event => {
           event.preventDefault();
