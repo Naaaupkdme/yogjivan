@@ -126,8 +126,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "preload", href: "/fonts/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       { rel: "preload", href: "/fonts/xn7gYHE41ni1AdIRggexSvfedN4.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-      { rel: "preconnect", href: "https://www.googletagmanager.com" },
-      { rel: "preconnect", href: "https://connect.facebook.net" },
+      ...(matches.some((entry) => isMemberPath(entry.pathname)) ? [] : [
+        { rel: "preconnect", href: "https://www.googletagmanager.com" },
+        { rel: "preconnect", href: "https://connect.facebook.net" },
+      ]),
     ],
     scripts: [
       { children: CAPTURE_SCRIPT },

@@ -52,7 +52,7 @@ export const getMemberPortal = createServerFn({ method: "POST" })
 
 export const runMemberStaffCommand = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => commandSchema.parse(input))
+  .validator((input: unknown) => commandSchema.parse(input))
   .handler(async ({ data, context }): Promise<StaffResult> => {
     const rpc = <T,>(name: string, parameters?: Record<string, unknown>) =>
       request<T>(context.supabase, "member_portal_" + name, parameters);
