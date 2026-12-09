@@ -93,3 +93,11 @@ export interface OwnerDirectory {
   teachers: { id: string; name: string; timezone: string; members: number; training: Record<TrainingStep, boolean> }[];
   upcoming: (PortalSession & { memberId: string })[];
 }
+
+export const workspaceByRole = {
+  member: "practice", teacher: "teaching", admin: "owner", staff: "staff",
+} as const;
+
+export const workspaceLabels = {
+  practice: "Member dashboard", teaching: "Teacher dashboard", owner: "Owner dashboard", staff: "Staff workspace",
+} as const;

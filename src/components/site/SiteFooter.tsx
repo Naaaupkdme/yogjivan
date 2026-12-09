@@ -171,6 +171,7 @@ export function SiteFooter() {
                 {VI_NAV_ITEMS.map((i) => (
                   <li key={i.href}><a href={i.href} className="hover:text-foreground">{i.label}</a></li>
                 ))}
+                <li><a href="/member" className="hover:text-foreground">Đăng nhập</a></li>
                 <li><a href="/" hrefLang="en" className="hover:text-foreground">English website</a></li>
               </ul>
             ) : (
@@ -193,6 +194,7 @@ export function SiteFooter() {
               <li><Link to="/research/yoga-participation-statistics" className="hover:text-foreground">Research & Statistics</Link></li>
               <li><Link to="/contact" className="hover:text-foreground">Contact & Book</Link></li>
               <li><a href="/careers" className="hover:text-foreground">Careers</a></li>
+              <li><a href="/member" className="hover:text-foreground">Member sign-in</a></li>
             </ul>
             )}
           </div>

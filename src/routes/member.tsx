@@ -1,10 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LogOut, Mail, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMemberPortal } from "@/lib/member/portal.functions";
-import type { PortalSnapshot } from "@/lib/member/portal-model";
-import { MemberDashboard, field, panel, primary, secondary } from "@/lib/member/portal-view";
+import { workspaceByRole, workspaceLabels, type PortalSnapshot } from "@/lib/member/portal-model";
+import { MemberDashboard, TeacherDashboard, field, panel, primary, secondary } from "@/lib/member/portal-view";
 import { OwnerWorkspace } from "@/lib/member/owner-view";
 import { StaffWorkspace } from "@/lib/member/staff-view";
 
@@ -16,13 +16,18 @@ export const Route = createFileRoute("/member")({
 });
 
 function MemberPortal() {
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/+$/, "") });
   const [userId, setUserId] = useState<string | null | undefined>();
   const [result, setResult] = useState<{ user: string; value: PortalSnapshot | null }>();
   const [error, setError] = useState<string | null>(null);
   const [retry, retryLoad] = useState(0);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") setResult(undefined);
+      setUserId(session?.user.id ?? null);
+    });
     return () => subscription.unsubscribe();
   }, []);
   useEffect(() => {
@@ -34,25 +39,39 @@ function MemberPortal() {
     return () => { current = false; };
   }, [userId, retry]);
 
+  const identity = userId && result?.user === userId ? result.value : null;
+  const workspace = identity ? workspaceByRole[identity.role] : null;
+  const assignedPath = workspace ? `/member/${workspace}` : null;
+  useEffect(() => {
+    if (workspace && pathname === "/member") {
+      void navigate({ to: "/member/$workspace", params: { workspace }, replace: true });
+    }
+  }, [navigate, pathname, workspace]);
+
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <header className="border-b border-gold/15 px-4 sm:px-8">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3">
-          <a href="/" className="flex min-h-11 items-center gap-3 font-display text-lg text-gold" aria-label="Yog Jivan home">YOG JIVAN <span className="border-l border-gold/30 pl-3 font-sans text-xs text-foreground">Member portal</span></a>
+          <a href="/" className="flex min-h-11 items-center gap-3 font-display text-lg text-gold" aria-label="Yog Jivan home">YOG JIVAN <span className="border-l border-gold/30 pl-3 font-sans text-xs text-foreground">{workspace && pathname === assignedPath ? workspaceLabels[workspace] : "Yog Jivan account"}</span></a>
           {userId && <button type="button" className={secondary} onClick={async () => {
             const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
             if (signOutError) setError(userId);
-            else { setResult(undefined); setUserId(null); }
+            else { setResult(undefined); setUserId(null); void navigate({ to: "/member", replace: true }); }
           }}><LogOut size={15} /> Sign out</button>}
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-8 sm:py-10">
         {userId === undefined ? <p role="status">Checking your sign-in…</p>
-          : !userId ? <PortalSignIn />
+          : !userId ? pathname === "/member" ? <PortalSignIn /> : <div className={panel}><h1 className="font-display text-3xl">Sign in to continue</h1><a className={primary + " mt-4"} href="/member">Go to sign-in</a></div>
           : error === userId ? <div className={panel}><p role="alert">Could not open the portal. Check your connection and try again.</p><button className={secondary + " mt-4"} onClick={() => retryLoad(v => v + 1)}>Retry</button></div>
           : result?.user !== userId ? <p role="status">Loading your member portal…</p>
           : !result.value ? <div className={panel + " max-w-xl"}><h1 className="font-display text-3xl">Your account is signed in</h1><p className="mt-2 text-muted-foreground">Ask Yog Jivan to link your membership to this email.</p><a className={primary + " mt-4"} href="mailto:hello@yogjivan.com">Contact Yog Jivan</a></div>
+          : pathname === "/member" ? <p role="status">Opening your dashboard…</p>
+          : pathname !== assignedPath ? <section className={panel + " max-w-xl"}><h1 className="font-display text-3xl">This workspace belongs to another role</h1>
+            <p className="mt-2 text-muted-foreground">Open the dashboard assigned to your account.</p>
+            <a className={primary + " mt-4"} href={assignedPath ?? "/member"}>Open my dashboard</a></section>
           : result.value.role === "staff" || result.value.role === "admin" ? <StaffVerification key={userId} identity={result.value} />
+          : result.value.role === "teacher" ? <TeacherDashboard value={result.value} />
           : <MemberDashboard value={result.value} />}
       </main>
     </div>
@@ -83,7 +102,7 @@ function PortalSignIn() {
     <section className={panel + " mx-auto max-w-md"}>
       <ShieldCheck className="text-gold" size={28} />
       <h1 className="mt-3 font-display text-3xl sm:text-4xl">Sign in to your practice</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Use the email already linked to your Yog Jivan membership.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Use the email Yog Jivan has on file for your account.</p>
       <form className="mt-5 space-y-4" onSubmit={emailLink}>
         <label className="block text-sm">Email<input className={field} name="email" type="email" required autoComplete="email" maxLength={254} /></label>
         <button className={primary + " w-full"} type="submit" disabled={busy}><Mail aria-hidden="true" size={17} /> {busy ? "Please wait…" : "Email me a sign-in link"}</button>
@@ -101,6 +120,10 @@ function PortalSignIn() {
       }}><img src="/google-signin-g.png" width={18} height={18} alt="" /> Continue with Google</button>
       {message && <p className="mt-4 text-sm text-muted-foreground" role="status">{message}</p>}
       <a className="mt-4 inline-flex min-h-11 items-center text-sm text-gold underline underline-offset-4" href="/auth?next=%2Fmember">Sign in with password</a>
+      <div className="mt-4 border-t border-gold/15 pt-4 text-sm text-muted-foreground">
+        <p>New to Yog Jivan? <a className="text-gold underline underline-offset-4" href="/online-yoga-classes">Explore online classes</a></p>
+        <a className="mt-1 inline-flex min-h-9 items-center text-gold underline underline-offset-4" href="mailto:hello@yogjivan.com?subject=Yog%20Jivan%20account%20access">Request account access</a>
+      </div>
     </section>
   );
 }

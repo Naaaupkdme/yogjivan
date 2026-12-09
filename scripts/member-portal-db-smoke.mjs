@@ -28,6 +28,9 @@ try {
   const ownerMigration = process.argv[3] ?? new URL("../supabase/migrations/20261210000100_member_owner_workspace.sql", import.meta.url);
   await db.exec(await readFile(ownerMigration, "utf8"));
 
+  const teacherMigration = process.argv[4] ?? new URL("../supabase/migrations/20261210000200_member_teacher_dashboard.sql", import.meta.url);
+  await db.exec(await readFile(teacherMigration, "utf8"));
+
   async function as(user, aal = "aal1") {
     await db.exec("RESET ROLE");
     await query("SELECT set_config('test.member_user',$1,false),set_config('test.member_aal',$2,false)", [user, aal]);
@@ -136,6 +139,23 @@ try {
   assert.equal(found.upcoming[0].meetUrl, undefined);
   assert.equal((await value(ownerSql, ["",1,null])).members.length, 1);
 
+  const trainingRead = "SELECT member_portal_teacher_training() AS value";
+  await as("");
+  await assert.rejects(query(trainingRead), /permission denied/);
+  for (const user of [staff, member, owner, unlinked]) {
+    await as(user, "aal2");
+    assert.equal(await value(trainingRead), null);
+  }
+  await as(teacher);
+  assert.deepEqual(await value(trainingRead), { orientation: true, online_setup: false, practice_class: false });
+  const teacherDashboard = await value("SELECT member_portal_snapshot() AS value");
+  assert.equal(teacherDashboard.packages.length, 0);
+  assert.ok(teacherDashboard.sessions.every(s => !("email" in s) && !("memberId" in s)));
+  await as(otherTeacher);
+  assert.deepEqual(await value(trainingRead), { orientation: false, online_setup: false, practice_class: false });
+  assert.equal((await value("SELECT member_portal_snapshot() AS value")).sessions.length, 0);
+
+  await as(owner, "aal2");
   await query(schedule, [a, order, later, meet, key(14)]);
   await db.exec("RESET ROLE");
   await query("UPDATE member_bookings SET starts_at=now()-interval '2 hours' WHERE member_id=$1 AND status='booked'", [a]);

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { OwnerDirectory, PortalSnapshot, StaffMember, StaffRoster } from "./portal-model";
+import type { OwnerDirectory, PortalSnapshot, StaffMember, StaffRoster, TrainingStep } from "./portal-model";
 
 const uuid = z.string().uuid();
 const stamp = z.string().datetime({ offset: true });
@@ -94,3 +94,7 @@ export const updateTeacherTraining = createServerFn({ method: "POST" })
       p_teacher: data.teacher, p_step: data.step, p_done: data.done,
     });
   });
+
+export const getTeacherTraining = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) => request<Record<TrainingStep, boolean> | null>(context.supabase, "member_portal_teacher_training"));

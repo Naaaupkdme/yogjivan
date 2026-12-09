@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Facebook, Instagram, Menu, MessageCircle, Search, X, Youtube } from "lucide-react";
+import { Facebook, Instagram, Menu, MessageCircle, Search, UserRound, X, Youtube } from "lucide-react";
 import logo from "@/assets/yog_jivan_logo_gold.png.asset.json";
 import optimizedLogo from "@/assets/yog_jivan_logo_gold_112.webp.asset.json";
 import { isViPath, LANG_STORAGE_KEY, languageSwitchTarget } from "@/lib/locale-routes";
@@ -306,7 +306,7 @@ export function SiteHeader() {
 
           <SiteSearchButton className="h-8 w-8 sm:h-9 sm:w-9" />
 
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1 md:border-l md:border-border/50 md:pl-1.5">
+          <div className="hidden shrink-0 items-center gap-0.5 sm:flex sm:gap-1 md:border-l md:border-border/50 md:pl-1.5">
 
             {[
               { href: SOCIAL.facebook, Icon: Facebook, label: "Visit Yog Jivan Facebook" },
@@ -345,6 +345,10 @@ export function SiteHeader() {
             )
           )}
 
+          <a href="/member" aria-label={isVi ? "Đăng nhập" : "Sign in"}
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-gold/30 px-2.5 text-xs font-medium text-gold hover:border-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+            <UserRound size={15} aria-hidden="true" /><span className="hidden sm:inline">{isVi ? "Đăng nhập" : "Sign in"}</span>
+          </a>
           {/* Single menu control at every width */}
           <button ref={triggerRef} onClick={() => setFullOpen(true)}
             className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border/60 transition-colors after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']  hover:border-primary/40"
@@ -436,6 +440,7 @@ export function SiteHeader() {
                   ))}
                 </div>
                 <div className="mt-10 grid gap-3">
+                  <a href="/member" onClick={() => setFullOpen(false)} className="btn-ghost-gold w-full">{isVi ? "Đăng nhập" : "Sign in to your account"}</a>
                   {isVi ? (
                     <>
                       <a

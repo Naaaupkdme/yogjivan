@@ -1,9 +1,11 @@
-import { CalendarDays, Clock3, ExternalLink, Layers3, LifeBuoy, Video } from "lucide-react";
-import { packageState, safeMeetUrl, sessionDate, sortSessions, type PortalPackage, type PortalSession, type PortalSnapshot } from "./portal-model";
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowUpRight, CalendarDays, CheckCircle2, Clock3, Download, GraduationCap, Layers3, LifeBuoy, LockKeyhole, Mail, Video } from "lucide-react";
+import { getTeacherTraining } from "./portal.functions";
+import { trainingSteps, packageState, safeMeetUrl, sessionDate, sortSessions, type PortalPackage, type PortalSession, type PortalSnapshot, type TrainingStep } from "./portal-model";
 
 export const panel = "rounded-2xl border border-gold/20 bg-surface-2/65 p-5 sm:p-6";
-export const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-onyx hover:brightness-110 disabled:opacity-50";
-export const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gold/30 px-4 py-2 text-sm hover:border-gold";
+export const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-onyx hover:brightness-110 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+export const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gold/30 px-4 py-2 text-sm hover:border-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 export const field = "mt-1 min-h-11 w-full rounded-xl border border-gold/25 bg-background px-3 py-2 text-sm text-foreground";
 
 const stateStyle = {
@@ -38,56 +40,195 @@ function PackageCard({ pack, now, timezone }: { pack: PortalPackage; now: number
   );
 }
 
-function SessionLine({ item, timezone }: { item: PortalSession; timezone: string }) {
-  const meeting = item.status === "booked" ? safeMeetUrl(item.meetUrl) : null;
-  const status = item.status.startsWith("cancelled") || item.status === "teacher_cancelled" ? "Cancelled"
-    : item.status === "completed" ? "Completed" : item.status === "booked" ? "Confirmed" : "No-show";
+const contact = (subject: string, code: string) =>
+  `mailto:hello@yogjivan.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Yog Jivan ID: ${code}\n\n`)}`;
+
+function sessionLabel(session: PortalSession) {
+  return session.kind === "demo" ? "Private yoga demo" : "Yoga session";
+}
+
+function sessionStatus(session: PortalSession) {
+  if (session.status.startsWith("cancelled") || session.status === "teacher_cancelled") return "Cancelled";
+  if (session.status === "booked") return "Confirmed";
+  return session.status === "completed" ? "Completed" : "No-show";
+}
+
+// Create a calendar file locally. Links and participant details stay in the portal.
+function calendarFile(session: PortalSession) {
+  const stamp = (time: number) => new Date(time).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const start = Date.parse(session.startsAt);
+  if (!Number.isFinite(start)) return null;
+  const identifier = session.id.replace(/[^a-zA-Z0-9-]/g, "");
+  const content = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Yog Jivan//Member Portal//EN", "BEGIN:VEVENT",
+    `UID:${identifier}@yogjivan.com`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(start)}`,
+    `DTEND:${stamp(start + session.duration * 60_000)}`, `SUMMARY:Yog Jivan - ${sessionLabel(session)}`,
+    "DESCRIPTION:Open your Yog Jivan dashboard for session details.", "END:VEVENT", "END:VCALENDAR", "",
+  ].join("\r\n");
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(content)}`;
+}
+
+function SessionLine({ item, timezone, upcoming }: { item: PortalSession; timezone: string; upcoming?: boolean }) {
+  const meeting = upcoming ? safeMeetUrl(item.meetUrl) : null;
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 border-t border-gold/15 py-3 first:border-0">
-      <div className="min-w-0">
-        <p className="font-medium">{item.kind === "demo" ? "Private yoga demo" : "Yoga session"}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{sessionDate(item.startsAt, timezone)} · {item.duration} min</p>
-        {(item.participant || item.teacher) && <p className="mt-1 break-words text-sm text-muted-foreground">{item.participant ?? item.teacher}</p>}
-      </div>
-      {meeting ? <a href={meeting} target="_blank" rel="noopener noreferrer" className={primary}><Video size={16} /> Join session</a>
-        : <span className="rounded-full border border-gold/25 px-3 py-1 text-xs">{status}</span>}
+    <li className="border-t border-gold/15 first:border-0">
+      <details className="group">
+        <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded-md py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+          <span className="min-w-0">
+            <span className="block break-words font-medium">{sessionLabel(item)}{item.participant ? ` · ${item.participant}` : ""}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">{sessionDate(item.startsAt, timezone)}</span>
+          </span>
+          <span className="flex items-center gap-2 text-xs text-muted-foreground">
+            {sessionStatus(item)} <ArrowDown aria-hidden="true" size={14} className="text-gold group-open:rotate-180" />
+          </span>
+        </summary>
+        <div className="pb-3">
+          <p className="text-sm text-muted-foreground">{item.duration} minutes{item.teacher ? ` · ${item.teacher}` : ""}</p>
+          {upcoming && <div className="mt-3 flex flex-wrap gap-2">
+            {meeting && <a href={meeting} target="_blank" rel="noopener noreferrer" className={primary}><Video size={16} aria-hidden="true" /> Join session</a>}
+            <CalendarAction session={item} />
+          </div>}
+        </div>
+      </details>
     </li>
   );
 }
 
-export function MemberDashboard({ value, now = Date.now() }: { value: PortalSnapshot; now?: number }) {
-  const list = sortSessions(value.sessions, now);
-  const member = value.role === "member";
-  return (
-    <div className="space-y-5">
-      <header className="space-y-2">
-        <p className="text-sm text-gold">{value.code}</p>
-        <h1 className="break-words font-display text-3xl leading-tight sm:text-5xl">{member ? "Your practice" : "Your teaching schedule"}</h1>
-        <p className="text-sm text-muted-foreground">{value.name}{value.teacher ? ` · Matched teacher: ${value.teacher}` : ""}</p>
-      </header>
-      <div className={`grid gap-5 ${member ? "lg:grid-cols-[1.1fr_0.9fr]" : ""}`}>
-        <section className={panel} aria-labelledby="member-upcoming">
-          <h2 id="member-upcoming" className="flex items-center gap-2 font-display text-2xl"><CalendarDays className="text-gold" size={20} /> Upcoming</h2>
-          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><Clock3 size={14} /> {value.timezone.replaceAll("_", " ")}</p>
-          {list.next.length ? <ul className="mt-3">{list.next.map(item => <SessionLine key={item.id} item={item} timezone={value.timezone} />)}</ul>
-            : <p className="mt-4 text-sm text-muted-foreground">No confirmed sessions yet. Contact Yog Jivan to arrange a time.</p>}
-          {list.next.length > 0 && <p className="mt-3 text-xs text-muted-foreground">The join link opens up to 24 hours before your session.</p>}
-        </section>
-        {member && <section className={panel} aria-labelledby="member-packages">
-          <h2 id="member-packages" className="flex items-center gap-2 font-display text-2xl"><Layers3 className="text-gold" size={20} /> Your packages</h2>
-          {value.packages.length > 0 ? <div className="mt-4 space-y-3">{value.packages.map(pack => <PackageCard key={pack.id} pack={pack} now={now} timezone={value.timezone} />)}</div>
-            : <p className="mt-4 text-sm text-muted-foreground">No package is linked to your account yet.</p>}
-        </section>}
+function CalendarAction({ session }: { session: PortalSession }) {
+  const calendar = calendarFile(session);
+  return calendar && <a href={calendar} download="yog-jivan-session.ics" className={secondary}><Download size={15} aria-hidden="true" /> Add to calendar</a>;
+}
+
+function PortalLinks({ links }: { links: [string, string][] }) {
+  return <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2">
+    {links.map(([label, href]) => <a key={href} className={secondary} href={href}>{label}</a>)}
+  </nav>;
+}
+
+function NextSession({ session, timezone, code, teacher = false }: {
+  session?: PortalSession; timezone: string; code: string; teacher?: boolean;
+}) {
+  const meeting = safeMeetUrl(session?.meetUrl);
+  return <section aria-labelledby="next-class" className={panel + " relative isolate overflow-hidden bg-[#201b19]"}>
+    {!teacher && <img src="/assets/hero/private-online-yoga-live-1to1-768.webp" alt="" width={768} height={512}
+      className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-center opacity-45 md:w-2/3" />}
+    {!teacher && <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#201b19] from-35% to-[#201b19]/15" />}
+    <div className="relative max-w-lg space-y-3">
+      <p className="flex items-center gap-2 text-sm font-medium text-gold"><CalendarDays size={17} aria-hidden="true" /> {teacher ? "Next assigned session" : "Next confirmed class"}</p>
+      <h2 id="next-class" className="break-words font-display text-2xl sm:text-3xl">{session ? sessionLabel(session) : "No class scheduled"}</h2>
+      {session && <>
+        <p className="text-sm text-foreground">{sessionDate(session.startsAt, timezone)} · {session.duration} min</p>
+        {(session.participant || session.teacher) && <p className="text-sm text-muted-foreground">{session.participant ?? session.teacher}</p>}
+      </>}
+      <div className="flex flex-wrap gap-2">
+        {meeting && <a href={meeting} target="_blank" rel="noopener noreferrer" className={primary}><Video size={16} aria-hidden="true" /> Join on Google Meet</a>}
+        {session && <CalendarAction session={session} />}
+        {!session && <a className={primary} href={teacher ? contact("Teaching schedule", code) : contact("Request a yoga session", code)}><Mail size={16} aria-hidden="true" /> {teacher ? "Contact scheduling" : "Request a session"}</a>}
       </div>
-      <section className={panel} aria-labelledby="member-history">
-        <h2 id="member-history" className="font-display text-2xl">Session history</h2>
-        {list.history.length ? <ul className="mt-2">{list.history.map(item => <SessionLine key={item.id} item={item} timezone={value.timezone} />)}</ul>
-          : <p className="mt-3 text-sm text-muted-foreground">Past sessions will appear here.</p>}
-      </section>
-      <section className="flex flex-wrap items-center justify-between gap-3 border-t border-gold/20 pt-4">
-        <p className="flex items-center gap-2 text-sm text-muted-foreground"><LifeBuoy size={16} /> For booking changes, contact our team.</p>
-        <a className={secondary} href="mailto:hello@yogjivan.com">Contact Yog Jivan <ExternalLink size={14} /></a>
+      {session && !meeting && <p className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole size={14} aria-hidden="true" /> The Meet link opens 24 hours before class.</p>}
+    </div>
+  </section>;
+}
+
+function SessionPanel({ id, title, sessions, timezone, upcoming = false }: { id: string; title: string; sessions: PortalSession[]; timezone: string; upcoming?: boolean }) {
+  return <section id={id} className={panel + " scroll-mt-24"} aria-labelledby={id + "-heading"}>
+    <h2 id={id + "-heading"} className="font-display text-2xl">{title}</h2>
+    {sessions.length ? <ul className="mt-2">{sessions.map(item => <SessionLine key={item.id} item={item} timezone={timezone} upcoming={upcoming} />)}</ul>
+      : <p className="mt-3 text-sm text-muted-foreground">{upcoming ? "There are no upcoming confirmed classes." : "Past classes will appear here."}</p>}
+  </section>;
+}
+
+export function MemberDashboard({ value, now = Date.now() }: { value: PortalSnapshot; now?: number }) {
+  const { next, history } = sortSessions(value.sessions, now);
+  const usable = value.packages.filter(p => !["inactive", "expired"].includes(packageState(p, now)));
+  const available = usable.reduce((total, p) => total + p.available, 0);
+  return (
+    <div className="space-y-6">
+      <header className="space-y-2">
+        <h1 className="break-words font-display text-3xl sm:text-5xl">Welcome, {value.name}</h1>
+        <p className="break-words text-sm text-muted-foreground">{value.code} · {value.timezone.replaceAll("_", " ")}</p>
+      </header>
+      <PortalLinks links={[["My classes", "#my-classes"], ["Packages", "#packages"], ["History", "#history"], ["Help", "#portal-help"]]} />
+      <div className="grid gap-4 lg:grid-cols-[1.65fr_1fr]">
+        <NextSession session={next[0]} timezone={value.timezone} code={value.code} />
+        <section className={panel}>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground"><Layers3 size={17} aria-hidden="true" className="text-gold" /> Available sessions</p>
+          <p className="mt-2 text-4xl font-semibold tabular-nums">{available}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{next.length} upcoming · {value.packages.reduce((n, p) => n + p.completed, 0)} completed from packages</p>
+          <a className={secondary + " mt-4"} href="#packages">View packages <ArrowDown size={15} aria-hidden="true" /></a>
+        </section>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+        <SessionPanel id="my-classes" title="My classes" sessions={next} timezone={value.timezone} upcoming />
+        <section id="packages" className={panel + " scroll-mt-24"}>
+          <h2 className="font-display text-2xl">Packages</h2>
+          {value.packages.length ? <div className="mt-4 space-y-3">{value.packages.map(pack => <PackageCard key={pack.id} pack={pack} now={now} timezone={value.timezone} />)}</div>
+            : <p className="mt-3 text-sm text-muted-foreground">No package has been linked to your account yet.</p>}
+          <a className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm text-gold underline underline-offset-4" href={contact("Yog Jivan yoga packages", value.code)}>Ask about a package <ArrowUpRight aria-hidden="true" size={14} /></a>
+        </section>
+      </div>
+      <SessionPanel id="history" title="Class history" sessions={history} timezone={value.timezone} />
+      <section id="portal-help" className={panel + " scroll-mt-24"}>
+        <h2 className="flex items-center gap-2 font-display text-2xl"><LifeBuoy size={19} aria-hidden="true" className="text-gold" /> Teacher and support</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{value.teacher ? `Your assigned teacher is ${value.teacher}.` : "The studio will confirm your teacher when you book."} The team confirms any new time or booking change.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a className={secondary} href={contact("Request or change a yoga session", value.code)}>Request or change a class</a>
+          <a className={secondary} href="/contact">Visit contact page <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
       </section>
     </div>
   );
+}
+
+export function TeacherDashboard({ value, now = Date.now(), previewTraining }: {
+  value: PortalSnapshot; now?: number; previewTraining?: Record<TrainingStep, boolean>;
+}) {
+  const [training, setTraining] = useState(previewTraining);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(previewTraining ? "ready" : "loading");
+  const [revision, refresh] = useState(0);
+  useEffect(() => {
+    if (previewTraining) return;
+    let current = true;
+    getTeacherTraining().then(result => {
+      if (!current) return;
+      if (!result) { setStatus("error"); return; }
+      setTraining(result);
+      setStatus("ready");
+    }).catch(() => { if (current) setStatus("error"); });
+    return () => { current = false; };
+  }, [previewTraining, revision]);
+
+  const { next, history } = sortSessions(value.sessions, now);
+  return <div className="space-y-6">
+    <header className="space-y-2">
+      <h1 className="font-display text-3xl sm:text-5xl">Teaching workspace</h1>
+      <p className="break-words text-sm text-muted-foreground">{value.name} · {value.code} · {value.timezone.replaceAll("_", " ")}</p>
+    </header>
+    <PortalLinks links={[["Schedule", "#teaching-schedule"], ["Training", "#teacher-training"], ["Past classes", "#teaching-history"], ["Studio support", "#teacher-support"]]} />
+    <NextSession teacher session={next[0]} timezone={value.timezone} code={value.code} />
+    <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <SessionPanel id="teaching-schedule" title="Assigned schedule" sessions={next} timezone={value.timezone} upcoming />
+      <section id="teacher-training" className={panel + " scroll-mt-24"}>
+        <h2 className="flex items-center gap-2 font-display text-2xl"><GraduationCap size={20} aria-hidden="true" className="text-gold" /> My training</h2>
+        {status === "loading" && <p role="status" className="mt-3 text-sm">Loading training checklist…</p>}
+        {status === "error" && <div className="mt-3 space-y-2"><p role="alert" className="text-sm">Training checklist is unavailable.</p>
+          <button type="button" className={secondary} onClick={() => { setStatus("loading"); refresh(n => n + 1); }}>Retry training</button></div>}
+        {status === "ready" && training && <ul className="mt-3 divide-y divide-gold/15">{trainingSteps.map(([key, label]) =>
+          <li key={key} className="flex items-start justify-between gap-3 py-3 text-sm">
+            <span>{label}</span>
+            <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">{training[key] && <CheckCircle2 size={14} className="text-emerald-300" aria-hidden="true" />}{training[key] ? "Complete" : "Pending review"}</span>
+          </li>)}</ul>}
+        <a className={secondary + " mt-3"} href={contact("Yoga teacher training", value.code)}>Ask about training</a>
+      </section>
+    </div>
+    <SessionPanel id="teaching-history" title="Past classes" sessions={history} timezone={value.timezone} />
+    <section id="teacher-support" className={panel + " scroll-mt-24"}>
+      <h2 className="flex items-center gap-2 font-display text-2xl"><Clock3 size={19} aria-hidden="true" className="text-gold" /> Studio support</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Let the team know if you need to change your availability or report a class issue.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <a className={secondary} href={contact("Teacher availability update", value.code)}>Send availability update</a>
+        <a className={secondary} href={contact("Teaching session issue", value.code)}>Report a class issue</a>
+      </div>
+    </section>
+  </div>;
 }
