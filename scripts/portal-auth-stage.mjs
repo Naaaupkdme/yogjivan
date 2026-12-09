@@ -18,7 +18,11 @@ async function post(path, data, bearer = anon, apikey = anon) {
 }
 
 async function success(response, step) {
-  assert.ok(response.ok, `${step} failed with HTTP ${response.status}`);
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    const code = typeof error?.error_code === "string" && /^[a-z_]+$/.test(error.error_code) ? error.error_code : "unknown";
+    throw new Error(`${step} failed with HTTP ${response.status} (${code})`);
+  }
   return response.json();
 }
 

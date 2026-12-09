@@ -139,3 +139,19 @@ export const getRecentCancellations = createServerFn({ method: "POST" })
   .handler(({ context }) => request<Array<{ id: string; startsAt: string; status: string; recordedAt: string; member: string; teacher: string | null }>>(
     context.supabase, "member_portal_recent_cancellations",
   ));
+
+// The server reads only provider availability from GoTrue's public settings.
+export const getPortalAuthOptions = createServerFn({ method: "GET" }).handler(async () => {
+  noStore();
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return { google: false, email: true };
+  try {
+    const response = await fetch(new URL("/auth/v1/settings", url), { headers: { apikey: key }, signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return { google: false, email: true };
+    const settings = await response.json() as { external?: { google?: boolean; email?: boolean } };
+    return { google: settings.external?.google === true, email: settings.external?.email !== false };
+  } catch {
+    return { google: false, email: true };
+  }
+});
