@@ -1,5 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
+import { OwnerWorkspace } from "@/lib/member/owner-view";
+import { sampleData } from "@/lib/member/member-preview-data";
 import { MemberDashboard, secondary } from "@/lib/member/portal-view";
 import type { PortalSnapshot } from "@/lib/member/portal-model";
 
@@ -20,8 +22,8 @@ const fixture: PortalSnapshot = {
 };
 
 function Preview() {
-  const [teacherView, setTeacher] = useState(false);
-  const value: PortalSnapshot = teacherView
+  const [view, setView] = useState<"Member" | "Teacher" | "Owner">("Member");
+  const value: PortalSnapshot = view === "Teacher"
     ? { ...fixture, role: "teacher", code: "YJ-T-0101", name: "Sample Teacher", teacher: null,
       packages: [], sessions: fixture.sessions.map(s => ({ ...s, participant: "Sample Member" })) }
     : fixture;
@@ -29,9 +31,10 @@ function Preview() {
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Yog Jivan · Sample data</p>
-        <button type="button" className={secondary} onClick={() => setTeacher(!teacherView)}>{teacherView ? "View member" : "View teacher"}</button>
+        <nav aria-label="Preview role" className="flex flex-wrap gap-2">{(["Member", "Teacher", "Owner"] as const).map(role => <button key={role} type="button" className={secondary} aria-pressed={view === role} onClick={() => setView(role)}>{role}</button>)}</nav>
       </div>
-      <MemberDashboard value={value} now={Date.parse("2026-12-09T10:00:00Z")} />
+      {view === "Owner" ? <OwnerWorkspace name="Sample Owner" timezone="Asia/Ho_Chi_Minh" preview={sampleData} />
+        : <MemberDashboard value={value} now={Date.parse("2026-12-09T10:00:00Z")} />}
     </main>
   );
 }

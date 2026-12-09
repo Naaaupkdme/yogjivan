@@ -75,3 +75,21 @@ export function sessionDate(iso: string, timezone: string) {
     hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }).format(new Date(iso));
 }
+
+export const trainingSteps = [
+  ["orientation", "Yog Jivan orientation"],
+  ["online_setup", "Camera, audio and teaching space"],
+  ["practice_class", "Observed practice class"],
+] as const;
+
+export type TrainingStep = (typeof trainingSteps)[number][0];
+export type DirectoryQuery = { search: string; offset: number; teacher: string | null };
+
+export interface OwnerDirectory {
+  memberCount: number;
+  matching: number;
+  upcomingCount: number;
+  members: { id: string; code: string; name: string; timezone: string; teacher: string | null; email: string | null }[];
+  teachers: { id: string; name: string; timezone: string; members: number; training: Record<TrainingStep, boolean> }[];
+  upcoming: (PortalSession & { memberId: string })[];
+}

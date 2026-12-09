@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { PortalSnapshot, StaffMember, StaffRoster } from "./portal-model";
+import type { OwnerDirectory, PortalSnapshot, StaffMember, StaffRoster } from "./portal-model";
 
 const uuid = z.string().uuid();
 const stamp = z.string().datetime({ offset: true });
@@ -78,3 +78,19 @@ export const runMemberStaffCommand = createServerFn({ method: "POST" })
   });
 
 export type { Command };
+
+export const getOwnerDirectory = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({ search: z.string().trim().max(100), offset: z.number().int().nonnegative().max(1_000_000), teacher: uuid.nullable() }).strict())
+  .handler(({ data, context }) => request<OwnerDirectory>(context.supabase, "member_portal_owner_directory", {
+    p_search: data.search, p_offset: data.offset, p_teacher: data.teacher,
+  }));
+
+export const updateTeacherTraining = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({ teacher: uuid, step: z.enum(["orientation", "online_setup", "practice_class"]), done: z.boolean() }).strict())
+  .handler(async ({ data, context }) => {
+    await request<null>(context.supabase, "member_portal_owner_training", {
+      p_teacher: data.teacher, p_step: data.step, p_done: data.done,
+    });
+  });

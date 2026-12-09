@@ -8,9 +8,9 @@ const staffTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 
 const asIso = (value: string) => new Date(value).toISOString();
 const read = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
 
-export function StaffWorkspace() {
+export function StaffWorkspace({ initialMember }: { initialMember?: { id: string; name: string } }) {
   const [roster, setRoster] = useState<StaffRoster>();
-  const [selected, select] = useState("");
+  const [selected, select] = useState(initialMember?.id ?? "");
   const [detail, setDetail] = useState<StaffMember>();
   const [revision, revise] = useState(0);
   const [message, setMessage] = useState("");
@@ -105,7 +105,7 @@ export function StaffWorkspace() {
           {!roster.teachers.length && <p className="mt-3 text-sm text-muted-foreground">Add verified teacher accounts before linking members.</p>}
         </section>
         <section className={panel}>
-          <label className="block text-sm font-medium">Choose member<select className={field} value={selected} onChange={e => { setDetail(undefined); select(e.target.value); }}><option value="">Select a member</option>{roster.members.map(m => <option key={m.id} value={m.id}>{m.name} · {m.code}</option>)}</select></label>
+          <label className="block text-sm font-medium">Choose member<select className={field} value={selected} onChange={e => { setDetail(undefined); select(e.target.value); }}><option value="">Select a member</option>{initialMember && !roster.members.some(m => m.id === initialMember.id) && <option value={initialMember.id}>{initialMember.name}</option>}{roster.members.map(m => <option key={m.id} value={m.id}>{m.name} · {m.code}</option>)}</select></label>
           {selected && !detail && <p className="mt-3 text-sm text-muted-foreground" role="status">Loading member…</p>}
         </section>
         {selected && detail && <div key={selected} className="grid gap-5 xl:grid-cols-2">
@@ -140,7 +140,7 @@ export function StaffWorkspace() {
               {detail.sessions.map(s => <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="text-sm"><p>{s.kind === "demo" ? "Demo" : "Package session"} · {s.status === "cancelled_eligible" ? "Cancelled" : s.status}</p><p className="text-muted-foreground">{sessionDate(s.startsAt, timezone)} · {s.teacher ?? "Teacher unassigned"}</p></div>
                 {s.status === "booked" && <div className="flex flex-wrap gap-2">
-                  {Date.parse(s.startsAt) <= Date.now() && <button disabled={locked} className={secondary} onClick={() => void apply({ action: "settle", booking: s.id, outcome: "completed" })}>Mark completed</button>}
+                  {Date.parse(s.startsAt) + s.duration * 60_000 <= Date.now() && <button disabled={locked} className={secondary} onClick={() => void apply({ action: "settle", booking: s.id, outcome: "completed" })}>Mark completed</button>}
                   <button disabled={locked} className={secondary} onClick={() => { if (window.confirm("Cancel this portal session and release its reserved credit?")) void apply({ action: "settle", booking: s.id, outcome: "cancelled" }); }}>Cancel session</button>
                 </div>}
               </li>)}

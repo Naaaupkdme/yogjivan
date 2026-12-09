@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { LogOut, Mail, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMemberPortal } from "@/lib/member/portal.functions";
 import type { PortalSnapshot } from "@/lib/member/portal-model";
 import { MemberDashboard, field, panel, primary, secondary } from "@/lib/member/portal-view";
+import { OwnerWorkspace } from "@/lib/member/owner-view";
 import { StaffWorkspace } from "@/lib/member/staff-view";
 
 export const Route = createFileRoute("/member")({
@@ -51,7 +52,7 @@ function MemberPortal() {
           : error === userId ? <div className={panel}><p role="alert">Could not open the portal. Check your connection and try again.</p><button className={secondary + " mt-4"} onClick={() => retryLoad(v => v + 1)}>Retry</button></div>
           : result?.user !== userId ? <p role="status">Loading your member portal…</p>
           : !result.value ? <div className={panel + " max-w-xl"}><h1 className="font-display text-3xl">Your account is signed in</h1><p className="mt-2 text-muted-foreground">Ask Yog Jivan to link your membership to this email.</p><a className={primary + " mt-4"} href="mailto:hello@yogjivan.com">Contact Yog Jivan</a></div>
-          : result.value.role === "staff" || result.value.role === "admin" ? <StaffVerification key={userId} />
+          : result.value.role === "staff" || result.value.role === "admin" ? <StaffVerification key={userId} identity={result.value} />
           : <MemberDashboard value={result.value} />}
       </main>
     </div>
@@ -85,9 +86,9 @@ function PortalSignIn() {
       <p className="mt-2 text-sm text-muted-foreground">Use the email already linked to your Yog Jivan membership.</p>
       <form className="mt-5 space-y-4" onSubmit={emailLink}>
         <label className="block text-sm">Email<input className={field} name="email" type="email" required autoComplete="email" maxLength={254} /></label>
-        <button className={primary + " w-full"} type="submit" disabled={busy}>{busy ? "Requesting link…" : "Email me a sign-in link"}</button>
+        <button className={primary + " w-full"} type="submit" disabled={busy}><Mail aria-hidden="true" size={17} /> {busy ? "Please wait…" : "Email me a sign-in link"}</button>
       </form>
-      <button className={secondary + " mt-3 w-full"} type="button" disabled={busy} onClick={async () => {
+      <button className="mt-3 flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#747775] bg-white px-3 text-sm font-medium text-[#1f1f1f] hover:bg-[#f8faff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-60" type="button" disabled={busy} onClick={async () => {
         setBusy(true);
         try {
           const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL("/member", window.location.origin).href } });
@@ -97,14 +98,14 @@ function PortalSignIn() {
         } finally {
           setBusy(false);
         }
-      }}>Continue with Google</button>
+      }}><img src="/google-signin-g.png" width={18} height={18} alt="" /> Continue with Google</button>
       {message && <p className="mt-4 text-sm text-muted-foreground" role="status">{message}</p>}
       <a className="mt-4 inline-flex min-h-11 items-center text-sm text-gold underline underline-offset-4" href="/auth?next=%2Fmember">Sign in with password</a>
     </section>
   );
 }
 
-function StaffVerification() {
+function StaffVerification({ identity }: { identity: PortalSnapshot }) {
   const [ready, setReady] = useState<boolean>();
   const [factor, setFactor] = useState<string | null>(null);
   const [setup, setSetup] = useState<{ qr: string; secret: string } | null>(null);
@@ -136,7 +137,7 @@ function StaffVerification() {
     finally { busy.current = false; setWorking(false); }
   }
 
-  if (ready) return <StaffWorkspace />;
+  if (ready) return identity.role === "admin" ? <OwnerWorkspace name={identity.name} timezone={identity.timezone} /> : <StaffWorkspace />;
   return (
     <section className={panel + " max-w-md"}>
       <h1 className="font-display text-3xl">Verify team access</h1>
