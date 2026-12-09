@@ -9,7 +9,7 @@ import { OwnerWorkspace } from "@/lib/member/owner-view";
 import { StaffWorkspace } from "@/lib/member/staff-view";
 
 export const Route = createFileRoute("/member")({
-  ssr: false,
+  ssr: "data-only",
   headers: () => ({ "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" }),
   head: () => ({ meta: [{ title: "Member portal | Yog Jivan" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: MemberPortal,

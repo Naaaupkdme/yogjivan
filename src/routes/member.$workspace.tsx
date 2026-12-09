@@ -5,7 +5,7 @@ const isWorkspace = (value: string): value is keyof typeof workspaceLabels =>
   Object.prototype.hasOwnProperty.call(workspaceLabels, value);
 
 export const Route = createFileRoute("/member/$workspace")({
-  ssr: false,
+  ssr: "data-only",
   beforeLoad: ({ params }) => { if (!isWorkspace(params.workspace)) throw notFound(); },
   headers: () => ({ "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" }),
   head: ({ params }) => ({
