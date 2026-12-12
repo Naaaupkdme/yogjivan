@@ -33,8 +33,8 @@ import {
 } from "lucide-react";
 
 const CANONICAL = "https://www.yogjivan.com/online-yoga-classes";
-const ONLINE_TITLE = `Live Online Yoga Classes — Max ${ONLINE_CLASS.maxGroupSize} Students, Live Video | Yog Jivan`;
-const ONLINE_DESC = `Live interactive yoga with real-time posture correction — live, not pre-recorded. Groups capped at ${ONLINE_CLASS.maxGroupSize} students, ${ONLINE_CLASS.durationMinutes} minutes. Enquire for schedules and trial access.`;
+const ONLINE_TITLE = "Live Online Yoga Classes in Small Groups | Yog Jivan";
+const ONLINE_DESC = `Join ${ONLINE_CLASS.durationMinutes}-minute live online yoga classes with up to ${ONLINE_CLASS.maxGroupSize} students and real-time posture feedback. Ask about class times and your first class.`;
 const WA = waHref("group");
 const ENQUIRY_ANCHOR = "start-live-online-yoga";
 
@@ -338,20 +338,28 @@ function OnlineYogaClassesPage() {
     <>
       <PageHero
         eyebrow="Live online yoga"
-        title="Live online yoga classes,"
-        accent="taught by one teacher."
+        title="Live online yoga classes"
+        accent="in small groups"
         sub={`Small groups of no more than ${ONLINE_CLASS.maxGroupSize}, ${ONLINE_CLASS.durationMinutes} minutes, live on camera with ${TEACHER.name} — so your posture is corrected as you move.`}
         image={masterImages.meditationPortrait}
       >
         <div className="flex flex-wrap gap-3">
-          <Link to="/contact" hash="consultation" className="btn-gold">
-            <Sparkles className="h-4 w-4" /> {TRIAL.ctaLabel}
-          </Link>
+          <a href={`#${ENQUIRY_ANCHOR}`} data-cta-location="online_group_hero_enquiry" className="btn-gold">
+            <Sparkles className="h-4 w-4" aria-hidden="true" /> Ask about class times
+          </a>
           <a href={WA} target="_blank" rel="noopener noreferrer" className="btn-ghost-gold">
             <MessageCircle className="h-4 w-4 text-[#25D366]" /> WhatsApp us
           </a>
         </div>
       </PageHero>
+
+      <section className="section-tight scroll-mt-24" id={ENQUIRY_ANCHOR} tabIndex={-1} aria-labelledby="quick-enquiry-heading">
+        <div className="container-luxe">
+          <div className="mx-auto max-w-3xl">
+            <QuickEnquiryForm />
+          </div>
+        </div>
+      </section>
 
       {/* Decision fork — live group vs private 1-on-1 */}
       <section className="section-tight">
@@ -370,9 +378,9 @@ function OnlineYogaClassesPage() {
                 {ONLINE_CLASS.maxGroupSize} students, on a fixed schedule, with corrections called
                 out by name. Best if you want steady practice at a set time and a lower monthly cost.
               </p>
-              <Link to="/contact" hash="consultation" className="btn-gold mt-6">
-                <Sparkles className="h-4 w-4" /> {TRIAL.ctaLabel}
-              </Link>
+              <a href={`#${ENQUIRY_ANCHOR}`} data-cta-location="online_group_comparison_enquiry" className="btn-gold mt-6">
+                <Sparkles className="h-4 w-4" aria-hidden="true" /> Ask about your first class
+              </a>
             </div>
             <div className="glass-luxe rounded-[1.75rem] p-6 md:p-8">
               <UserRound className="h-5 w-5 text-[color:var(--gold)]" />
@@ -507,15 +515,6 @@ function OnlineYogaClassesPage() {
                 </p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Inline enquiry — no redirect, so the visitor never leaves the page */}
-      <section className="section-tight" id={ENQUIRY_ANCHOR} style={{ scrollMarginTop: "6rem" }}>
-        <div className="container-luxe">
-          <div className="mx-auto max-w-3xl">
-            <QuickEnquiryForm />
           </div>
         </div>
       </section>

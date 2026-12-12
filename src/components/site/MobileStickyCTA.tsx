@@ -1,13 +1,11 @@
 import { Sparkles, MessageCircle, ArrowDown, Clock, Phone, CalendarDays } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { SOCIAL } from "@/lib/social";
 import { CONTACT } from "@/lib/facts/contact";
 import { ZaloIcon } from "@/components/icons/ZaloIcon";
 import { VI_LABELS } from "@/lib/local-contact";
 import { isViPath } from "@/lib/locale-routes";
 import {
   PRIVATE_ROUTE,
-  scrollToEnquiry,
   scrollToSection,
   useEnquiryInView,
   useMobileStickySuppressed,
@@ -43,6 +41,7 @@ function viSecondary(clean: string) {
 }
 
 const PAGE_PRIMARY_CTA: Record<string, { targetId: string; label: string }> = {
+  "/online-yoga-classes": { targetId: "start-live-online-yoga", label: "Ask Class Times" },
   "/private-online-yoga": { targetId: "private-enquiry", label: "Enquire Now" },
   "/online-couples-yoga": { targetId: "shared-enquiry-form", label: "Enquire for Two" },
   "/online-family-yoga": { targetId: "plan-session", label: "Plan Family Session" },
@@ -54,6 +53,7 @@ export function MobileStickyCTA() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const clean = pathname.replace(/\/+$/, "") || "/";
   const isVi = isViPath(clean);
+  const isHome = clean === "/";
   const suppressed = useMobileStickySuppressed(clean);
 
   // Step aside whenever any inline enquiry/consultation form is on screen, a
@@ -129,16 +129,14 @@ export function MobileStickyCTA() {
             <ArrowDown className="h-3.5 w-3.5 shrink-0" /> {PAGE_PRIMARY_CTA[clean].label}
           </button>
         ) : (
-          // Route to the consultation form on /contact — a bare "#consultation"
-          // hash is a dead link on pages that do not host that section.
           <Link
-            to="/contact"
-            hash="consultation"
-            data-cta-location="mobile_consultation"
-            aria-label="Book a free trial yoga session"
+            to={isHome ? PRIVATE_ROUTE : "/contact"}
+            hash={isHome ? "private-enquiry" : "consultation"}
+            data-cta-location={isHome ? "home_mobile_private_demo" : "mobile_consultation"}
+            aria-label={isHome ? "Request a free private yoga demo" : "Book a free trial yoga session"}
             className={BTN}
           >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" /> Book Free Trial
+            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {isHome ? "Free Private Demo" : "Book Free Trial"}
           </Link>
         )}
         <a

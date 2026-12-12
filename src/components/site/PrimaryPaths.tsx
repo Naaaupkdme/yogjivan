@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, User, Users, MapPin, Heart, Home, Briefcase, Baby } from "lucide-react";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
+import { TEACHER } from "@/lib/facts/teacher";
 import { STUDIO_HOURS } from "@/lib/facts/locations";
 
 /**
@@ -33,7 +34,7 @@ export function PrimaryPaths() {
             className="glass-luxe group relative flex flex-col rounded-[1.75rem] border border-[color:var(--gold)]/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))] p-6 transition-transform hover:-translate-y-1"
           >
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[color:var(--gold)]/40 px-3 py-1 text-[0.62rem] uppercase tracking-[0.24em] text-[color:var(--gold)]">
-              <User className="h-3.5 w-3.5" /> Flagship
+              <User className="h-3.5 w-3.5" /> One-to-one
             </span>
             <h3 className="mt-4 font-display text-xl leading-tight">Private 1-on-1 Online Yoga</h3>
             <p className="mt-3 text-sm leading-relaxed text-foreground/85">
@@ -45,17 +46,16 @@ export function PrimaryPaths() {
 
           <Link to="/online-yoga-classes" data-cta-location="home_path_online_group" className={card}>
             <Users className="h-5 w-5 text-[color:var(--gold)]" />
-            <h3 className="mt-4 font-display text-xl leading-tight">Live Small-Group Classes</h3>
+            <h3 className="mt-4 font-display text-xl leading-tight">Live Online Group Yoga</h3>
             <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-              Master Anil-led classes on video, max {ONLINE_CLASS.maxGroupSize} students, {ONLINE_CLASS.durationMinutes} minutes,
-              in English, Vietnamese and Hindi.
+              {ONLINE_CLASS.durationMinutes}-minute video classes with {TEACHER.name}, with up to {ONLINE_CLASS.maxGroupSize} students and live feedback.
             </p>
             <span className={more}>See group classes <ArrowRight className="h-3.5 w-3.5" /></span>
           </Link>
 
           <Link to="/online-couples-yoga" data-cta-location="home_path_couples" className={card}>
             <Heart className="h-5 w-5 text-[color:var(--gold)]" />
-            <h3 className="mt-4 font-display text-xl leading-tight">Online Yoga for Two</h3>
+            <h3 className="mt-4 font-display text-xl leading-tight">Online Couples Yoga</h3>
             <p className="mt-3 text-sm leading-relaxed text-foreground/80">
               One private live session for two adults — partners, friends or family — sharing one teacher.
             </p>

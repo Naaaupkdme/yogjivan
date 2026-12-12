@@ -7,6 +7,7 @@ import { isViPath } from "@/lib/locale-routes";
 const HIDDEN_ON = [
   "/book-online-yoga",
   "/contact",
+  "/online-yoga-classes",
   "/corporate",
   "/school-yoga",
   "/online-couples-yoga",
@@ -17,6 +18,7 @@ export function FloatingConsultationCTA() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const clean = pathname.replace(/\/+$/, "") || "/";
   const isPrivate = clean === PRIVATE_ROUTE;
+  const isHome = clean === "/";
   const enquiryInView = useEnquiryInView(clean);
 
   if (HIDDEN_ON.includes(clean)) return null;
@@ -51,16 +53,16 @@ export function FloatingConsultationCTA() {
 
   return (
     <Link
-      to="/contact"
-      hash="consultation"
+      to={isHome ? PRIVATE_ROUTE : "/contact"}
+      hash={isHome ? "private-enquiry" : "consultation"}
       data-floating-cta
-      data-cta-location="floating_consultation"
-      aria-label="Open personal consultation form"
+      data-cta-location={isHome ? "home_desktop_private_demo" : "floating_consultation"}
+      aria-label={isHome ? "Request a free private yoga demo" : "Open personal consultation form"}
       className={cls}
       style={style}
     >
-      <Sparkles className="h-3.5 w-3.5" />
-      Personal Consultation
+      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+      {isHome ? "Free Private Demo" : "Personal Consultation"}
     </Link>
   );
 }
