@@ -39,7 +39,7 @@ import liveGuidanceFloor from "@/assets/paid/live-guidance-floor.webp.asset.json
 
 const PT_TITLE = "Private Online Yoga Classes, 1-to-1 | Yog Jivan";
 const PT_DESC =
-  "Private 1-on-1 online yoga with a certified Yog Jivan teacher: level assessment, live corrections and a personal practice plan. Request a free 60-minute private yoga demo; private packages available.";
+  "Practise live one-to-one with a Yog Jivan teacher. Get real-time feedback and a plan for your level. Request a free 60-minute private yoga demo.";
 const PT_URL = "https://www.yogjivan.com/private-online-yoga";
 
 /** AEO/GEO direct-answer capsule. Fact-first and chunkable. */
@@ -497,21 +497,6 @@ function PrivateYogaPage() {
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-4">
           <a
-            href="#private-plans"
-            onClick={(e) => {
-              const el = document.getElementById("private-plans");
-              if (el) {
-                e.preventDefault();
-                el.scrollIntoView({ behavior: scrollBehavior() });
-                window.history.pushState(null, "", "#private-plans");
-              }
-            }}
-            data-cta-location="private_yoga_hero"
-            className="btn-gold"
-          >
-            Compare private yoga packages
-          </a>
-          <a
             href="#private-enquiry"
             onClick={(e) => {
               setRequestIntent("demo");
@@ -522,13 +507,28 @@ function PrivateYogaPage() {
                 el.scrollIntoView({ behavior: scrollBehavior() });
                 window.history.pushState(null, "", "#private-enquiry");
                 const nameInput = document.getElementById("pv-name") as HTMLInputElement | null;
-                nameInput?.focus();
+                nameInput?.focus({ preventScroll: true });
+              }
+            }}
+            data-cta-location="private_yoga_hero"
+            className="btn-gold"
+          >
+            Request a free 60-minute demo
+          </a>
+          <a
+            href="#private-plans"
+            onClick={(e) => {
+              const el = document.getElementById("private-plans");
+              if (el) {
+                e.preventDefault();
+                el.scrollIntoView({ behavior: scrollBehavior() });
+                window.history.pushState(null, "", "#private-plans");
               }
             }}
             data-cta-location="private_yoga_hero"
             className="btn-ghost-gold"
           >
-            Request a free 60-minute private yoga demo
+            Compare private yoga packages
           </a>
           <a
             href={waHref("private")}

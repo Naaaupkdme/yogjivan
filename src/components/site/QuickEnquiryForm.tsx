@@ -111,7 +111,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full border-2 border-emerald-400/60 bg-emerald-400/10">
           <Check className="h-7 w-7 text-emerald-300" />
         </div>
-        <h2 className="mt-5 font-display text-2xl leading-tight sm:text-3xl">Request received.</h2>
+        <h2 id={`${id}-heading`} className="mt-5 font-display text-2xl leading-tight sm:text-3xl">Request received.</h2>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
           Our team will message you on WhatsApp with the next available class times. You can also
           start the conversation right now.
@@ -139,11 +139,11 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
       noValidate
     >
       <LeadGuardFields />
-      <h2 className="font-display text-2xl leading-tight sm:text-3xl">
+      <h2 id={`${id}-heading`} className="font-display text-2xl leading-tight sm:text-3xl">
         Ask about your first live class
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Two details are enough. {TRIAL.summary} We reply on WhatsApp with the next available times.
+        {TRIAL.summary} Send your name and WhatsApp number and we’ll reply with the next available times.
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">

@@ -78,7 +78,7 @@ const copy: Record<Lang, Copy> = {
     hero: {
       eyebrow: "Authentic Indian Yoga · Live Online Worldwide",
       title: ["Live Online Yoga,", "Wherever You Are"],
-      sub: "Practise live from home with a Yog Jivan teacher. Choose private 1-on-1, a small group, sessions for two, or family yoga.",
+      sub: "Practise live from home with a teacher who can see you and guide you in real time. Choose private, small-group, couples or family yoga.",
       primary: "Request a Free Private Demo",
       secondary: "WhatsApp Us",
       online: "Explore Online Classes",
