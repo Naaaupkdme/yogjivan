@@ -341,7 +341,11 @@ function OnlineYogaClassesPage() {
         title="Live online yoga classes"
         accent="in small groups"
         sub={`Small groups of no more than ${ONLINE_CLASS.maxGroupSize}, ${ONLINE_CLASS.durationMinutes} minutes, live on camera with ${TEACHER.name} — so your posture is corrected as you move.`}
-        image={masterImages.meditationPortrait}
+        image="/assets/preview/master-anil-profile.webp"
+        imageWidth={768}
+        imageHeight={960}
+        imagePosition="object-[center_35%]"
+        imageAlt={`${TEACHER.name}, live online group yoga teacher`}
       >
         <div className="flex flex-wrap gap-3">
           <a href={`#${ENQUIRY_ANCHOR}`} data-cta-location="online_group_hero_enquiry" className="btn-gold">

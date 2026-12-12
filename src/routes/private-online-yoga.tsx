@@ -485,17 +485,13 @@ function PrivateYogaPage() {
       <PageHero
         eyebrow="Private Online Yoga · 1-on-1 Sessions"
         title="Private Online Yoga Classes, One-to-One"
-        sub="Live, 60-minute one-to-one yoga sessions online, just you and a Yog Jivan teacher. Your teacher watches your movement on video, offers cues and simpler or stronger options as you go, and shapes each private session around your level and goals."
+        sub="Practise live for 60 minutes with a Yog Jivan teacher. Get real-time feedback and movement options matched to your level and goals."
         image768="/assets/hero/private-online-yoga-live-1to1-768.webp"
         image1400="/assets/hero/private-online-yoga-live-1to1-1440.webp"
         frame16x9
         imageAlt="Illustrative image: a woman seated cross-legged on a yoga mat at home, following a teacher on a laptop during a live private online yoga session"
       >
-        <HeroOfferStrip variant="private" />
-        <p className="mt-3 text-xs font-semibold text-foreground/90">
-          Every session is led by an experienced, certified Yog Jivan yoga teacher.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <a
             href="#private-enquiry"
             onClick={(e) => {
@@ -540,6 +536,12 @@ function PrivateYogaPage() {
             Check times on WhatsApp →
           </a>
         </div>
+        <div className="mt-5">
+          <HeroOfferStrip variant="private" />
+        </div>
+        <p className="mt-3 text-xs font-semibold text-foreground/90">
+          Every session is led by an experienced, certified Yog Jivan yoga teacher.
+        </p>
         <dl className="mt-8 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
           {TRUST_STRIP.map((m) => (
             <div key={m.l} className="glass-soft rounded-2xl px-4 py-3.5">
