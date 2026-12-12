@@ -1,4 +1,3 @@
-import { PUBLIC_TRUST } from "@/lib/facts/trust";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { LANG_STORAGE_KEY, langForPath, preferredLocaleRedirect } from "@/lib/locale-routes";
@@ -25,7 +24,7 @@ type Copy = {
     primary: string;
     secondary: string;
     online: string;
-    trust: string[];
+    confirmation: string;
   };
   story: {
     eyebrow: string;
@@ -76,19 +75,13 @@ const copy: Record<Lang, Copy> = {
       freeTrial: "Free Trial",
     },
     hero: {
-      eyebrow: "Authentic Indian Yoga · Live Online Worldwide",
-      title: ["Live Online Yoga,", "Wherever You Are"],
-      sub: "Practise live from home with a teacher who can see you and guide you in real time. Choose private, small-group, couples or family yoga.",
-      primary: "Request a Free Private Demo",
-      secondary: "WhatsApp Us",
+      eyebrow: "Yog Jivan",
+      title: ["Live Online Yoga", "With a Teacher"],
+      sub: "Practise from home with real-time guidance. Choose private, small-group, couples or family yoga.",
+      primary: "Request a Free 60-Minute Demo",
+      secondary: "Ask us on WhatsApp",
       online: "Explore Online Classes",
-      trust: [
-        `${PUBLIC_TRUST.yearsTeaching} Years Experience`,
-        `${PUBLIC_TRUST.studentsTaught} Students Guided`,
-        `Students from ${PUBLIC_TRUST.countries} Countries`,
-        "Classical Indian Yoga Tradition",
-        "Founder & Lead Yoga Teacher",
-      ],
+      confirmation: "One-to-one demo. We’ll contact you to confirm a time.",
     },
     story: {
       eyebrow: "Founder journey",
@@ -137,13 +130,13 @@ const copy: Record<Lang, Copy> = {
       freeTrial: "Học thử",
     },
     hero: {
-      eyebrow: "Yoga Ấn Độ chính thống · Trực tuyến toàn cầu",
+      eyebrow: "Yog Jivan",
       title: ["Lớp yoga trực tuyến", "với giáo viên"],
       sub: "Tập trực tiếp tại nhà cùng giáo viên Yog Jivan. Chọn yoga 1 kèm 1, lớp nhóm nhỏ, buổi tập cho hai người hoặc yoga gia đình.",
       primary: "Đăng ký buổi tập thử 1 kèm 1 miễn phí",
       secondary: "Nhắn WhatsApp",
       online: "Xem các hình thức online",
-      trust: ["12+ năm tinh hoa", "10.000+ học viên đã được hướng dẫn", "20+ quốc gia"],
+      confirmation: "Chúng tôi sẽ liên hệ để xác nhận lịch tập thử.",
     },
     story: {
       eyebrow: "Hành trình người sáng lập",
