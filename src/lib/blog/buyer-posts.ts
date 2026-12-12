@@ -1,8 +1,11 @@
 // Buyer-intent articles: written for people actively comparing and ready to
 // enquire. Facts only — pricing comes from the confirmed membership tiers,
 // published private online pricing is sourced from the shared pricing facts.
-import { PRIVATE_ONLINE_SINGLE_SUMMARY } from "@/lib/facts/pricing";
+import { formatUSD, ONLINE_PLANS, perMonth, PRIVATE_ONLINE_SINGLE_SUMMARY } from "@/lib/facts/pricing";
+import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import type { BlogPost } from "@/lib/blog/types";
+
+const groupEntryPrice = `US${formatUSD(ONLINE_PLANS[0].priceUSD)} for ${ONLINE_PLANS[0].label.toLowerCase()}`;
 
 export const BUYER_POSTS: BlogPost[] = [
   {
@@ -11,39 +14,37 @@ export const BUYER_POSTS: BlogPost[] = [
     cluster: "online",
     primaryKeyword: "online yoga classes cost",
     title: "How much do live online yoga classes cost? A clear price breakdown",
-    seoTitle: "How Much Do Live Online Yoga Classes Cost? (2026 Prices)",
+    seoTitle: "How Much Do Live Online Yoga Classes Cost?",
     excerpt:
       `Compare monthly group membership prices with the cost of 1-on-1 yoga. ${PRIVATE_ONLINE_SINGLE_SUMMARY}`,
     metaDescription:
       `See monthly group membership prices and what each class includes. ${PRIVATE_ONLINE_SINGLE_SUMMARY}`,
     read: "6 min",
     date: "2026-09-26",
-    updated: "2026-12-08",
+    updated: "2026-12-13",
     keyTakeaways: [
-      "Yog Jivan live online memberships are $36 for one month or $300 total for 12 months.",
+      `Yog Jivan live online group membership starts at ${groupEntryPrice}.`,
       "Every membership includes live 60-minute classes with a maximum of eight students and real-time correction.",
       PRIVATE_ONLINE_SINGLE_SUMMARY,
     ],
     body: [
       { type: "p", text: "Most people comparing online yoga are really comparing two different products: a video library you watch alone, and a live class where a teacher can see you and correct you. The prices below are for live classes with a real teacher on screen, which is the only format Yog Jivan teaches online." },
       { type: "h2", text: "Live online membership prices" },
-      { type: "ul", items: [
-        "1 month — $36",
-        "3 months — $99 (about $33 per month)",
-        "6 months — $180 (about $30 per month)",
-        "12 months — $300 total",
-      ]},
-      { type: "p", text: "Prices are in USD. Longer memberships cost less per month because they reflect a commitment to a regular weekly rhythm, which is also what makes practice work." },
+      { type: "ul", items: ONLINE_PLANS.map((plan) => {
+        const total = `${plan.label}: US${formatUSD(plan.priceUSD)} total`;
+        return plan.months === 1 ? total : `${total} (US${formatUSD(perMonth(plan))} per month equivalent)`;
+      }) },
+      { type: "p", text: "All figures are in US dollars. Compare the full amount due and the number of classes you can attend. See the [live group membership details](/online-yoga-classes#pricing) before choosing." },
       { type: "h2", text: "What the price includes" },
       { type: "ul", items: [
-        "Live 60-minute classes on Zoom, never pre-recorded.",
+        `Live ${ONLINE_CLASS.durationMinutes}-minute classes on ${ONLINE_CLASS.platform}.`,
         "A maximum of eight students per class, so the teacher can see and correct each person.",
         "Teaching in English, Vietnamese and Hindi.",
         "A catch-up recording available to members for 48 hours if you miss a class.",
         "A short 15-minute onboarding and practice-safety conversation before your first class.",
       ]},
       { type: "h2", text: "What does a private online session cost?" },
-      { type: "p", text: "Yog Jivan prices private online yoga in USD per package. Choose 12, 20 or 24 live 60-minute one-to-one sessions, or ask for a custom plan. The plans below the private class introduction show the current totals and any offer deadline. You can request a free 60-minute private demo, and the team confirms the time with you." },
+      { type: "p", text: "Yog Jivan prices private online yoga in USD per package. Choose 12, 20 or 24 live 60-minute one-to-one sessions, or ask for a custom plan. The [private yoga plans](/private-online-yoga#private-plans) show current totals and any offer deadline. You can [request a free 60-minute private demo](/private-online-yoga#private-enquiry), and the team confirms the time with you." },
       { type: "h2", text: "Is live online yoga worth it compared with free videos?" },
       { type: "p", text: "Free videos are excellent for following along when you already know the postures. What they cannot do is tell you that your knee is tracking inward, that your lower back is compensating, or that a posture should be modified for you today. A live class is the paid part of that difference. If you practise mainly for relaxation and already move well, free video may be enough; if you want your alignment watched and adjusted, a live class is the reason to pay." },
       { type: "h2", text: "How to work out your real cost" },
@@ -56,7 +57,7 @@ export const BUYER_POSTS: BlogPost[] = [
       { label: "Live online yoga vs YouTube", to: "/blog/live-online-yoga-vs-youtube" },
     ],
     faqs: [
-      { q: "How much does a live online yoga class cost?", a: "Yog Jivan live online memberships are $36 for one month. The 12-month plan costs $300 total. All plans include live 60-minute classes capped at eight students." },
+      { q: "How much does a live online yoga class cost?", a: `Live online group membership starts at ${groupEntryPrice}. Classes last ${ONLINE_CLASS.durationMinutes} minutes and are capped at ${ONLINE_CLASS.maxGroupSize} students.` },
       { q: "Do you charge for a trial class?", a: "New students start with our introductory offer for the live online group classes. Message us and we will arrange it." },
       { q: "How much is a private 1-on-1 online yoga session?", a: PRIVATE_ONLINE_SINGLE_SUMMARY },
       { q: "Are there refunds?", a: "Memberships are generally non-refundable once activated or after the first class is used, with exceptions for duplicate payment, cancellation by Yog Jivan, service failure and your rights under applicable consumer law." },

@@ -102,6 +102,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       "What live online yoga guidance can and cannot see: camera placement, verbal cueing, the limits of a screen view, and when in-person or clinical support is appropriate.",
     read: "7 min",
     date: PUB_DATE,
+    updated: "2026-12-13",
     keyTakeaways: [
       "A live teacher can observe many visible aspects of your movement when the camera is placed well.",
       "An online view has limits and is not equivalent to in-person, hands-on assessment.",
@@ -128,6 +129,8 @@ export const PRIVATE_POSTS: BlogPost[] = [
       ]},
       { type: "h2", text: "How verbal guidance works" },
       { type: "p", text: "A hands-on adjustment moves you into a shape. A precise verbal cue asks you to find it yourself, which is what you are doing when you practise alone. Our live group classes are capped at eight students so there is time for named, individual cueing, and a private session gives you the whole hour." },
+      { type: "h2", text: "What to check in a first live session" },
+      { type: "p", text: "Ask your teacher to confirm they can see your whole body in a seated and a standing position. During a simple movement, listen for a specific cue you can try and ask for another option if it does not feel comfortable. Use the [camera setup checklist](/blog/online-yoga-camera-setup#student-camera-check) before class, or [request a private demo](/private-online-yoga#private-enquiry) to try the format." },
       { type: "h2", text: "When in-person or clinical support is more appropriate" },
       { type: "p", text: "If you need hands-on assistance, clinical rehabilitation or a medical assessment, please follow your clinician's advice — appropriate in-person or clinical support may serve you better than an online session. If that comes up in the onboarding conversation, we will say so rather than simply take a booking." },
     ],
@@ -138,7 +141,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
     ],
     faqs: [
       { q: "Is online guidance the same as in-person teaching?", a: "No. A live teacher can observe a lot on screen, but an online view has limits and cannot replace hands-on or clinical assessment." },
-      { q: "Does the teacher watch me the whole class?", a: "In a private session, yes. In live group classes the cap of eight students means there is time to see and cue students individually." },
+      { q: "Does the teacher watch me the whole class?", a: "A private teacher can focus on you and give individual cues throughout your session. Group classes are capped at eight students so the teacher can give individual feedback as the class moves." },
       { q: "What if my internet drops?", a: "Tell us and we will arrange how to continue. Recordings of missed live group classes are available to members for 48 hours." },
     ],
     cta: PRIVATE_CTA,

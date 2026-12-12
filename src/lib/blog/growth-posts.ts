@@ -135,20 +135,23 @@ export const GROWTH_POSTS: BlogPost[] = [
     cluster: "online",
     primaryKeyword: "first live online yoga class",
     title: "What happens in your first live online yoga class?",
-    seoTitle: "Your First Live Online Yoga Class",
+    seoTitle: "Your First Live Online Yoga Class for Beginners",
     excerpt:
       "From the 15-minute onboarding conversation to the 60-minute class itself — exactly what to expect before, during and after your first live online session.",
     metaDescription:
       "A step-by-step walkthrough of your first live online yoga class with Yog Jivan: onboarding, setup, camera, the 60-minute class, languages and catch-up.",
     read: "8 min",
     date: "2026-08-06",
+    updated: "2026-12-13",
     keyTakeaways: [
       "A short 15-minute onboarding and practice-safety conversation comes first.",
       "Classes are 60 minutes with a maximum of eight students and real-time verbal guidance.",
       "Members can catch up on a missed class recording for 48 hours.",
     ],
     body: [
-      { type: "p", text: "Your first live online class with Yog Jivan starts before the class itself. There is a short 15-minute onboarding and practice-safety conversation, then a 60-minute live session with a maximum of eight students. Here is the full sequence so nothing is a surprise." },
+      { type: "p", text: "Your first live online class with Yog Jivan starts before the class itself. There is a short 15-minute onboarding and practice-safety conversation, then a 60-minute live session with a maximum of eight students. If you are completely new to yoga, tell the team when you enquire. You can start with a scheduled small group or [request a free private demo](/private-online-yoga#private-enquiry) for one-to-one guidance." },
+      { type: "h2", text: "How to find a class time that fits" },
+      { type: "p", text: "Group classes run at fixed times. Share your city or time zone and which days you can attend when you [ask about class times](/online-yoga-classes#start-live-online-yoga). The team can confirm the next available options in your local time before you commit to a membership." },
       { type: "h2", text: "Step 1 — the 15-minute onboarding conversation" },
       { type: "p", text: "This is a short conversation, not a sales call. We ask about your practice experience, current activity, any relevant injuries or limitations, and what you want from the class. It also gives us a chance to check your setup and answer questions. If your situation needs medical clearance first, we will say so." },
       { type: "h2", text: "Step 2 — setting up your space" },
@@ -182,10 +185,10 @@ export const GROWTH_POSTS: BlogPost[] = [
       { q: "Which languages are classes taught in?", a: "English, Vietnamese and Hindi." },
     ],
     cta: {
-      title: "Start with the live online classes",
-      sub: "60 minutes, maximum eight students, real-time guidance from Master Anil.",
-      primary: { label: "Live Online Yoga Classes", to: "/online-yoga-classes" },
-      secondary: { label: "Ask us a question", to: "/contact", hash: "consultation" },
+      title: "Find a time for your first live class",
+      sub: "Share your availability and the team will confirm the options in your time zone.",
+      primary: { label: "Ask about group class times", to: "/online-yoga-classes", hash: "start-live-online-yoga" },
+      secondary: { label: "Request a private demo", to: "/private-online-yoga", hash: "private-enquiry" },
     },
   },
   {
