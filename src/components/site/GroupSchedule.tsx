@@ -96,7 +96,7 @@ export function GroupSchedule() {
     const params = new URLSearchParams(location.search);
     const requestedCity = params.get("city") || "";
     if (citiesByName.includes(requestedCity)) {
-      const batch = slots.find(id => id === params.get("batch"));
+      const batch = slots.find((id) => id === params.get("batch"));
       setCity(requestedCity);
       setSlot(batch ?? recommended(requestedCity)[0] ?? "custom");
     }
@@ -115,74 +115,10 @@ export function GroupSchedule() {
       aria-labelledby="group-heading"
     >
       <div className="container-luxe max-w-6xl">
-        <div id="pricing" className="scroll-mt-28">
-          <span className={gold}>01 / Choose a rhythm</span>
-          <h2 id="group-heading" className={heading}>
-            How often would you like to practise?
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {ONLINE_PLANS.slice(0, 2).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={plan.id === p.id}
-                onClick={() => setPlan(p)}
-                className={style(plan.id === p.id)}
-              >
-                <span className="flex justify-between gap-2 font-display text-2xl">
-                  {p.label}
-                  <span className={gold}>US${p.priceUSD}</span>
-                </span>
-                <span className="mt-2 block">
-                  {groupDescription(p)} · {p.classes / 4} per week
-                </span>
-                <span className={micro}>
-                  {p.classes === 8
-                    ? "Two steady days for a busy week."
-                    : "Eight extra classes for US$10 more."}
-                </span>
-              </button>
-            ))}
-          </div>
-          <details className="mt-3 rounded-2xl border border-white/20 p-4">
-            <summary className="cursor-pointer py-2">
-              Longer Complete plans · 12 weeks, 6 or 12 months
-            </summary>
-            <div className="my-3 grid gap-3 sm:grid-cols-3">
-              {ONLINE_PLANS.slice(2).map((p) => (
-                <button
-                  className={style(plan.id === p.id)}
-                  type="button"
-                  aria-pressed={plan.id === p.id}
-                  key={p.id}
-                  onClick={() => setPlan(p)}
-                >
-                  <span className={"block text-xl " + gold}>US${p.priceUSD} total</span>
-                  {groupDescription(p)}
-                  <span className={"block " + micro}>
-                    {p.weeks} teaching weeks · save US$
-                    {(p.classes / 16) * ONLINE_PLANS[1].priceUSD - p.priceUSD} vs consecutive
-                    16-class packs
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p className={micro}>
-              Four classes per teaching week. First build a routine, then work on control and
-              linking movements over weeks 5–12. Weeks 13–24 explore pace and independent practice.
-              In the second half of the annual plan, revisit the same skills with new sequences and
-              teacher feedback. Confirm breaks, local clock changes and future dates before paying.
-            </p>
-          </details>
-          <p className={"mt-3 " + micro}>
-            Prices per person in USD. One regular group, up to eight people. A request does not
-            reserve a place or take payment.
-          </p>
-        </div>
-        <div className="mt-12 grid items-start gap-8 lg:grid-cols-2">
+        <div className="grid items-start gap-8 lg:grid-cols-2">
           <div id="schedule" className="min-w-0 scroll-mt-28">
-            <span className={gold}>02 / Your local time</span>
-            <h2 className={heading}>
+            <span className={gold}>01 / Your local time</span>
+            <h2 id="group-heading" className={heading}>
               {ended ? "Request the next group" : "Find your January 2027 class"}
             </h2>
             <label className="block">
@@ -273,7 +209,7 @@ export function GroupSchedule() {
                         type="button"
                         key={d}
                         aria-pressed={wanted.includes(d)}
-                        className={style(wanted.includes(d))+" !px-1 !text-center !text-sm"}
+                        className={style(wanted.includes(d)) + " !px-1 !text-center !text-sm"}
                         onClick={() =>
                           setWanted(
                             wanted.includes(d) ? wanted.filter((x) => x !== d) : [...wanted, d],
@@ -284,7 +220,7 @@ export function GroupSchedule() {
                       </button>
                     ))}
                     <button
-                      className={style(wanted.length === 7)+" !px-0 !text-center !text-xs"}
+                      className={style(wanted.length === 7) + " !px-0 !text-center !text-xs"}
                       type="button"
                       aria-pressed={wanted.length === 7}
                       onClick={() => setWanted(wanted.length === 7 ? [] : days)}
@@ -300,6 +236,73 @@ export function GroupSchedule() {
               </div>
             )}
           </div>
+          <div id="pricing" className="scroll-mt-28">
+            <span className={gold}>02 / Choose a rhythm</span>
+            <h2 className={heading}>How often would you like to practise?</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {ONLINE_PLANS.slice(0, 2).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={plan.id === p.id}
+                  onClick={() => setPlan(p)}
+                  className={style(plan.id === p.id)}
+                >
+                  <span className="flex justify-between gap-2 font-display text-xl sm:text-2xl lg:text-xl">
+                    {p.label}
+                    <span className={gold}>US${p.priceUSD}</span>
+                  </span>
+                  <span className="mt-2 block">
+                    {groupDescription(p)} · {p.classes / 4} per week
+                    <br />
+                    US${(p.priceUSD / p.classes).toFixed(2)} per class
+                  </span>
+                  <span className={micro}>
+                    {p.classes === 8
+                      ? "Two steady days for a busy week."
+                      : "Eight extra classes for US$10 more."}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <details className="mt-3 rounded-2xl border border-white/20 p-4">
+              <summary className="cursor-pointer py-2">
+                Longer Complete plans · 12 weeks, 6 or 12 months
+              </summary>
+              <div className="my-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                {ONLINE_PLANS.slice(2).map((p) => (
+                  <button
+                    className={style(plan.id === p.id)}
+                    type="button"
+                    aria-pressed={plan.id === p.id}
+                    key={p.id}
+                    onClick={() => setPlan(p)}
+                  >
+                    <span className={"block text-xl " + gold}>US${p.priceUSD} total</span>
+                    {groupDescription(p)}
+                    <span className={"block " + micro}>
+                      {p.weeks} teaching weeks · save US$
+                      {(p.classes / 16) * ONLINE_PLANS[1].priceUSD - p.priceUSD} vs consecutive
+                      16-class packs
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className={micro}>
+                Four classes per teaching week. First build a routine, then work on control and
+                linking movements over weeks 5–12. Weeks 13–24 explore pace and independent
+                practice. In the second half of the annual plan, revisit the same skills with new
+                sequences and teacher feedback. Confirm breaks, local clock changes and future dates
+                before paying.
+              </p>
+            </details>
+            <p className={"mt-3 " + micro}>
+              Prices per person in USD. One regular group, up to eight people. A request does not
+              reserve a place or take payment.
+            </p>
+          </div>
+        </div>
+        <div id="group-request" className="mx-auto mt-10 max-w-3xl scroll-mt-28">
           <div className="min-w-0">
             <span className={gold}>03 / Check availability</span>
             <div role="status" className="my-4">
@@ -316,7 +319,34 @@ export function GroupSchedule() {
                 </p>
               )}
             </div>
+            {choice && (
+              <details className="mb-4 rounded-xl border border-white/20 px-4">
+                <summary className="cursor-pointer py-4">
+                  Check all {sample.length} dates in the first four weeks
+                </summary>
+                <ol className="grid grid-cols-2 gap-2 pb-4 sm:grid-cols-4">
+                  {sample.map((l) => (
+                    <li key={l.i}>
+                      {l.day} {l.date}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
             <QuickEnquiryForm group={request} />
+            <aside className="mt-6">
+              <h3 className="font-display text-2xl">
+                Who will teach {choice ? "Group " + choice.id : "my class"}?
+              </h3>
+              <p className={micro}>
+                We’ll confirm the assigned Yog Jivan teacher, language and first class time with you
+                before you join. Tell us if you need a particular language. Your teacher can see up
+                to eight students on camera and give individual cues.
+              </p>
+              <a className="mt-2 inline-block underline" href="/about">
+                Meet the team behind Yog Jivan
+              </a>
+            </aside>
           </div>
         </div>
         <div id="curriculum" className="mt-12 scroll-mt-28">
@@ -350,6 +380,11 @@ export function GroupSchedule() {
               ),
             )}
           </div>
+        </div>
+        <div className="mt-8 flex flex-wrap gap-5 text-sm underline">
+          <a href="/blog/online-yoga-before-or-after-work">Before work or after work?</a>
+          <a href="/blog/live-online-yoga-canadian-winter">Winter classes across Canada</a>
+          <a href="/blog/virtual-chair-yoga-for-remote-teams">Yoga for hybrid teams</a>
         </div>
         {!ended && (
           <details className="mt-8">

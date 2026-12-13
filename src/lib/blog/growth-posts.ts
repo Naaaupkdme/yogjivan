@@ -212,7 +212,9 @@ export const GROWTH_POSTS: BlogPost[] = [
       "The main thing a video cannot do is see you and correct you.",
       "Live classes suit beginners, people with limitations, and anyone who struggles with consistency alone.",
     ],
+    updated: "2026-12-14",
     body: [
+      { type: "p", text: "Recorded yoga is useful when your last call ends at an unpredictable hour. If you want a teacher to see your practice, [check a live class in your time zone](/online-yoga-classes#schedule). For example, a Toronto evening group can be a next-day morning class in India." },
       { type: "p", text: "Free yoga videos have introduced more people to practice than any studio ever could, and we are not going to pretend otherwise. The useful question is not which is better in general, but which suits your situation right now. Here is a fair comparison." },
       { type: "h2", text: "Feedback" },
       { type: "p", text: "This is the real difference. A video cannot see your knee collapsing inward or your shoulders lifting toward your ears. A live teacher can, and can say so during the posture rather than after. In Yog Jivan's live classes the group is capped at eight students specifically so that verbal correction remains possible." },
@@ -346,6 +348,7 @@ export const GROWTH_POSTS: BlogPost[] = [
     ],
     updated: "2026-12-14",
     body: [
+      { type: "p", text: "Working from home as a beginner? Close meeting notifications and check that other people, work documents and screens are out of view. Ask your teacher to check your framing before you start." },
       { type: "p", text: "Try a 30-second preview before you join. Stand at the far end of your mat, lift one hand and then sit. If the top of your hand or your feet disappear, adjust the camera angle before your [first live class](/online-yoga-classes#schedule)." },
       {
         type: "p",

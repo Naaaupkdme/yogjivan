@@ -35,7 +35,7 @@ export const WORKDAY_POSTS: BlogPost[] = [
         type: "p",
         text: "Imagine finishing at 18:00, spending 45 minutes getting home and needing another 30 to settle in. At 19:15 you are ready. A 20:00 group gives you 45 minutes for an overrun. If you also do school pickup, run the calculation with that stop included.",
       },
-      { type: "h2", text: "How do I compare two and four days a week?" },
+      { type: "h2", text: "How can busy professionals fit two or four days into a 9-to-5 week?" },
       {
         type: "p",
         text: "Mark your next four weeks. Cross out travel, shift changes and days you share a room during calls. Count the days when you can put the camera far enough back for your teacher to see you standing and on the mat.",
@@ -135,6 +135,57 @@ export const WORKDAY_POSTS: BlogPost[] = [
       title: "Plan a team session",
       sub: "Bring your locations, headcount and two preferred times.",
       primary: { label: "Request a corporate quote", to: "/corporate" },
+    },
+  },
+  {
+    editorialTeam: true,
+    slug: "live-online-yoga-canadian-winter",
+    cat: "Workday yoga",
+    cluster: "online",
+    primaryKeyword: "live online yoga classes Canada winter",
+    title: "A Canadian winter yoga routine for days you work from home",
+    excerpt:
+      "Compare local evening times from Montréal to Edmonton, set up a small space and keep a backup plan for days when your commute changes.",
+    date: "2026-12-14",
+    read: "2 min",
+    body: [
+      {
+        type: "p",
+        text: "On a day when snow slows the trip home, the hardest part of an evening class can be making its start time. Try an ordinary office day and a delayed one on your calendar before committing to four classes each week.",
+      },
+      { type: "h2", text: "What time is the same live class across Canada?" },
+      {
+        type: "p",
+        text: "One January example starts at 20:30 in Toronto, Ottawa and Montréal. That is 19:30 in Winnipeg and 18:30 in Calgary and Edmonton. The same hour can feel very different across offices. These are examples for winter. Check the [current timetable](/online-yoga-classes#schedule) for availability and teaching language.",
+      },
+      { type: "h2", text: "How much room is there after work?" },
+      {
+        type: "p",
+        text: "Imagine leaving the office at 17:30, spending 45 minutes on the way home and taking 15 minutes to get ready. In Edmonton that leaves no margin for a late bus. In Winnipeg it leaves an hour. If your office days are unpredictable, suggest a later start and include the days you work remotely.",
+      },
+      { type: "h2", text: "How do I set up a shared room on a dark evening?" },
+      {
+        type: "ul",
+        items: [
+          "Clear a space away from the entrance and wet winter gear.",
+          "Put a lamp in front of you. Check the camera view standing and seated before joining.",
+          "Keep a chair nearby if you would like a supported option. Ask the teacher to check your position on screen.",
+        ],
+      },
+      { type: "h2", text: "What if I can only protect two days?" },
+      {
+        type: "p",
+        text: "Start with the two-day timetable and mark all eight dates. If one week already conflicts with travel, ask what is possible before paying. For an irregular rota, [request a private online demo](/private-online-yoga#private-enquiry) with two windows in your local time.",
+      },
+    ],
+    related: [
+      { label: "Camera basics", to: "/blog/online-yoga-camera-setup" },
+      { label: "Compare workday times", to: "/blog/online-yoga-before-or-after-work" },
+    ],
+    cta: {
+      title: "Choose your city",
+      sub: "See which local times work with your commute.",
+      primary: { label: "Check classes", to: "/online-yoga-classes", hash: "schedule" },
     },
   },
 ];

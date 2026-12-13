@@ -132,6 +132,8 @@ const SETUP = [
 ];
 
 const FAQS: { q: string; a: string }[] = [
+  {q:"Can I switch my group when office hours change?",a:"Ask us to check space in another group before moving. Your original schedule stays in place until we confirm a change. For a rotating shift, suggest your preferred local time or ask about a private session."},
+  {q:"How do I start a trial around work?",a:"Choose your city and a class you can attend. We’ll confirm your first date, assigned teacher and teaching language. Arrange your complimentary private session separately. We’ll agree on the trial dates with you."},
   {
     q: "Are the classes live or pre-recorded?",
     a: `Live, always. Each class runs on ${ONLINE_CLASS.platform} with live teacher guidance.`,

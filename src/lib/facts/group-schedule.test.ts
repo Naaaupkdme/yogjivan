@@ -114,8 +114,9 @@ describe("January 2027 workday classes", () => {
     }
     expect(privatePackagesFor(privatePhaseAt(PRIVATE_OFFER_END))[0].totalUSD).toBe(149);
   });
-  it("includes the two distinct workday guides with resolvable related posts", () => {
+  it("includes the three distinct workday guides with resolvable related posts", () => {
     for (const slug of [
+      "live-online-yoga-canadian-winter",
       "virtual-chair-yoga-for-remote-teams",
       "online-yoga-before-or-after-work",
     ]) {
