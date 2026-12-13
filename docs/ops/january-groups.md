@@ -1,0 +1,15 @@
+# January groups · operator review
+
+The public site accepts requests. A receipt never assigns a seat, charges a card or sends a WhatsApp message automatically. Staff must check the teacher, the exact dates and language before offering a place.
+
+## Hosted test before release
+
+1. Check the PR revision and the project backing the preview. Use the isolated test project only for writes. Without one, limit hosted checks to reading pages and intercept submissions locally.
+2. Request Toronto group A and separately suggest London 18:45 with a synthetic contact. Verify one accepted lead per intent, the matching CRM ID and Preferred Time in the Sheet, and one Telegram notification per accepted request. Telegram may abbreviate the preference. Check the full choice in the lead metadata. Test double-click and retry with no duplicate receipt. With marketing declined expect no Meta Lead. With consent use a test property to check event deduplication.
+3. The optional SQL in this directory is outside automatic migrations. It requires separate schema approval and a trusted database operator. Confirm public.leads has a UUID id, archived and JSON meta. Check that the new schema is outside the exposed API schemas. Test on an isolated database before any production change. Never grant the public client access.
+4. Count interest from yj_group_ops.requests by batch, time, days and city. Verify distinct people in the existing CRM before opening another room. A custom suggestion is future demand and cannot be allocated as a scheduled group.
+5. Staff confirm one class for a trial, the odd lesson numbers 1 through 15 for Essentials or all 16 for Complete using yj_group_ops.allocate(lead_uuid, lesson_number_array). Lesson numbers follow the anchor calendar. The same room covers all cities. Use a single call for a pack after reconciling any existing enrolment by the same person. Record attendance only after class and paid status only after reconciliation. No automatic waitlist promotion. Resolve group switches manually in one reviewed transaction. Do not release prior reservations unless replacement seats are assured. Later cycles need new dates, staffing and capacity checks.
+
+## Publishing
+
+Verify the English and Vietnamese pages, two new journal entries and sitemap on the preview. Confirm local teacher assignments and terms for longer packs. On 1 January only the solo 12-session offer continues. On 1 February UK time check standard totals. The January calendar retires to a new-time request at the end of the final class. Refresh listings and validate clocks before the next cycle. A rollback of the website uses the normal PR revert workflow. Keep lead history intact.

@@ -13,6 +13,8 @@ export const ENQUIRY_ID = "private-enquiry";
 const VI_ENQUIRY_ID = "tu-van";
 
 const STICKY_FORM_SELECTOR = [
+  "#start-live-online-yoga #schedule",
+  "#start-live-online-yoga #pricing",
   "#private-enquiry",
   "#tu-van",
   "#consultation",

@@ -10,7 +10,7 @@ import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import { SAFETY_NOTE_VI } from "@/lib/facts/vi-copy";
 import { CONTACT } from "@/lib/facts/contact";
 import { perSessionUSD, PRIVATE_PRICING, privatePackagesFor, privatePriceAnswer } from "@/lib/facts/pricing";
-import { usePricingPhase } from "@/lib/pricing/phase";
+import { usePrivatePhase } from "@/lib/pricing/phase";
 import { serviceSchema } from "@/lib/schema";
 import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 
@@ -97,7 +97,7 @@ const STEPS = [
 function ViPrivate() {
   const [selectedPlan, setSelectedPlan] = useState("");
   const [intent, setIntent] = useState<"demo" | "package">("demo");
-  const phase = usePricingPhase();
+  const phase = usePrivatePhase();
   const packages = privatePackagesFor(phase);
 
   function openTuVan(

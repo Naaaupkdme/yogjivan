@@ -36,7 +36,7 @@ function ViHome() {
       <ViHero
         eyebrow="Yoga Ấn Độ chính thống"
         title="Lớp yoga trực tuyến với giáo viên"
-        lead={`Tập yoga trực tiếp tại nhà cùng giáo viên Yog Jivan, dù bạn ở đâu. Chọn yoga 1 kèm 1 online với giáo viên được ghép phù hợp với trình độ, mục tiêu và ngôn ngữ của bạn, hoặc lớp online nhóm nhỏ do Master Anil Choudhary trực tiếp hướng dẫn. Yog Jivan cũng có hai cơ sở tại ${AREA_PHRASE_VI}.`}
+        lead={`Tập yoga trực tiếp tại nhà cùng giáo viên Yog Jivan, dù bạn ở đâu. Chọn yoga 1 kèm 1 online với giáo viên được ghép phù hợp với trình độ, mục tiêu và ngôn ngữ của bạn, hoặc lớp online nhóm nhỏ do giáo viên Yog Jivan trực tiếp hướng dẫn. Yog Jivan cũng có hai cơ sở tại ${AREA_PHRASE_VI}.`}
         primary={{ href: "/vi/yoga-1-kem-1-online", label: "Tìm hiểu Yoga 1 Kèm 1" }}
         secondary={{ href: CONTACT.zalo, label: "Nhắn Zalo" }}
       />
@@ -63,7 +63,7 @@ function ViHome() {
             <h3 className="font-display text-xl leading-tight">Lớp yoga online trực tiếp</h3>
             <p className="mt-3 text-sm leading-relaxed text-foreground/85">
               Lớp nhóm nhỏ tối đa {ONLINE_CLASS.maxGroupSize} học viên, {ONLINE_CLASS.durationMinutes} phút, hiện do
-              Master Anil trực tiếp hướng dẫn bằng tiếng Anh, tiếng Việt và tiếng Hindi.
+              Giáo viên Yog Jivan trực tiếp hướng dẫn bằng tiếng Anh, tiếng Việt và tiếng Hindi.
             </p>
           </a>
           <a
@@ -114,7 +114,7 @@ function ViHome() {
           tiếng Hindi và tiếng Việt.
         </p>
         <p>
-          Hiện Master Anil trực tiếp hướng dẫn các lớp online nhóm nhỏ. Các buổi tập tại studio và các buổi 1 kèm 1 do
+          Giáo viên Yog Jivan trực tiếp hướng dẫn các lớp online nhóm nhỏ. Các buổi tập tại studio và các buổi 1 kèm 1 do
           đội ngũ giáo viên Yog Jivan đảm nhiệm, với giáo viên được ghép phù hợp với bạn. Yoga là hình thức hỗ trợ sức
           khoẻ và tinh thần, không thay thế cho tư vấn hay điều trị y tế.
         </p>

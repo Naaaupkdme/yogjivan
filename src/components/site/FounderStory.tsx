@@ -8,7 +8,7 @@ const TIMELINE = [
   { year: "Experience", title: "12+ Years Teaching", body: "Classical Indian yoga — Hatha, Ashtanga and pranayama — taught with careful progression and attention to alignment." },
   { year: "Reach", title: `${PUBLIC_TRUST.studentsTaught} Students Guided`, body: `Yog Jivan has guided students from ${PUBLIC_TRUST.countries} countries, in-studio and live online.` },
   { year: "Studios", title: "Two Studios", body: "Serving the Hai Duong urban area with dedicated practice spaces." },
-  { year: "Model", title: "Live Online + Private Team", body: "Live online group classes led by Master Anil; private and studio sessions matched with the Yog Jivan teaching team." },
+  { year: "Model", title: "Live Online + Private Team", body: "Live online group classes led by a Yog Jivan teacher; private and studio sessions matched with the Yog Jivan teaching team." },
 ];
 
 export function FounderStory() {

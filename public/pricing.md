@@ -5,11 +5,13 @@ Authentic Indian yoga with Master Anil Choudhary, Founder & Lead Yoga Teacher. T
 Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.com/contact
 
 ## Live Online Memberships (small-group)
-- 1 month — $36
-- 3 months — $99 (about $33 per month)
-- 6 months — $180 (about $30 per month)
-- 12 months — $300 total
-- Includes: Live, small-batch online classes (max 8 students) led personally by Master Anil; teacher-led sequencing; real-time verbal alignment correction
+- Essentials — 8 classes in 4 weeks for US$19 per person
+- Complete — 16 classes in 4 weeks for US$29 per person
+- Complete — 48 classes in 12 weeks for US$80 per person
+- Complete — 96 classes in 6 months (24 teaching weeks) for US$150 per person
+- Complete — 192 classes in 12 months (48 teaching weeks) for US$288 per person
+- Compare local dates and request availability at https://www.yogjivan.com/online-yoga-classes#schedule
+- Includes: Live, small-batch online classes (max 8 students) led by a Yog Jivan teacher; teacher-led sequencing; real-time verbal alignment correction
 - Class length: 60 minutes · Camera on required for correction · Languages: English, Vietnamese, Hindi
 - Format: Zoom / Google Meet
 - Best for: Students worldwide wanting consistent, teacher-led practice
@@ -62,7 +64,7 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 - Format: In-person only
 
 ## Notes & Policies
-- Teaching team: Live small-group online classes are led personally by Master Anil Choudhary. Private, corporate, and school sessions are guided by experienced, certified teachers from the Yog Jivan teaching team under Master Anil's standards.
+- Teaching team: Live small-group online classes are led by a Yog Jivan teacher. Private, corporate, and school sessions are guided by experienced, certified teachers from the Yog Jivan teaching team under Master Anil's standards.
 - Missed classes: Members receive a 48-hour catch-up recording for small-group classes. Live attendance is strongly encouraged for real-time feedback.
 - Refunds: Memberships and session packages are generally non-refundable once activated or after the first session has been used. Exceptions apply for duplicate billing, non-delivery by Yog Jivan, material service failures, or statutory consumer protection rights. Contact hello@yogjivan.com.
 - Health disclaimer: Yoga complements but does not replace medical diagnosis, consultation, or treatment.

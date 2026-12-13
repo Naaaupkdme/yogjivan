@@ -2,13 +2,15 @@ import {
   DECEMBER_OFFER_DEADLINE_LABEL,
   DECEMBER_OFFER_DEADLINE_LABEL_VI,
   PRIVATE_OFFER_NAME,
+  PRIVATE_DEADLINE,
+  PRIVATE_DEADLINE_VI,
   SHARED_OFFER_NAME,
   formatUSD,
   perSessionUSD,
   privatePackagesFor,
 } from "@/lib/facts/pricing";
 import { sharedPackagesFor, type SharedKind } from "@/lib/facts/shared-offers";
-import { usePricingPhase } from "@/lib/pricing/phase";
+import { usePrivatePhase, usePricingPhase } from "@/lib/pricing/phase";
 
 type Row = { label: string; total: string; per: string };
 
@@ -18,13 +20,14 @@ type Row = { label: string; total: string; per: string };
  */
 export function HeroOfferStrip({ variant, lang = "EN" }: { variant: "private" | "couples" | "family"; lang?: "EN" | "VI" }) {
   const phase = usePricingPhase();
-  const dec = phase === "december2026";
+  const solo = usePrivatePhase();
+  const active = variant === "private" ? solo !== "regular" : phase === "december2026";
   const vi = lang === "VI";
 
   const shared = (kind: SharedKind) => sharedPackagesFor(kind, phase).find((r) => r.sessions === 12)!;
   let rows: Row[];
   if (variant === "private") {
-    const p = privatePackagesFor(phase).find((x) => x.sessions === 12)!;
+    const p = privatePackagesFor(solo).find((x) => x.sessions === 12)!;
     const per = perSessionUSD(p.totalUSD, 12);
     rows = [
       vi
@@ -43,8 +46,8 @@ export function HeroOfferStrip({ variant, lang = "EN" }: { variant: "private" | 
     ];
   }
 
-  const heading = dec
-    ? variant === "private" ? (vi ? "Ưu đãi tháng 12 · Yoga riêng" : PRIVATE_OFFER_NAME) : SHARED_OFFER_NAME
+  const heading = active
+    ? variant === "private" ? (vi ? "Ưu đãi yoga riêng 12 buổi" : PRIVATE_OFFER_NAME) : SHARED_OFFER_NAME
     : vi ? "Gói tập riêng" : "Package price";
 
   return (
@@ -61,13 +64,13 @@ export function HeroOfferStrip({ variant, lang = "EN" }: { variant: "private" | 
       </ul>
       <p className="mt-3 text-sm text-[color:var(--offer-fg)]">
         {variant === "private" ? (vi ? "Cùng giáo viên đã ghép; điều chỉnh lịch được trao đổi với bạn." : "Same matched teacher; rescheduling is agreed with you.") : (vi ? "Thường học cùng một giáo viên được ghép phù hợp." : "Usually the same matched teacher.")}
-        {dec && (vi ? " Áp dụng cho tất cả học viên, cả mới và hiện tại." : " Open to all members, new and existing.")}
+        {active && (vi ? " Áp dụng cho tất cả học viên, cả mới và hiện tại." : " Open to all members, new and existing.")}
       </p>
-      {dec && (
+      {active && (
         <p className="mt-1 text-xs text-[color:var(--offer-muted)]">
           {vi
-            ? `Đến ${DECEMBER_OFFER_DEADLINE_LABEL_VI} · chi tiết ở phần gói tập.`
-            : `Until ${DECEMBER_OFFER_DEADLINE_LABEL} · full details with the plans below.`}
+            ? `Đến ${variant === "private" ? PRIVATE_DEADLINE_VI : DECEMBER_OFFER_DEADLINE_LABEL_VI} · chi tiết ở phần gói tập.`
+            : `Until ${variant === "private" ? PRIVATE_DEADLINE : DECEMBER_OFFER_DEADLINE_LABEL} · full details with the plans below.`}
         </p>
       )}
     </div>

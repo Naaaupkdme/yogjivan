@@ -1,7 +1,7 @@
 // Buyer-intent articles: written for people actively comparing and ready to
 // enquire. Facts only — pricing comes from the confirmed membership tiers,
 // published private online pricing is sourced from the shared pricing facts.
-import { formatUSD, ONLINE_PLANS, perMonth, PRIVATE_ONLINE_SINGLE_SUMMARY } from "@/lib/facts/pricing";
+import { formatUSD, ONLINE_PLANS, groupDescription, PRIVATE_ONLINE_SINGLE_SUMMARY } from "@/lib/facts/pricing";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import type { BlogPost } from "@/lib/blog/types";
 
@@ -16,24 +16,22 @@ export const BUYER_POSTS: BlogPost[] = [
     title: "How much do live online yoga classes cost? A clear price breakdown",
     seoTitle: "How Much Do Live Online Yoga Classes Cost?",
     excerpt:
-      `Compare monthly group membership prices with the cost of 1-on-1 yoga. ${PRIVATE_ONLINE_SINGLE_SUMMARY}`,
+      `Compare group package prices with the cost of 1-on-1 yoga. ${PRIVATE_ONLINE_SINGLE_SUMMARY}`,
     metaDescription:
-      `See monthly group membership prices and what each class includes. ${PRIVATE_ONLINE_SINGLE_SUMMARY}`,
+      `See group package prices and what each class includes. ${PRIVATE_ONLINE_SINGLE_SUMMARY}`,
     read: "6 min",
     date: "2026-09-26",
-    updated: "2026-12-13",
     keyTakeaways: [
       `Yog Jivan live online group membership starts at ${groupEntryPrice}.`,
       "Every membership includes live 60-minute classes with a maximum of eight students and real-time correction.",
       PRIVATE_ONLINE_SINGLE_SUMMARY,
     ],
+    updated: "2026-12-14",
     body: [
+      { type: "p", text: "Check the [weekly timetable](/online-yoga-classes#schedule) against your actual office days. Divide the full price by the dates you can attend live. A lower listed cost per class can be more expensive for your calendar." },
       { type: "p", text: "Most people comparing online yoga are really comparing two different products: a video library you watch alone, and a live class where a teacher can see you and correct you. The prices below are for live classes with a real teacher on screen, which is the only format Yog Jivan teaches online." },
       { type: "h2", text: "Live online membership prices" },
-      { type: "ul", items: ONLINE_PLANS.map((plan) => {
-        const total = `${plan.label}: US${formatUSD(plan.priceUSD)} total`;
-        return plan.months === 1 ? total : `${total} (US${formatUSD(perMonth(plan))} per month equivalent)`;
-      }) },
+      { type: "ul", items: ONLINE_PLANS.map(plan => groupDescription(plan) + " · US" + formatUSD(plan.priceUSD) + " per person") },
       { type: "p", text: "All figures are in US dollars. Compare the full amount due and the number of classes you can attend. See the [live group membership details](/online-yoga-classes#pricing) before choosing." },
       { type: "h2", text: "What the price includes" },
       { type: "ul", items: [
@@ -152,7 +150,9 @@ export const BUYER_POSTS: BlogPost[] = [
       "Correction matters here: unsupervised stretching often reinforces the same posture that caused the stiffness.",
       "Yoga supports general wellbeing and complements, but never replaces, medical care for pain.",
     ],
+    updated: "2026-12-14",
     body: [
+      { type: "p", text: "For a small office, check whether you can step back far enough to show your feet and hands together. Compare the [group timetable](/online-yoga-classes#schedule) with a [private demo](/private-online-yoga#private-enquiry) if you need a session planned around your space." },
       { type: "p", text: "If you sit for most of the working day, the stiffness you feel in the evening is usually the accumulated result of one position held for hours. A yoga class can help you move well again — but only if it is guided, regular and matched to what your body currently does. This article is about choosing that class, not about treating a diagnosis." },
       { type: "h2", text: "Why unsupervised stretching often disappoints" },
       { type: "p", text: "Most people who stretch alone repeat the shapes they can already do and avoid the ones they cannot. Over time this reinforces the imbalance instead of easing it. In a live class, the teacher notices the compensation — the shoulder that lifts, the lower back that takes over, the breath that stops — and gives a cue you cannot see for yourself." },

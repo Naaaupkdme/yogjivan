@@ -1,3 +1,4 @@
+import { groupSummary, validChoice, type GroupChoice } from "@/lib/facts/group-schedule";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -28,6 +29,12 @@ const schema = z.object({
   whatsapp: z.string().trim().min(6, "Please share a valid WhatsApp number").max(40),
 });
 
+const groupMarkets: Record<string, CountryIso2> = {
+  "America/Toronto":"ca", "America/Edmonton":"ca", "America/Vancouver":"ca", "America/Winnipeg":"ca",
+  "America/New_York":"us","America/Denver":"us","America/Los_Angeles":"us","America/Chicago":"us",
+  "Europe/London":"gb", "Asia/Kolkata":"in", "Asia/Dubai":"ae", "Asia/Riyadh":"sa", "Asia/Qatar":"qa","Asia/Ho_Chi_Minh":"vn",
+  "Australia/Sydney":"au","Australia/Brisbane":"au","Australia/Perth":"au","Australia/Melbourne":"au",
+};
 const FORM_ID = "online_group_quick_enquiry";
 const SUPPORTED_ISO2 = new Set(defaultCountries.map((c) => parseCountry(c).iso2 as string));
 
@@ -37,7 +44,7 @@ const TRUST_POINTS = [
   `Taught in ${ONLINE_CLASS.languages.join(", ")} — no experience needed`,
 ];
 
-export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
+export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: GroupChoice; id?: string }) {
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [errors, setErrors] = useState<{ name?: string; whatsapp?: string }>({});
@@ -46,6 +53,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
   const [attribution, setAttribution] = useState<Attribution>({});
   const [country, setCountry] = useState<CountryIso2>("vn");
   const submission = useLeadSubmission();
+  const market = (group && groupMarkets[group.group_zone]) || country;
 
   useEffect(() => {
     const a = captureAttribution();
@@ -57,7 +65,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || (group && !validChoice(group))) return;
     const parsed = schema.safeParse({ name, whatsapp });
     if (!parsed.success) {
       const next: typeof errors = {};
@@ -71,7 +79,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
 
     try {
       await submission.submit({
-        data: parsed.data,
+        data: { ...parsed.data, group },
         formId: FORM_ID,
         category: "online_group",
         setBusy,
@@ -79,14 +87,16 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
           name: data.name,
           whatsapp: data.whatsapp,
           preferred_experience: "Live online group classes",
+          ...(group ? { preferred_time: groupSummary(group) } : {}),
           status: "submitted",
           source: "website",
           meta: {
             funnel: "online_group_inline",
             landing_page: "/online-yoga-classes",
             lead_event_id: leadEventId,
-            market: country,
-            timezone: getTimezone(),
+            market,
+            timezone: group?.group_zone ?? getTimezone(),
+            ...data.group,
             ...leadAttributionMeta(attribution),
           },
         }),
@@ -183,8 +193,9 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
               setWhatsapp(v);
               setErrors((s) => ({ ...s, whatsapp: undefined }));
             }}
-            defaultCountry={country}
-            placeholder="912 345 678"
+            defaultCountry={market}
+            localFlags={!!group}
+            placeholder={group ? "Your number" : "912 345 678"}
             name="qe-whatsapp"
             ariaLabel="WhatsApp number"
           />
@@ -193,9 +204,9 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
       </div>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <button type="submit" disabled={busy} className="btn-gold flex-1 justify-center">
+        <button type="submit" disabled={busy || (!!group && !validChoice(group))} className="btn-gold flex-1 justify-center">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          {busy ? "Sending…" : TRIAL.ctaLabel}
+          {busy ? "Sending…" : group?.group_slot === "custom" ? "Request this time" : TRIAL.ctaLabel}
         </button>
         <a
           href={waHref("group")}

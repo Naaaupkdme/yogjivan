@@ -15,8 +15,8 @@ import { TEAM_MODEL, TEACHING_TEAM } from "@/lib/facts/team";
 import { PUBLIC_TRUST } from "@/lib/facts/trust";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import { CONTACT } from "@/lib/facts/contact";
-import { formatUSD, perSessionUSD, PRIVATE_PRICING, privatePackagesFor, privatePriceAnswer, type PricingPhase } from "@/lib/facts/pricing";
-import { usePricingPhase } from "@/lib/pricing/phase";
+import { formatUSD, perSessionUSD, PRIVATE_PRICING, privatePackagesFor, privatePriceAnswer, type PrivatePhase } from "@/lib/facts/pricing";
+import { usePrivatePhase } from "@/lib/pricing/phase";
 import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 import teachingAdjustment from "@/assets/paid/teaching-adjustment.webp.asset.json";
 import liveGuidanceFloor from "@/assets/paid/live-guidance-floor.webp.asset.json";
@@ -55,6 +55,10 @@ const QUICK_ANSWERS: { q: string; a: string }[] = [
   {
     q: "How much does private online yoga cost?",
     a: "Yog Jivan offers 12-, 20- and 24-session private online yoga packages in USD. The plans section shows the current total for each package. You can separately request a free 60-minute demo, and the team will confirm a time with you.",
+  },
+  {
+    q: "Can I arrange private online yoga around my office hours?",
+    a: "Yes. Send your city, workdays and two suitable time windows with your free demo request. We check teacher availability with you before confirming a session. If your rota changes, ask about the next available times.",
   },
   {
     q: "Is private online yoga better than a group class?",
@@ -166,7 +170,7 @@ export const PRIVATE_PLANS = [
  * December: offer totals, no savings comparison. Regular: totals plus the
  * existing single-rate comparison. Plan ids/values are unchanged.
  */
-export function privatePlansFor(phase: PricingPhase) {
+export function privatePlansFor(phase: PrivatePhase) {
   const pk = privatePackagesFor(phase);
   return PRIVATE_PLANS.map((plan) => {
     const p = pk.find((x) => x.sessions === plan.sessions);
@@ -464,7 +468,7 @@ export const Route = createFileRoute("/private-online-yoga")({
 function PrivateYogaPage() {
   const [selectedPlan, setSelectedPlan] = useState<string>("");
   const [requestIntent, setRequestIntent] = useState<"demo" | "package">("demo");
-  const pricingPhase = usePricingPhase();
+  const pricingPhase = usePrivatePhase();
   const plans = privatePlansFor(pricingPhase);
   const fromUSD = formatUSD(privatePackagesFor(pricingPhase)[0]?.totalUSD ?? PRIVATE_PRICING.packages[0].totalUSD);
 

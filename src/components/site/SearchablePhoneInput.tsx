@@ -13,6 +13,7 @@ type Props = {
   name?: string;
   ariaLabel?: string;
   lang?: "EN" | "VI";
+  localFlags?: boolean;
 };
 
 export function SearchablePhoneInput({
@@ -23,6 +24,7 @@ export function SearchablePhoneInput({
   name = "whatsapp",
   ariaLabel = "WhatsApp number",
   lang = "EN",
+  localFlags = false,
 }: Props) {
   const vi = lang === "VI";
   const { inputValue, country, setCountry, handlePhoneValueChange, inputRef } = usePhoneInput({
@@ -43,7 +45,7 @@ export function SearchablePhoneInput({
   useEffect(() => {
     if (!defaultCountry) return;
     if (inputValue) return;
-    if (value) return;
+    if (value && (!localFlags || value !== "+" + country.dialCode)) return;
     if (country.iso2 === defaultCountry) return;
     setCountry(defaultCountry);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -107,7 +109,7 @@ export function SearchablePhoneInput({
           aria-expanded={open}
           className="flex items-center gap-2 rounded-l-[1rem] border-r border-white/10 px-3 py-3 text-sm hover:bg-white/[0.03]"
         >
-          <FlagImage iso2={country.iso2} style={{ width: 22, height: 22 }} />
+          {localFlags ? <span aria-hidden="true" className="text-xs uppercase">{country.iso2}</span> : <FlagImage iso2={country.iso2} style={{ width: 22, height: 22 }} />}
           <span className="text-foreground/90">+{country.dialCode}</span>
           <ChevronDown className="h-3.5 w-3.5 opacity-60" />
         </button>
@@ -161,7 +163,7 @@ export function SearchablePhoneInput({
                       active ? "bg-white/[0.04] text-[color:var(--gold)]" : "text-foreground/90"
                     }`}
                   >
-                    <FlagImage iso2={c.iso2} style={{ width: 20, height: 20 }} />
+                    {localFlags ? <span aria-hidden="true" className="text-xs uppercase">{c.iso2}</span> : <FlagImage iso2={c.iso2} style={{ width: 20, height: 20 }} />}
                     <span className="flex-1 truncate">{c.name}</span>
                     <span className="text-xs text-muted-foreground">+{c.dialCode}</span>
                   </button>

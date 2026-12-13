@@ -1,6 +1,6 @@
 // Help knowledge — generated from the shared facts modules (single source of
 // truth). Never hand-copy prices or facts here.
-import { DECEMBER_OFFER_DEADLINE_LABEL, ONLINE_PLANS, PRIVATE_PRICING, pricingPhaseAt, privatePackagesFor, SHARED_OFFER_NAME, PRIVATE_OFFER_NAME, STUDIO_PRICING_NOTE } from "@/lib/facts/pricing";
+import { DECEMBER_OFFER_DEADLINE_LABEL, ONLINE_PLANS, PRIVATE_PRICING, pricingPhaseAt, privatePhaseAt, PRIVATE_DEADLINE, PRIVATE_DEADLINE_VI, groupDescription, privatePackagesFor, SHARED_OFFER_NAME, PRIVATE_OFFER_NAME, STUDIO_PRICING_NOTE } from "@/lib/facts/pricing";
 import { SHARED_PRICING_TABLE, sharedPackagesFor } from "@/lib/facts/shared-offers";
 import { TRIAL } from "@/lib/facts/trial";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
@@ -11,7 +11,7 @@ import { CONTACT } from "@/lib/facts/contact";
 export type HelpLang = "EN" | "VI" | "HI";
 export type Fact = { id: string; title: string; url: string; text: string };
 
-const group = ONLINE_PLANS.map((p) => `${p.label} US$${p.priceUSD}`).join(", ");
+const group = ONLINE_PLANS.map((p) => `${groupDescription(p)} US$${p.priceUSD}`).join(", ");
 const shared = SHARED_PRICING_TABLE;
 
 export const FACTS: Fact[] = [
@@ -64,7 +64,9 @@ export function priceAnswer(q: string, lang: HelpLang, nowMs: number = Date.now(
   const phase = pricingPhaseAt(nowMs);
   const dec = phase === "december2026";
   const cp = sharedPackagesFor("couples", phase).map((r) => r.totalUSD).join("/");
-  const offerP = dec ? ` (${PRIVATE_OFFER_NAME}, until ${DECEMBER_OFFER_DEADLINE_LABEL})` : "";
+  const solo = privatePhaseAt(nowMs);
+  const offerP = solo === "regular" ? "" : ` (${PRIVATE_OFFER_NAME} until ${PRIVATE_DEADLINE})` +
+    (dec ? ` (20/24 sessions until ${DECEMBER_OFFER_DEADLINE_LABEL})` : "");
   const offerS = dec ? ` (${SHARED_OFFER_NAME}, until ${DECEMBER_OFFER_DEADLINE_LABEL})` : "";
   const n = norm(q);
   const want = (re: RegExp) => re.test(n) || re.test(q);
@@ -73,17 +75,17 @@ export function priceAnswer(q: string, lang: HelpLang, nowMs: number = Date.now(
   const privat = want(/private|1-on-1|1 on 1|one.to.one|personal|1 kem 1|rieng|निजी|प्राइवेट/);
   const groupQ = want(/group|membership|class|nhom|lop|ग्रुप|क्लास/);
   const studio = want(/studio|hai duong|phong tap/);
-  const P = PRIVATE_PRICING, pk = privatePackagesFor(phase);
+  const P = PRIVATE_PRICING, pk = privatePackagesFor(solo);
   const L = {
     private: {
       EN: `Private 1-on-1 online (${P.sessionMinutes} min): Packages: ${pk.map((p) => `${p.sessions} sessions US$${p.totalUSD}`).join(", ")}${offerP}.`,
-      VI: `Yoga 1 kèm 1 online (${P.sessionMinutes} phút): Gói: ${pk.map((p) => `${p.sessions} buổi ${p.totalUSD} USD`).join(", ")}${dec ? " (ưu đãi tháng 12, đến 23:59 31/12/2026 giờ Anh)" : ""}.`,
+      VI: `Yoga 1 kèm 1 online (${P.sessionMinutes} phút): Gói: ${pk.map((p) => `${p.sessions} buổi ${p.totalUSD} USD`).join(", ")}${solo !== "regular" ? ` (12 buổi đến ${PRIVATE_DEADLINE_VI})` : ""}${dec ? " (20/24 buổi đến 31/12/2026)" : ""}.`,
       HI: `प्राइवेट 1-on-1 ऑनलाइन (${P.sessionMinutes} मिनट): पैकेज: ${pk.map((p) => `${p.sessions} सेशन US$${p.totalUSD}`).join(", ")}${offerP}।`,
     },
     group: {
-      EN: `Live online group membership: ${ONLINE_PLANS.map((p) => `${p.months} month${p.months > 1 ? "s" : ""} US$${p.priceUSD}`).join(", ")}.`,
-      VI: `Lớp nhóm online: ${ONLINE_PLANS.map((p) => `${p.months} tháng ${p.priceUSD} USD`).join(", ")}.`,
-      HI: `लाइव ऑनलाइन ग्रुप मेंबरशिप: ${ONLINE_PLANS.map((p) => `${p.months} महीने US$${p.priceUSD}`).join(", ")}।`,
+      EN: `Live online group membership: ${ONLINE_PLANS.map((p) => `${groupDescription(p)} US$${p.priceUSD}`).join(", ")}.`,
+      VI: `Lớp nhóm online: ${ONLINE_PLANS.map((p) => `${p.classes} buổi/${p.months ? p.months + " tháng" : p.weeks + " tuần"} ${p.priceUSD} USD`).join(", ")}.`,
+      HI: `लाइव ऑनलाइन ग्रुप मेंबरशिप: ${ONLINE_PLANS.map((p) => `${p.classes} क्लास/${p.months ? p.months + " महीने" : p.weeks + " हफ्ते"} US$${p.priceUSD}`).join(", ")}।`,
     },
     couples: {
       EN: `Couples online (2 people): US$${shared.couples.singleUSD} per session total; 6/12/24 sessions US$${cp}${offerS}.`,

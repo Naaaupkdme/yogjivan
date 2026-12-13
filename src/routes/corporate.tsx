@@ -442,6 +442,9 @@ function CorporatePage() {
         </div>
       </section>
 
+      <aside className="container-luxe py-6 text-center">
+        <a href="/blog/virtual-chair-yoga-for-remote-teams" className="text-[color:var(--gold)] underline underline-offset-4">Planning virtual corporate yoga? Compare chair and mat sessions across time zones.</a>
+      </aside>
       {/* FAQS */}
       <section className="section-pad">
         <div className="container-luxe">

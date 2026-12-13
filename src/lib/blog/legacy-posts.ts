@@ -46,7 +46,7 @@ export const LEGACY_POSTS: BlogPost[] = [
         "Aim for two or three short sessions a week rather than one long one.",
         "Give it several weeks before deciding whether the style fits you.",
       ]},
-      { type: "p", text: "At Yog Jivan, both the studio beginner path and the live online classes start from this Hatha foundation. Studio classes are taught by the Yog Jivan teaching team; live small-group online classes are led personally by Master Anil Choudhary." },
+      { type: "p", text: "At Yog Jivan, both the studio beginner path and the live online classes start from this Hatha foundation. Studio classes are taught by the Yog Jivan teaching team; live small-group online classes are led by a Yog Jivan teacher." },
     ],
     related: [
       { label: "Yoga for Beginners", to: "/yoga-for-beginners" },
@@ -61,7 +61,7 @@ export const LEGACY_POSTS: BlogPost[] = [
     ],
     cta: {
       title: "Begin with the foundations",
-      sub: "Beginner-friendly studio classes in the Hai Duong urban area with the Yog Jivan teaching team, and live online classes led by Master Anil.",
+      sub: "Beginner-friendly studio classes in the Hai Duong urban area with the Yog Jivan teaching team, and live online classes led by a Yog Jivan teacher.",
       primary: { label: "Yoga for Beginners", to: "/yoga-for-beginners" },
       secondary: { label: "See programs & pricing", to: "/programs" },
     },
@@ -356,7 +356,7 @@ export const LEGACY_POSTS: BlogPost[] = [
     ],
     cta: {
       title: "Add structure to your home practice",
-      sub: "Live small-group classes of 60 minutes, capped at eight students, taught personally by Master Anil.",
+      sub: "Live small-group classes of 60 minutes, capped at eight students, led by a Yog Jivan teacher.",
       primary: { label: "Live Online Yoga Classes", to: "/online-yoga-classes" },
       secondary: { label: "Yoga for Beginners", to: "/yoga-for-beginners" },
     },

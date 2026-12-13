@@ -14,10 +14,10 @@ import { SOCIAL } from "@/lib/social";
 import { TRIAL, ONLINE_CLASS, REFUND_POLICY, HEALTH_DISCLAIMER } from "@/lib/facts";
 import { TEACHER } from "@/lib/facts/teacher";
 import { PUBLIC_TRUST } from "@/lib/facts/trust";
-import { ONLINE_PLANS, PRIVATE_ONLINE_PRICING_SUMMARY, PRIVATE_PRICING, formatUSD, perMonth } from "@/lib/facts/pricing";
+import { ONLINE_PLANS, PRIVATE_ONLINE_PRICING_SUMMARY, PRIVATE_PRICING, formatUSD, groupDescription } from "@/lib/facts/pricing";
 import { masterImages, masterAlts, socialImageMeta } from "@/lib/images";
 import { waHref } from "@/lib/wa";
-import { QuickEnquiryForm } from "@/components/site/QuickEnquiryForm";
+import { GroupSchedule } from "@/components/site/GroupSchedule";
 
 import {
   Users,
@@ -33,14 +33,14 @@ import {
 } from "lucide-react";
 
 const CANONICAL = "https://www.yogjivan.com/online-yoga-classes";
-const ONLINE_TITLE = "Live Online Yoga Classes in Small Groups | Yog Jivan";
-const ONLINE_DESC = `Join ${ONLINE_CLASS.durationMinutes}-minute live online yoga classes with up to ${ONLINE_CLASS.maxGroupSize} students and real-time posture feedback. Ask about class times and your first class.`;
+const ONLINE_TITLE = "Live Online Yoga Classes Before & After Work | Yog Jivan";
+const ONLINE_DESC = `Join ${ONLINE_CLASS.durationMinutes}-minute live online yoga classes with up to ${ONLINE_CLASS.maxGroupSize} students and real-time posture feedback. See times and prices and your first class.`;
 const WA = waHref("group");
 const ENQUIRY_ANCHOR = "start-live-online-yoga";
 
 /* ---------- Content (verified facts only — no medical or outcome promises) ---------- */
 
-const ANSWER_CAPSULE = `Yog Jivan runs live online yoga classes taught personally by ${TEACHER.name}, ${TEACHER.title}. Every class is live on ${ONLINE_CLASS.platform} — never pre-recorded — in a group of no more than ${ONLINE_CLASS.maxGroupSize} students, ${ONLINE_CLASS.durationMinutes} minutes long, taught in ${ONLINE_CLASS.languages.join(", ")}. Camera on is required so your alignment can be corrected in real time. The same teacher takes every class, so your cues and progress stay consistent. New students start with ${TRIAL.summary} Yoga supports wellbeing and complements, but never replaces, medical care.`;
+const ANSWER_CAPSULE = `Yog Jivan runs live online yoga classes with a Yog Jivan teacher. Every class is live on ${ONLINE_CLASS.platform} — never pre-recorded — in a group of no more than ${ONLINE_CLASS.maxGroupSize} students, ${ONLINE_CLASS.durationMinutes} minutes long, taught in ${ONLINE_CLASS.languages.join(", ")}. Camera on is required so your alignment can be corrected in real time. The same teacher takes every class, so your cues and progress stay consistent. New students start with ${TRIAL.summary} Yoga supports wellbeing and complements, but never replaces, medical care.`;
 
 const QUICK_FACTS = [
   { Icon: Video, label: "Live, never pre-recorded", value: ONLINE_CLASS.platform },
@@ -64,7 +64,7 @@ const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "How much do online yoga classes cost?",
-    a: `Live group memberships are ${ONLINE_PLANS.map((p) => `${formatUSD(p.priceUSD)} for ${p.label.toLowerCase()}`).join(", ")}. Longer plans lower the monthly cost. ${PRIVATE_ONLINE_PRICING_SUMMARY} See the private 1-on-1 page for current rates.`,
+    a: `Live group memberships are ${ONLINE_PLANS.map((p) => `${formatUSD(p.priceUSD)} for ${groupDescription(p)}`).join(", ")}. Complete packs cost less per class over longer terms. ${PRIVATE_ONLINE_PRICING_SUMMARY} See the private 1-on-1 page for current rates.`,
   },
   {
     q: "Are online yoga classes suitable for complete beginners?",
@@ -85,7 +85,7 @@ const QUICK_ANSWERS: { q: string; a: string }[] = [
 const WHY_LIVE = [
   {
     title: "A teacher who can actually see you",
-    body: `${TEACHER.shortName} watches each student and corrects alignment by name as you move. A recording cannot do that.`,
+    body: `Your teacher watches each student and corrects alignment by name as you move. A recording cannot do that.`,
   },
   {
     title: "The same teacher every class",
@@ -115,7 +115,7 @@ const FIRST_WEEK = [
   {
     step: "03",
     title: "Your first live class",
-    body: `Camera on, mat down, about 2×2m of clear space. Breath work first, then a warm-up and a sequence paced for your level, with ${TEACHER.shortName} guiding you throughout.`,
+    body: `Camera on, mat down, about 2×2m of clear space. Breath work first, then a warm-up and a sequence paced for your level, with your teacher guiding you throughout.`,
   },
   {
     step: "04",
@@ -134,7 +134,7 @@ const SETUP = [
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Are the classes live or pre-recorded?",
-    a: `Live, always. Each class runs on ${ONLINE_CLASS.platform} with ${TEACHER.name} teaching in real time.`,
+    a: `Live, always. Each class runs on ${ONLINE_CLASS.platform} with live teacher guidance.`,
   },
   {
     q: "Do I have to keep my camera on?",
@@ -170,7 +170,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What does it cost after the free trial?",
-    a: `Live group memberships are ${ONLINE_PLANS.map((p) => `${formatUSD(p.priceUSD)} for ${p.label.toLowerCase()}`).join(", ")}. ${PRIVATE_ONLINE_PRICING_SUMMARY}`,
+    a: `Live group memberships are ${ONLINE_PLANS.map((p) => `${formatUSD(p.priceUSD)} for ${groupDescription(p)}`).join(", ")}. ${PRIVATE_ONLINE_PRICING_SUMMARY}`,
   },
   {
     q: "What is included in the free trial?",
@@ -221,9 +221,9 @@ export const Route = createFileRoute("/online-yoga-classes")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Course",
-          name: "Live Online Yoga Classes with Master Anil Choudhary",
+          name: "Small Group Live Online Yoga Classes",
           description:
-            "Live, interactive small-group online yoga classes taught personally by Master Anil Choudhary, Founder & Lead Yoga Teacher. Beginner-friendly, with real-time posture correction.",
+            "Live, interactive small-group online yoga classes with a Yog Jivan teacher. Beginner-friendly, with real-time posture correction.",
           provider: {
             "@type": "Organization",
             name: "Yog Jivan",
@@ -241,21 +241,13 @@ export const Route = createFileRoute("/online-yoga-classes")({
             courseWorkload: `PT${ONLINE_CLASS.durationMinutes}M`,
             location: { "@type": "VirtualLocation", url: CANONICAL },
             maximumAttendeeCapacity: ONLINE_CLASS.maxGroupSize,
-            instructor: {
-              "@type": "Person",
-              name: TEACHER.name,
-              jobTitle: TEACHER.title,
-              image: masterImages.meditationPortrait,
-              url: "https://www.yogjivan.com/about",
-            },
           },
           offers: ONLINE_PLANS.map((p) => ({
             "@type": "Offer",
-            name: `${p.label} membership`,
+            name: `${p.label} · ${groupDescription(p)}`,
             price: p.priceUSD.toFixed(2),
             priceCurrency: "USD",
             category: "Membership",
-            availability: "https://schema.org/InStock",
             url: CANONICAL,
           })),
         }),
@@ -339,13 +331,13 @@ function OnlineYogaClassesPage() {
       <PageHero
         eyebrow="Live online yoga"
         title="Live online yoga classes"
-        accent="in small groups"
-        sub={`Small groups of no more than ${ONLINE_CLASS.maxGroupSize}, ${ONLINE_CLASS.durationMinutes} minutes, live on camera with ${TEACHER.name} — so your posture is corrected as you move.`}
+        accent="around your workday"
+        sub={`Up to ${ONLINE_CLASS.maxGroupSize} people. ${ONLINE_CLASS.durationMinutes} minutes of live guidance before or after work. From US$${ONLINE_PLANS[0].priceUSD} for 8 classes.`}
         image={masterImages.meditationPortrait}
       >
         <div className="flex flex-wrap gap-3">
           <a href={`#${ENQUIRY_ANCHOR}`} data-cta-location="online_group_hero_enquiry" className="btn-gold">
-            <Sparkles className="h-4 w-4" aria-hidden="true" /> Ask about class times
+            <Sparkles className="h-4 w-4" aria-hidden="true" /> See times and prices
           </a>
           <a href={WA} target="_blank" rel="noopener noreferrer" className="btn-ghost-gold">
             <MessageCircle className="h-4 w-4 text-[#25D366]" /> WhatsApp us
@@ -353,13 +345,7 @@ function OnlineYogaClassesPage() {
         </div>
       </PageHero>
 
-      <section className="section-tight scroll-mt-24" id={ENQUIRY_ANCHOR} tabIndex={-1} aria-labelledby="quick-enquiry-heading">
-        <div className="container-luxe">
-          <div className="mx-auto max-w-3xl">
-            <QuickEnquiryForm />
-          </div>
-        </div>
-      </section>
+      <GroupSchedule />
 
       {/* Decision fork — live group vs private 1-on-1 */}
       <section className="section-tight">
@@ -427,7 +413,7 @@ function OnlineYogaClassesPage() {
                   ["Same teacher each time", "Yes", "Yes, generally your matched teacher", "No teacher"],
                   [
                     "Cost",
-                    `From ${formatUSD(ONLINE_PLANS[0].priceUSD)} / ${ONLINE_PLANS[0].label.toLowerCase()}`,
+                    `From ${formatUSD(ONLINE_PLANS[0].priceUSD)} for ${ONLINE_PLANS[0].classes} classes`,
                     "Private packages: see current totals",
                     "Varies",
                   ],
@@ -538,67 +524,6 @@ function OnlineYogaClassesPage() {
         </div>
       </section>
 
-      {/* Group vs private */}
-      <section className="section-y">
-        <div className="container-luxe">
-          <SectionHead
-            eyebrow="Choose your path"
-            title="Live group classes or private 1-on-1 online"
-            sub="Live group classes are led by Master Anil. Private 1-on-1 sessions are with a dedicated, matched Yog Jivan teacher."
-          />
-          <div className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-2">
-            <article className="glass-luxe flex flex-col rounded-[1.75rem] border border-[color:var(--gold)]/25 p-7">
-              <div className="flex items-center gap-3">
-                <Users className="h-5 w-5 text-[color:var(--gold)]" />
-                <h3 className="font-display text-xl">Live group classes</h3>
-              </div>
-              <ul className="mt-4 space-y-2 text-sm text-foreground/90">
-                <li className="flex gap-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
-                  Maximum {ONLINE_CLASS.maxGroupSize} students, {ONLINE_CLASS.durationMinutes}{" "}
-                  minutes
-                </li>
-                <li className="flex gap-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
-                  A set weekly rhythm and a small, familiar group
-                </li>
-                <li className="flex gap-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
-                  Memberships from {formatUSD(ONLINE_PLANS[0].priceUSD)}
-                </li>
-              </ul>
-              <Link to="/contact" hash="consultation" className="btn-gold mt-6 justify-center">
-                {TRIAL.ctaLabel}
-              </Link>
-            </article>
-
-            <article className="glass-luxe flex flex-col rounded-[1.75rem] p-7">
-              <div className="flex items-center gap-3">
-                <UserRound className="h-5 w-5 text-[color:var(--gold)]" />
-                <h3 className="font-display text-xl">Private 1-on-1 online yoga</h3>
-              </div>
-              <ul className="mt-4 space-y-2 text-sm text-foreground/90">
-                <li className="flex gap-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
-                  The whole session is built around you and your schedule
-                </li>
-                <li className="flex gap-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
-                  Individual corrections and pacing with a dedicated Yog Jivan teacher
-                </li>
-                <li className="flex gap-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--gold)]" />
-                  Private packages: {PRIVATE_PRICING.packages.map((p) => p.sessions).join(", ")} sessions
-                </li>
-              </ul>
-              <Link to="/private-online-yoga" className="btn-ghost-gold mt-6 justify-center">
-                See private training <ArrowRight className="h-4 w-4" />
-              </Link>
-            </article>
-          </div>
-        </div>
-      </section>
-
       {/* First week */}
       <section className="section-y">
         <div className="container-luxe">
@@ -656,56 +581,12 @@ function OnlineYogaClassesPage() {
         </div>
       </section>
 
-      <section className="section-tight" aria-labelledby="group-schedule-heading">
-        <div className="container-luxe max-w-3xl">
-          <h2 id="group-schedule-heading" className="font-display text-2xl">Find a live group class in your time zone</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Group classes run at fixed times. Share your city and preferred days so we can confirm the current timetable and translate the class times into your time zone.
-          </p>
-          <p className="mt-3 text-sm leading-relaxed">{TRIAL.summary}</p>
-        </div>
-      </section>
-
-      {/* Pricing */}
-      <section id="pricing" className="section-y">
-        <div className="container-luxe">
-          <SectionHead
-            eyebrow="Membership"
-            title="Simple pricing for live group classes"
-            sub={`Start with the free introductory offer. Memberships only begin if you choose to continue — ${TRIAL.cardRequired ? "" : "no card is required for the trial"}.`}
-          />
-          <div className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ONLINE_PLANS.map((p) => (
-              <article
-                key={p.id}
-                className={`glass-luxe relative flex flex-col rounded-[1.75rem] border p-6 text-center ${
-                  p.badge ? "border-[color:var(--gold)]/50" : "border-white/10"
-                }`}
-              >
-                {p.badge && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[color:var(--gold)]/50 bg-background/90 px-3 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.2em] text-[color:var(--gold)]">
-                    {p.badge}
-                  </span>
-                )}
-                <p className="text-[0.6rem] uppercase tracking-[0.24em] text-muted-foreground">
-                  {p.label}
-                </p>
-                <p className="mt-3 font-display text-3xl text-gold-gradient">
-                  {formatUSD(p.priceUSD)}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {p.months === 12 ? "Annual membership" : `${formatUSD(perMonth(p))} per month`}
-                </p>
-              </article>
-            ))}
-          </div>
+      <div className="container-luxe py-6 text-center"><a className="btn-ghost-gold" href="#pricing">See group prices and times</a>
           <p className="mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
             Prices in USD. {PRIVATE_ONLINE_PRICING_SUMMARY} Corporate groups remain quoted
             individually. {REFUND_POLICY.summary}
           </p>
-          <InlineCTA />
-        </div>
-      </section>
+      </div>
 
       {/* Testimonials */}
       <Testimonials />
@@ -774,6 +655,7 @@ function OnlineYogaClassesPage() {
           "first-live-online-yoga-class",
           "online-yoga-camera-setup",
           "live-online-yoga-vs-youtube",
+          "online-yoga-before-or-after-work",
           "private-online-yoga-vs-group-classes",
         ]}
       />

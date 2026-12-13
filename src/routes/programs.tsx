@@ -57,7 +57,7 @@ export const Route = createFileRoute("/programs")({
         children: JSON.stringify(serviceSchema({
           name: "Online Yoga Classes",
           serviceType: "Online Yoga Class",
-          description: "Live small-group online yoga classes with a maximum of 8 students, led personally by Master Anil Choudhary in English, Vietnamese and Hindi, for students worldwide.",
+          description: "Live small-group online yoga classes with a maximum of 8 students, led by a Yog Jivan teacher in English, Vietnamese and Hindi, for students worldwide.",
           areaServed: "Worldwide",
           url: "/online-yoga-classes",
         })),
@@ -80,7 +80,7 @@ export const Route = createFileRoute("/programs")({
         eyebrow="Yoga Programs & Pricing"
         title="Choose your"
         accent="pathway."
-        sub="Studio group classes in the Hai Duong urban area, private 1-on-1 yoga with a matched Yog Jivan teacher in studio or online, and live small-group online classes with Master Anil Choudhary."
+        sub="Studio group classes in the Hai Duong urban area, private 1-on-1 yoga with a matched Yog Jivan teacher in studio or online, and live small-group online classes led by a Yog Jivan teacher."
       />
       <Programs />
       <Services />
