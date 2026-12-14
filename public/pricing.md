@@ -12,7 +12,7 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 - Complete — 192 classes in 12 months (48 teaching weeks) for US$288 per person
 - Compare local dates and request availability at https://www.yogjivan.com/online-yoga-classes#schedule
 - Includes: Live, small-batch online classes (max 8 students) led by a Yog Jivan teacher; teacher-led sequencing; real-time verbal alignment correction
-- Class length: 60 minutes · Camera on required for correction · Languages: English, Vietnamese, Hindi
+- Class length: 60 minutes · Camera on required for correction · Language for this group schedule: English. New students may request one free group class (60 minutes, one day).
 - Format: Zoom / Google Meet
 - Best for: Students worldwide wanting consistent, teacher-led practice
 
@@ -69,4 +69,4 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 - Refunds: Memberships and session packages are generally non-refundable once activated or after the first session has been used. Exceptions apply for duplicate billing, non-delivery by Yog Jivan, material service failures, or statutory consumer protection rights. Contact hello@yogjivan.com.
 - Health disclaimer: Yoga complements but does not replace medical diagnosis, consultation, or treatment.
 
-Last updated: 2026-11-18
+Last updated: 2026-12-14

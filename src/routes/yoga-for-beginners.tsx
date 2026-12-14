@@ -370,7 +370,7 @@ function YogaForBeginnersPage() {
                 <li>{ONLINE_CLASS.durationMinutes}-minute live sessions on {ONLINE_CLASS.platform}.</li>
                 <li>Maximum {ONLINE_CLASS.maxGroupSize} students, so you are corrected by name.</li>
                 <li>{ONLINE_CLASS.cameraNote}</li>
-                <li>Teaching available across {ONLINE_CLASS.languages.join(", ")}, subject to availability.</li>
+                <li>Scheduled online groups are in English. For private lessons, ask about {ONLINE_CLASS.languages.join(", ")}.</li>
               </ul>
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
                 <Link to="/online-yoga-classes" hash="start-live-online-yoga" className="text-[color:var(--gold)] underline underline-offset-4">

@@ -33,7 +33,7 @@ export const WORKDAY_POSTS: BlogPost[] = [
       { type: "h2", text: "Can an evening class survive a late meeting?" },
       {
         type: "p",
-        text: "Imagine finishing at 18:00, spending 45 minutes getting home and needing another 30 to settle in. At 19:15 you are ready. A 20:00 group gives you 45 minutes for an overrun. If you also do school pickup, run the calculation with that stop included.",
+        text: "Imagine finishing at 18:00, spending 45 minutes getting home and needing another 30 to settle in. At 19:15 you are ready. A 19:30 group gives you 15 minutes for an overrun. If you also do school pickup, run the calculation with that stop included.",
       },
       { type: "h2", text: "How can busy professionals fit two or four days into a 9-to-5 week?" },
       {
@@ -54,7 +54,7 @@ export const WORKDAY_POSTS: BlogPost[] = [
       { type: "h2", text: "Which date goes on my calendar?" },
       {
         type: "p",
-        text: "Use the [city timetable](/online-yoga-classes#schedule). In January a Friday 20:00 class in London is Saturday at 07:00 in Melbourne. Travel or a clock change can move your practice to another day. Check the next set of dates before renewing.",
+        text: "Use the [city timetable](/online-yoga-classes#schedule). In January a Friday 19:30 class in London is Saturday at 06:30 in Melbourne. Travel or a clock change can move your practice to another day. Check the next set of dates before renewing.",
       },
       { type: "h2", text: "What if my shifts keep changing?" },
       {
@@ -156,12 +156,12 @@ export const WORKDAY_POSTS: BlogPost[] = [
       { type: "h2", text: "What time is the same live class across Canada?" },
       {
         type: "p",
-        text: "One January example starts at 20:30 in Toronto, Ottawa and Montréal. That is 19:30 in Winnipeg and 18:30 in Calgary and Edmonton. The same hour can feel very different across offices. These are examples for winter. Check the [current timetable](/online-yoga-classes#schedule) for availability and teaching language.",
+        text: "One January example starts at 19:00 in Toronto, Ottawa and Montréal. That is 18:00 in Winnipeg and 17:00 in Calgary and Edmonton. The same hour can feel very different across offices. These are examples for winter. Check the [current timetable](/online-yoga-classes#schedule) for availability in English.",
       },
       { type: "h2", text: "How much room is there after work?" },
       {
         type: "p",
-        text: "Imagine leaving the office at 17:30, spending 45 minutes on the way home and taking 15 minutes to get ready. In Edmonton that leaves no margin for a late bus. In Winnipeg it leaves an hour. If your office days are unpredictable, suggest a later start and include the days you work remotely.",
+        text: "Imagine leaving the office at 16:00, spending 45 minutes on the way home and taking 15 minutes to get ready. In Edmonton that leaves no margin for a late bus. In Winnipeg it leaves an hour. If your office days are unpredictable, suggest a later start and include the days you work remotely.",
       },
       { type: "h2", text: "How do I set up a shared room on a dark evening?" },
       {

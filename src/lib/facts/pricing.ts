@@ -2,7 +2,7 @@
 export const ONLINE_PLANS = [
   { id: "essential8", label: "Essentials", classes: 8, weeks: 4, months: 0, priceUSD: 19 },
   { id: "complete16", label: "Complete", classes: 16, weeks: 4, months: 0, priceUSD: 29 },
-  { id: "complete48", label: "Complete · 12 weeks", classes: 48, weeks: 12, months: 0, priceUSD: 80 },
+  { id: "complete48", label: "Complete · 3 months (12 weeks)", classes: 48, weeks: 12, months: 0, priceUSD: 80 },
   { id: "complete96", label: "Complete · 6 months", classes: 96, weeks: 24, months: 6, priceUSD: 150 },
   { id: "complete192", label: "Complete · 12 months", classes: 192, weeks: 48, months: 12, priceUSD: 288 },
 ] as const;

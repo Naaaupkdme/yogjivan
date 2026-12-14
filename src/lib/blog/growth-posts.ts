@@ -168,13 +168,13 @@ export const GROWTH_POSTS: BlogPost[] = [
       { type: "h2", text: "Step 3 — why the camera matters" },
       { type: "p", text: "Camera on is expected in live classes. It is the only way a teacher can see your alignment and correct it during the session, which is the entire reason for practising live rather than following a recording. Before your first class, run through the [student camera check](/blog/online-yoga-camera-setup#student-camera-check). We explain framing and privacy during onboarding, and you can position your device so only your practice space is visible." },
       { type: "h2", text: "Step 4 — the class itself" },
-      { type: "p", text: "Classes run 60 minutes. The group is capped at eight students so your teacher can watch each person and give verbal guidance by name as the session moves. Sessions are taught in English, Vietnamese and Hindi. A typical class opens with warming movement, works through standing and seated postures at a level suitable for the group, then finishes with breathing practice and rest." },
+      { type: "p", text: "Classes run 60 minutes. The group is capped at eight students so your teacher can watch each person and give verbal guidance by name as the session moves. Sessions are taught in English. A typical class opens with warming movement, works through standing and seated postures at a level suitable for the group, then finishes with breathing practice and rest." },
       { type: "h2", text: "Step 5 — questions and modifications" },
       { type: "p", text: "You can ask questions. If a posture does not suit your body on the day, say so and you will be given an alternative. Nothing in a Yog Jivan class requires you to push into pain." },
       { type: "h2", text: "If you miss a class" },
       { type: "p", text: "Members can access a recording of a missed class for 48 hours, so an unexpected work meeting does not break the week. Recordings are a catch-up option, not a replacement for live correction." },
       { type: "h2", text: "The introductory offer" },
-      { type: "p", text: "New students can start with three days of free live group access plus one complimentary private session. No card is required, and there is one introductory offer per new student. The onboarding conversation happens before your first live class." },
+      { type: "p", text: "New students can start with one free 60-minute live group class in English. No card is required, and there is one introductory offer per new student. The onboarding conversation happens before your first live class." },
     ],
     related: [
       { label: "Live Online Yoga Classes", to: "/online-yoga-classes" },
@@ -185,7 +185,7 @@ export const GROWTH_POSTS: BlogPost[] = [
     faqs: [
       { q: "Do I have to keep my camera on?", a: "Camera on is expected in live classes, because it is what makes real-time posture correction possible. We explain framing and privacy during onboarding." },
       { q: "What if I miss a class?", a: "Members can watch the recording of a missed class for 48 hours." },
-      { q: "Which languages are classes taught in?", a: "English, Vietnamese and Hindi." },
+      { q: "Which languages are classes taught in?", a: "English." },
     ],
     cta: {
       title: "Find a time for your first live class",

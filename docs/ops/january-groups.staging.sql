@@ -3,9 +3,10 @@
 begin;
 create schema if not exists yj_group_ops;
 revoke all on schema yj_group_ops from public, anon, authenticated;
+-- Reject older prototypes with the retired E room rather than reassigning historical seats.
 create table if not exists yj_group_ops.jan27 (
   lead_id uuid references public.leads(id) on delete cascade,
-  slot text not null check (slot in ('A','B','D','E')),
+  slot text not null check (slot in ('A','B','C','D')),
   lesson smallint not null check (lesson between 1 and 16),
   seat smallint check (seat between 1 and 8),
   requested_at timestamptz not null default now(),
@@ -17,6 +18,8 @@ create table if not exists yj_group_ops.jan27 (
   check ((seat is null) = (confirmed_at is null)),
   check (attended_at is null or seat is not null)
 );
+alter table yj_group_ops.jan27 drop constraint if exists jan27_slot_check;
+alter table yj_group_ops.jan27 add constraint jan27_slot_check check (slot in ('A','B','C','D'));
 alter table yj_group_ops.jan27 enable row level security;
 revoke all on yj_group_ops.jan27 from public, anon, authenticated;
 -- Only call after staff have verified the requested batch and actual availability.
@@ -29,7 +32,7 @@ begin
   select meta->>'group_slot',meta->>'group_plan' into s,plan
     from public.leads where id=p_id and archived is not true
     and meta->>'funnel'='online_group_inline' and meta->>'group_cycle'='2027-01' for update;
-  if s is null or s not in ('A','B','D','E') or plan is null or plan not in
+  if s is null or s not in ('A','B','C','D') or plan is null or plan not in
     ('essential8','complete16','complete48','complete96','complete192')
     or coalesce(cardinality(p_lessons),0) not between 1 and 16
     or (select count(distinct i) from unnest(p_lessons) i) <> cardinality(p_lessons)
@@ -57,8 +60,8 @@ revoke all on function yj_group_ops.allocate(uuid,int[]) from public, anon, auth
 create or replace view yj_group_ops.requests with (security_invoker=true) as
 select meta->>'group_city' as city, meta->>'group_zone' as zone, meta->>'group_slot' as batch,
   meta->>'group_time' as local_time, meta->>'group_days' as local_days, meta->>'group_plan' as pack,
-  count(*) as requests
+  count(*) as requests, meta->>'group_interest' as interest
 from public.leads where archived is not true and meta->>'funnel'='online_group_inline'
-and meta->>'group_cycle' in ('2027-01','future') group by 1,2,3,4,5,6;
+and meta->>'group_cycle' in ('2027-01','future') group by 1,2,3,4,5,6,8;
 revoke all on yj_group_ops.requests from public, anon, authenticated;
 commit;

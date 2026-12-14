@@ -24,9 +24,9 @@ import liveGuidanceFloor from "@/assets/paid/live-guidance-floor.webp.asset.json
 import smallGroupClass from "@/assets/paid/small-group-class.webp.asset.json";
 import masterAnilOutdoor from "@/assets/paid/master-anil-outdoor.webp.asset.json";
 
-const TITLE = "Book Live Online Yoga — Free 3-Day Trial | Yog Jivan";
+const TITLE = "Book Live Online Yoga — Free 1-Day Trial | Yog Jivan";
 const DESC =
-  "Live online yoga with a Yog Jivan teacher. Small groups of 8, real-time posture correction, 3 days free plus one private session. No card required.";
+  "Live online yoga with a Yog Jivan teacher. Small groups of 8, real-time posture correction, one free group class in English. No card required.";
 
 export const Route = createFileRoute("/book-online-yoga")({
   head: () => ({
@@ -53,7 +53,7 @@ const PROOF = [
   { Icon: Users, label: `Max ${ONLINE_CLASS.maxGroupSize} students per live class` },
   { Icon: Video, label: "Real-time posture correction, live on camera" },
   { Icon: Clock, label: `${ONLINE_CLASS.durationMinutes}-minute classes` },
-  { Icon: Globe2, label: `Taught in ${ONLINE_CLASS.languages.join(", ")}` },
+  { Icon: Globe2, label: `Taught in English` },
 ];
 
 const HOW_IT_WORKS = [
@@ -102,7 +102,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Which languages are classes taught in?",
-    a: `Classes are taught in ${ONLINE_CLASS.languages.join(", ")}.`,
+    a: `Classes are taught in English.`,
   },
   {
     q: "Do I have to pay for the trial?",
@@ -138,7 +138,7 @@ function BookOnlineYogaPage() {
         {/* Hero + form */}
         <section id="top" className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:py-16">
           <div>
-            <p className="eyebrow">Live online yoga · Free 3-day trial</p>
+            <p className="eyebrow">Live online yoga · Free 1-day trial</p>
             <h1 className="mt-4 font-display text-[clamp(2.1rem,5vw,3.4rem)] leading-[1.05]">
               Live yoga classes where a real teacher actually corrects you.
             </h1>

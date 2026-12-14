@@ -36,7 +36,7 @@ export const FAQS = [
   },
   {
     q: "What languages are classes taught in?",
-    a: "Classes are taught in English, Vietnamese and Hindi.",
+    a: "Scheduled online groups are taught in English. Ask us about language options for private and studio classes.",
   },
   {
     q: "Do you offer corporate wellness programs?",

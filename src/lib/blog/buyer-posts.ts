@@ -37,7 +37,7 @@ export const BUYER_POSTS: BlogPost[] = [
       { type: "ul", items: [
         `Live ${ONLINE_CLASS.durationMinutes}-minute classes on ${ONLINE_CLASS.platform}.`,
         "A maximum of eight students per class, so the teacher can see and correct each person.",
-        "Teaching in English, Vietnamese and Hindi.",
+        "Live group teaching in English.",
         "A catch-up recording available to members for 48 hours if you miss a class.",
         "A short 15-minute onboarding and practice-safety conversation before your first class.",
       ]},
@@ -110,7 +110,7 @@ export const BUYER_POSTS: BlogPost[] = [
         "Will the same teacher take my classes each week?",
         "Can the teacher modify a posture for me during the class?",
       ]},
-      { type: "p", text: "For reference: Yog Jivan live online group classes run 60 minutes on Zoom, are capped at eight students, require camera on, and are taught in English, Vietnamese and Hindi. Private 1-on-1 online sessions go further — the full hour is yours, and the pace and posture selection are built around you." },
+      { type: "p", text: "For reference: Yog Jivan live online group classes run 60 minutes on Zoom, are capped at eight students, require camera on, and are taught in English. Private 1-on-1 online sessions go further — the full hour is yours, and the pace and posture selection are built around you." },
       { type: "h2", text: "Group correction or private correction?" },
       { type: "p", text: "In a capped group you are seen and corrected several times in a class, inside a sequence designed for the group. In a private session every cue in the hour is yours, and the sequence itself is chosen for your body and schedule. If you have a specific limitation or a difficult schedule, private is the more efficient route. If you want routine and company at a lower cost, a small live group is usually enough." },
     ],

@@ -194,7 +194,7 @@ export function BookOnlineYogaForm() {
       <LeadGuardFields />
       <h2 className="font-display text-2xl leading-tight sm:text-3xl">Claim your free trial</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        3 days of free live group classes plus 1 complimentary private session. No card required.
+        One free 60-minute group class in English for new students. No card required.
       </p>
 
       <div className="mt-6 space-y-4">

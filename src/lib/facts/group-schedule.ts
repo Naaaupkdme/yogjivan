@@ -33,16 +33,45 @@ export const cities: Record<string, string> = {
   Hanoi: "Asia/Ho_Chi_Minh",
 };
 export const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-// January anchors only. A is the evening of Jan 4 in Eastern time.
-const first = {
-  D: Date.UTC(2027, 0, 4, 11, 30),
-  A: Date.UTC(2027, 0, 5, 1, 30),
-  B: Date.UTC(2027, 0, 4, 7),
-  E: Date.UTC(2027, 0, 4, 20),
+export const countries: Record<string, string> = {
+  "America/Toronto": "Canada",
+  "America/Edmonton": "Canada",
+  "America/Winnipeg": "Canada",
+  "America/Vancouver": "Canada",
+  "America/New_York": "United States",
+  "America/Denver": "United States",
+  "America/Chicago": "United States",
+  "America/Los_Angeles": "United States",
+  "Europe/London": "United Kingdom",
+  "Australia/Sydney": "Australia",
+  "Australia/Melbourne": "Australia",
+  "Australia/Brisbane": "Australia",
+  "Australia/Perth": "Australia",
+  "Asia/Dubai": "United Arab Emirates",
+  "Asia/Qatar": "Qatar",
+  "Asia/Riyadh": "Saudi Arabia",
+  "Asia/Kolkata": "India",
+  "Asia/Ho_Chi_Minh": "Vietnam",
 };
-export const slots = Object.keys(first) as (keyof typeof first)[];
-export type Slot = keyof typeof first;
-export const cycleEnd = first.A + 25 * 86400000 + 3600000;
+// One UTC instant per room. Local dates may fall on the next day.
+// Offsets keep Monday, Tuesday, Thursday and Friday in the anchor city.
+// The two-day pack always takes the first and third meetings of a teaching week.
+const mon = [0, 1, 3, 4],
+  thu = [0, 1, 4, 5],
+  fri = [0, 3, 4, 6];
+const starts = {
+  A: { at: Date.UTC(2027, 0, 5, 0), days: mon },
+  B: { at: Date.UTC(2027, 0, 7, 7), days: thu },
+  C: { at: Date.UTC(2027, 0, 11, 11, 30), days: mon },
+  D: { at: Date.UTC(2027, 0, 15, 19, 30), days: fri },
+};
+export type Slot = keyof typeof starts;
+export const slots = Object.keys(starts) as Slot[];
+const dayMs = 86400000;
+export function slotEnd(id: Slot) {
+  return starts[id].at + (21 + starts[id].days[3]) * dayMs + 3600000;
+}
+export const cycleEnd = Math.max(...slots.map(slotEnd));
 export function lessons(id: Slot, plan: Plan, timeZone: string) {
   const fmt = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-GB", { timeZone, ...options });
@@ -50,7 +79,7 @@ export function lessons(id: Slot, plan: Plan, timeZone: string) {
     date = fmt({ day: "numeric", month: "short" }),
     clock = fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   return Array.from({ length: 16 }, (_, i) => {
-    const at = first[id] + (7 * Math.floor(i / 4) + [0, 1, 3, 4][i % 4]) * 86400000;
+    const at = starts[id].at + (7 * Math.floor(i / 4) + starts[id].days[i % 4]) * dayMs;
     return {
       i,
       at,
@@ -74,13 +103,17 @@ export function calendar(id: Slot, plan: Plan, zone: string) {
 }
 export function recommended(city: string): Slot[] {
   const zone = cities[city] || "";
-  if (zone.startsWith("Europe")) return ["B", "E"];
-  if (zone === "Australia/Perth") return ["A", "D"];
-  if (zone.startsWith("Australia")) return ["E", "B"];
-  if (zone.startsWith("America")) return ["D", "A"];
+  if (zone.startsWith("Europe")) return ["B", "D"];
+  if (zone === "Australia/Perth") return ["A", "C"];
+  if (zone.startsWith("Australia")) return ["D", "B"];
+  if (zone.startsWith("America")) return ["A", "C"];
+  if (zone === "Asia/Kolkata" || zone === "Asia/Ho_Chi_Minh") return ["A", "C"];
+  if (zone.startsWith("Asia/")) return ["B", "C"];
   return [];
 }
+export const tracks = ["General", "Hip mobility", "Backbends", "Advanced flow"] as const;
 export type GroupChoice = {
+  group_interest?: (typeof tracks)[number];
   group_cycle: "2027-01" | "future";
   group_city: string;
   group_zone: string;
@@ -104,6 +137,7 @@ export function validChoice(data: Record<string, unknown>) {
   const plan = ONLINE_PLANS.find((x) => x.id === p.group_plan);
   if (
     !plan ||
+    (p.group_interest !== undefined && !tracks.includes(p.group_interest)) ||
     typeof p.group_slot !== "string" ||
     typeof p.group_city !== "string" ||
     typeof p.group_zone !== "string" ||

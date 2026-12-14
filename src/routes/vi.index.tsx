@@ -63,7 +63,7 @@ function ViHome() {
             <h3 className="font-display text-xl leading-tight">Lớp yoga online trực tiếp</h3>
             <p className="mt-3 text-sm leading-relaxed text-foreground/85">
               Lớp nhóm nhỏ tối đa {ONLINE_CLASS.maxGroupSize} học viên, {ONLINE_CLASS.durationMinutes} phút, hiện do
-              Giáo viên Yog Jivan trực tiếp hướng dẫn bằng tiếng Anh, tiếng Việt và tiếng Hindi.
+              Giáo viên Yog Jivan trực tiếp hướng dẫn nhóm này bằng tiếng Anh.
             </p>
           </a>
           <a

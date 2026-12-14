@@ -41,7 +41,7 @@ const SUPPORTED_ISO2 = new Set(defaultCountries.map((c) => parseCountry(c).iso2 
 const TRUST_POINTS = [
   `Live 2-way video — groups capped at ${ONLINE_CLASS.maxGroupSize} students`,
   `${PUBLIC_TRUST.studentsTaught} students guided across ${PUBLIC_TRUST.countries} countries`,
-  `Taught in ${ONLINE_CLASS.languages.join(", ")} — no experience needed`,
+  `Taught in English — no experience needed`,
 ];
 
 export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: GroupChoice; id?: string }) {
@@ -150,7 +150,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: Grou
     >
       <LeadGuardFields />
       <h2 id={`${id}-heading`} className="font-display text-2xl leading-tight sm:text-3xl">
-        Ask about your first live class
+        {group?.group_slot==="custom"?"Send your preferred time":"Where can we confirm your trial?"}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {TRIAL.summary} Send your name and WhatsApp number and we’ll reply with the next available times.
@@ -230,8 +230,8 @@ export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: Grou
 
       <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--gold)]" />
-        We only use your details to arrange your classes. No spam, and you can ask us to delete your
-        details at any time.
+        <span>We only use your details to arrange your classes. No spam, and you can ask us to delete your
+        details at any time. <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a></span>
       </p>
     </form>
   );

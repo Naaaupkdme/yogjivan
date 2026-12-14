@@ -6,11 +6,14 @@ import {
   days,
   slots,
   recommended,
-  cycleEnd,
+  slotEnd,
+  tracks,
+  type Slot,
   validChoice,
   type GroupChoice,
 } from "@/lib/facts/group-schedule";
 import { useOfferClock } from "@/lib/pricing/phase";
+import { GroupCityPicker } from "./GroupCityPicker";
 import { QuickEnquiryForm } from "./QuickEnquiryForm";
 
 const course = [
@@ -26,8 +29,11 @@ const course = [
   ["Gentle Yin yoga", "Try supported floor shapes with space to pause."],
   ["Hip mobility & hamstrings", "Compare a bent-knee fold and a supported standing stretch."],
   ["Everyday strength", "Practise chair squats and wall presses with breaks."],
-  ["Desk reset flow", "Link side bends and gentle turns with a seated breathing pause."],
-  ["Yoga Nidra", "Unwind with shoulder movements and a guided body scan."],
+  [
+    "Desk reset & Yoga Nidra",
+    "Link side bends and gentle turns, then settle into a guided body scan.",
+  ],
+  ["Restorative evening flow", "Explore simple supported poses and a quiet breathing pause."],
   ["Balance in motion", "Move between standing shapes using a wall when useful."],
   ["Slow flow", "Repeat a short sequence at two speeds and choose where to pause."],
   ["Yin & attention", "Use supported stretches and bring attention back to sound or breath."],
@@ -43,48 +49,72 @@ const course = [
     "Combine standing and floor work. Ask for an optional advanced yoga variation or keep the supported version.",
   ],
 ];
+
+const phases = [
+  ["Foundations", "Learn supported poses and choose a comfortable pace."],
+  [
+    "Hips & shoulders",
+    "Explore hip rotation and shoulder movement, then link them in standing poses.",
+  ],
+  ["Balance & breath", "Use a wall for balance, then put a short sequence together from memory."],
+  ["Leg strength", "Build from chair-supported poses to slower transitions."],
+  ["Spine & posture", "Practise gentle turns and supported backbends."],
+  ["Independent practice", "Choose variations and build a short routine for busy workdays."],
+  ["Steady flow", "Repeat familiar shapes with fewer pauses when comfortable."],
+  ["Hip stability", "Explore single-leg support and a wider range of standing poses."],
+  ["Focus in motion", "Match breath with movement, then practise seated meditation."],
+  ["Strength & control", "Explore longer holds and optional advanced variations."],
+  ["Recovery", "Alternate active days with Yin yoga and Yoga Nidra."],
+  ["Your personal sequence", "Review the year and practise a sequence you can repeat at home."],
+];
+const card = (on: boolean) =>
+  "min-w-0 rounded-2xl border p-3 text-left sm:p-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7d595] " +
+  (on
+    ? "border-[#e3bc79] bg-[#352819] text-[#fff5e3]"
+    : "border-[#796852] bg-[#1b1612] hover:border-[#e3bc79]");
+const gold = "text-[#edcc90]";
+const h = "mb-4 font-display text-3xl leading-tight sm:text-4xl";
+const muted = "text-sm leading-relaxed text-[#d4c7b7]";
 const field =
-  "mt-2 block min-h-12 w-full min-w-0 rounded-xl border border-white/25 bg-background p-3 text-base";
-const card =
-  "scroll-my-28 rounded-2xl border p-4 text-left transition-colors focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-[var(--gold)] ";
-const style = (yes: boolean) =>
-  card +
-  (yes
-    ? "border-[var(--gold)] bg-[color:var(--gold)]/10"
-    : "border-white/20 hover:border-[var(--gold)]");
-const gold = "text-[color:var(--gold)]";
-const micro = "text-sm leading-relaxed text-muted-foreground";
-const heading = "mt-3 mb-5 font-display text-3xl sm:text-4xl";
-const citiesByName = Object.keys(cities).sort();
+  "block mt-2 min-h-12 w-full min-w-0 rounded-xl border border-[#907954] bg-[#211b16] px-3 text-base text-[#fff5e3] [color-scheme:dark]";
+const cost = (p: Plan) => "US$" + p.priceUSD;
+const duration = (p: Plan) =>
+  p.classes === 48 ? "3 months" : p.months ? p.months + " months" : "4 weeks";
 export function GroupSchedule() {
   const [city, setCity] = useState("Toronto");
   const [other, setOther] = useState("");
   const [zone, setZone] = useState("UTC");
   const [zones, setZones] = useState(["UTC"]);
   const [plan, setPlan] = useState<Plan>(ONLINE_PLANS[1]);
-  const [slot, setSlot] = useState<GroupChoice["group_slot"]>("D");
+  const [slot, setSlot] = useState<GroupChoice["group_slot"]>("A");
   const [time, setTime] = useState("");
   const [wanted, setWanted] = useState<string[]>([]);
-  const now = useOfferClock(cycleEnd);
-  const ended = now >= cycleEnd;
+  const [interest, setInterest] = useState<GroupChoice["group_interest"]>();
+  const now = Math.max(
+    useOfferClock(slotEnd("A")),
+    useOfferClock(slotEnd("B")),
+    useOfferClock(slotEnd("C")),
+    useOfferClock(slotEnd("D")),
+  );
+  const open = slots.filter((id) => slotEnd(id) > now);
   const chosenZone = cities[city] || zone;
-  const cityName = city || other.trim();
-  const selected = ended ? "custom" : slot;
-  const main = recommended(city);
-  const order = [...main, ...slots.filter((x) => !main.includes(x))];
-  const table = order.map((id) => ({ id, ...calendar(id, plan, chosenZone) }));
-  const choice = table.find((x) => x.id === selected);
+  const name = city || other.trim();
+  const table = open.map((id) => ({ id, ...calendar(id, plan, chosenZone) }));
+  const choice = table.find((x) => x.id === slot);
   const request: GroupChoice = {
     group_cycle: choice ? "2027-01" : "future",
-    group_city: cityName,
+    group_city: name,
     group_zone: chosenZone,
     group_plan: plan.id,
-    group_slot: selected,
+    group_slot: choice?.id ?? "custom",
     group_time: choice?.time ?? time,
     group_days: choice?.days ?? days.filter((d) => wanted.includes(d)).join(" "),
+    ...(interest ? { group_interest: interest } : {}),
   };
   const valid = validChoice(request);
-  const sample = (choice ?? table[0]).list;
+  const sample = choice?.list ?? calendar("A", plan, "UTC").list;
+  const n = sample.length / 4;
+  const label = name || zone.replaceAll("_", " ");
   useEffect(() => {
     const local = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
     const values =
@@ -94,331 +124,362 @@ export function GroupSchedule() {
     setZones([...new Set(["UTC", local, ...values])]);
     setZone(local);
     const params = new URLSearchParams(location.search);
-    const requestedCity = params.get("city") || "";
-    if (citiesByName.includes(requestedCity)) {
-      const batch = slots.find((id) => id === params.get("batch"));
-      setCity(requestedCity);
-      setSlot(batch ?? recommended(requestedCity)[0] ?? "custom");
-    }
+    const key = params.get("city") || "";
+    const target = Object.hasOwn(cities, key) ? key : "Toronto";
+    setCity(target);
+    const batch = params.get("batch");
+    const match = slots.find((id) => id === batch);
+    setSlot(match ?? (batch === "E" ? "D" : recommended(target)[0]) ?? "A");
+    setPlan(ONLINE_PLANS.find((p) => p.id === params.get("plan")) ?? ONLINE_PLANS[1]);
   }, []);
-  function changeCity(value: string) {
-    setCity(value);
-    setSlot(recommended(value)[0] || "custom");
+  function changeCity(v: string) {
+    setCity(v);
+    setSlot(recommended(v).find((id) => open.includes(id)) ?? open[0] ?? "custom");
     setTime("");
     setWanted([]);
   }
+  function option(p: Plan) {
+    const active = p.id === plan.id,
+      short = p.classes <= 16;
+    return (
+      <button
+        type="button"
+        key={p.id}
+        aria-pressed={active}
+        data-plan={p.id}
+        className={card(active) + " flex flex-col items-stretch"}
+        onClick={() => setPlan(p)}
+      >
+        <span className="flex flex-wrap items-center justify-between gap-1 font-medium">
+          <span>{short ? p.label : duration(p)}</span>
+          <span aria-hidden className={gold}>
+            {active ? "✓" : "○"}
+          </span>
+        </span>
+        <span className={"mt-2 block font-display text-3xl " + gold}>{cost(p)}</span>
+        <span className="block font-semibold">{p.classes} classes</span>
+        <span className={"mt-1 block " + muted}>
+          {short
+            ? p.classes === 8
+              ? "2x a week · 4 weeks"
+              : "4x a week · 4 weeks"
+            : p.weeks + " teaching weeks"}
+        </span>
+        {short && (
+          <span className={"mt-2 block " + muted}>
+            {p.classes === 8
+              ? "Keep two days for yoga around a busy workweek."
+              : "Alternate active flows with quieter days after desk work."}
+          </span>
+        )}
+      </button>
+    );
+  }
   return (
     <section
-      className="section-tight scroll-mt-24"
       id="start-live-online-yoga"
-      tabIndex={-1}
+      className="scroll-mt-24 pb-10"
       aria-labelledby="group-heading"
     >
-      <div className="container-luxe max-w-6xl">
-        <div className="grid items-start gap-8 lg:grid-cols-2">
-          <div id="schedule" className="min-w-0 scroll-mt-28">
-            <span className={gold}>01 / Your local time</span>
-            <h2 id="group-heading" className={heading}>
-              {ended ? "Request the next group" : "Find your January 2027 class"}
-            </h2>
-            <label className="block">
-              City
-              <select className={field} value={city} onChange={(e) => changeCity(e.target.value)}>
-                {citiesByName.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-                <option value="">Other city</option>
-              </select>
-            </label>
-            {!city && (
-              <>
-                <label className="mt-3 block">
-                  Your city
-                  <input
-                    className={field}
-                    value={other}
-                    maxLength={30}
-                    onChange={(e) => setOther(e.target.value)}
-                  />
-                </label>
-                <label className="mt-3 block">
-                  Time zone
-                  <select value={zone} className={field} onChange={(e) => setZone(e.target.value)}>
-                    {zones.map((z) => (
-                      <option key={z}>{z}</option>
-                    ))}
-                  </select>
-                </label>
-              </>
-            )}
-            <p className={"my-3 " + micro}>
-              24-hour clock · {chosenZone.replaceAll("_", " ")} · 60 minutes
+      <div className="container-luxe max-w-5xl">
+        <div id="pricing" className="scroll-mt-24">
+          <h2 id="group-heading" className={h}>
+            Choose your plan
+          </h2>
+          <p className={"mb-4 " + muted}>
+            Total price per person in USD. Try one class free before you decide.
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:gap-4">
+            {ONLINE_PLANS.slice(0, 2).map(option)}
+          </div>
+          <h3 className="mb-2 mt-5 font-semibold">Longer Complete plans · 4 classes a week</h3>
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 max-sm:[&_button]:p-2 max-sm:[&_button]:text-sm max-sm:[&_.font-display]:text-xl">
+            {ONLINE_PLANS.slice(2).map(option)}
+          </div>
+          <p role="status" className={"mt-4 " + gold}>
+            {groupDescription(plan)} · {cost(plan)} total · US$
+            {(plan.priceUSD / plan.classes).toFixed(2)} per class
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-6">
+            <a className="py-3 underline underline-offset-4" href="#schedule">
+              See local times ↓
+            </a>
+            <a href="#curriculum" className="py-3 underline underline-offset-4">
+              Explore {plan.classes} classes ↓
+            </a>
+          </div>
+        </div>
+        <div id="schedule" className="mt-8 scroll-mt-24 border-t border-white/15 pt-6">
+          <h2 className={h}>Find a class in your time zone</h2>
+          <div className="grid items-center gap-3 sm:grid-cols-2">
+            <GroupCityPicker city={city} onChange={changeCity} />
+            <p className={muted}>
+              Search by city or country. View every local time without entering your contact
+              details.
             </p>
-            {!ended && (
-              <>
-                <p className={micro}>
-                  Four groups start the week of 4 January. Your first local date appears below. If a
-                  group has started, ask about the next available cycle.
-                </p>
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  {table.map((t) => (
+          </div>
+          {!city && (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="min-w-0">
+                Your city
+                <input
+                  className={field}
+                  autoComplete="off"
+                  maxLength={30}
+                  value={other}
+                  onChange={(e) => setOther(e.target.value)}
+                  placeholder="City name only"
+                />
+              </label>
+              <label className="min-w-0">
+                Time zone
+                <select className={field} value={zone} onChange={(e) => setZone(e.target.value)}>
+                  {zones.map((z) => (
+                    <option className="bg-[#211b16] text-[#fff5e3]" key={z} value={z}>
+                      {z.replaceAll("_", " ")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+          <p className="my-4 font-medium" role="status">
+            {open.length ? "January 2027 starts · " : ""}
+            {label} local time · {n} days a week
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+            {table.map((row) => (
+              <button
+                key={row.id}
+                data-slot={row.id}
+                type="button"
+                aria-pressed={choice?.id === row.id}
+                className={card(choice?.id === row.id) + " flex flex-col items-stretch max-sm:p-2"}
+                onClick={() => setSlot(row.id)}
+              >
+                <span className={"block text-sm font-medium " + gold}>
+                  Batch {row.id} {row.id === choice?.id ? "✓" : ""}
+                </span>
+                <span className="my-1 block text-base sm:text-xl font-semibold">
+                  {row.time}–{row.list[0].end}
+                </span>
+                <span className={"block " + muted}>{row.days.split(" ").join(" · ")}</span>
+                <span className="mt-2 block text-sm">
+                  {row.list[0].at <= now ? "In progress since " : "Starts "}
+                  {row.list[0].day} {row.list[0].date}
+                </span>
+              </button>
+            ))}
+          </div>
+          {open.length > 0 && (
+            <button
+              type="button"
+              className={"mt-2 py-3 underline underline-offset-4 " + gold}
+              onClick={() => setSlot("custom")}
+              aria-pressed={!choice}
+            >
+              Suggest another time
+            </button>
+          )}
+          {!choice && (
+            <div className="my-3 rounded-xl bg-[#211b16] p-4">
+              <label className="block max-w-xs">
+                Preferred time in {label}
+                <input
+                  type="time"
+                  className={field}
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                />
+              </label>
+              <fieldset className="mt-4">
+                <legend>Which days work for you?</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {days.map((d) => (
                     <button
+                      key={d}
+                      className={card(wanted.includes(d))}
+                      aria-pressed={wanted.includes(d)}
                       type="button"
-                      key={t.id}
-                      aria-pressed={selected === t.id}
-                      className={style(t.id === selected)}
-                      onClick={() => setSlot(t.id)}
+                      onClick={() =>
+                        setWanted(
+                          wanted.includes(d) ? wanted.filter((x) => x !== d) : [...wanted, d],
+                        )
+                      }
                     >
-                      <span className={gold}>Group {t.id}</span>
-                      <span className="block text-lg font-semibold">
-                        {t.time}–{t.list[0].end}
-                      </span>
-                      <span className="block text-sm">{t.days}</span>
-                      <span className={micro}>
-                        {t.list[0].date} – {t.list[t.list.length - 1].date}
-                      </span>
+                      {d}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    className={card(wanted.length === 7)}
+                    onClick={() => setWanted(wanted.length === 7 ? [] : days)}
+                    aria-pressed={wanted.length === 7}
+                  >
+                    All days
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSlot("custom")}
-                  aria-pressed={!choice}
-                  className={"mt-3 w-full " + style(!choice)}
-                >
-                  Suggest another time
-                </button>
-              </>
-            )}
-            {!choice && (
-              <div className="mt-4">
-                <label>
-                  Preferred start time
-                  <input
-                    className={field}
-                    type="time"
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                  />
-                </label>
-                <fieldset className="mt-4">
-                  <legend>Which days could work?</legend>
-                  <div className="mt-2 grid grid-cols-4 gap-2">
-                    {days.map((d) => (
-                      <button
-                        type="button"
-                        key={d}
-                        aria-pressed={wanted.includes(d)}
-                        className={style(wanted.includes(d)) + " !px-1 !text-center !text-sm"}
-                        onClick={() =>
-                          setWanted(
-                            wanted.includes(d) ? wanted.filter((x) => x !== d) : [...wanted, d],
-                          )
-                        }
-                      >
-                        {d}
-                      </button>
-                    ))}
-                    <button
-                      className={style(wanted.length === 7) + " !px-0 !text-center !text-xs"}
-                      type="button"
-                      aria-pressed={wanted.length === 7}
-                      onClick={() => setWanted(wanted.length === 7 ? [] : days)}
-                    >
-                      All days
-                    </button>
-                  </div>
-                </fieldset>
-                <p className={"mt-3 " + micro}>
-                  We use requests to plan new groups. We’ll check with you before offering a
-                  different time.
-                </p>
-              </div>
-            )}
+              </fieldset>
+              <p className={"mt-3 " + muted}>
+                We’ll check demand for this time and contact you if a group opens.
+              </p>
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#756146] p-4">
+            <div aria-live="polite">
+              <p>
+                {plan.classes} classes · {cost(plan)} · {label}
+              </p>
+              <p className={gold}>
+                {choice
+                  ? "Batch " + choice.id + " · " + choice.days + " at " + choice.time
+                  : "Preferred time · " + (time || "choose a time")}
+              </p>
+            </div>
+            <a href="#group-request" className="btn-gold">
+              {choice ? "Request my free class" : "Send a preference"}
+            </a>
           </div>
-          <div id="pricing" className="scroll-mt-28">
-            <span className={gold}>02 / Choose a rhythm</span>
-            <h2 className={heading}>How often would you like to practise?</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {ONLINE_PLANS.slice(0, 2).map((p) => (
+        </div>
+        <div id="curriculum" className="mt-10 scroll-mt-24">
+          <h2 className={h}>What will we practise in {plan.classes} classes?</h2>
+          <p className={muted}>
+            {n} classes a week · {plan.weeks} teaching weeks.{" "}
+            {choice
+              ? "Dates in " + label + " for the first four weeks."
+              : "Sample sequence for a new group."}{" "}
+            Select any class for details.
+          </p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((w) => (
+              <div key={w} className="rounded-2xl border border-white/15 bg-[#1b1612] p-4 sm:p-5">
+                <h3 className={"mb-2 font-semibold " + gold}>
+                  Week {w + 1} ·{" "}
+                  {["Get moving", "Unwind after work", "Find balance", "Build a routine"][w]}
+                </h3>
+                {sample.slice(w * n, (w + 1) * n).map((l, i) => (
+                  <details key={l.i} className="border-t border-white/10">
+                    <summary className="cursor-pointer py-3">
+                      <span className={muted}>
+                        {choice ? l.day + " " + l.date : "Class " + (w * n + i + 1)} ·{" "}
+                      </span>
+                      {course[l.i][0]}
+                    </summary>
+                    <p className={"pb-4 " + muted}>{course[l.i][1]}</p>
+                  </details>
+                ))}
+              </div>
+            ))}
+          </div>
+          {plan.weeks > 4 && (
+            <div className="mt-5">
+              <h3 className="font-display text-2xl">Your next {plan.weeks - 4} weeks</h3>
+              <p className={"mt-2 " + muted}>
+                Each four-week block has 16 classes. We’ll confirm the later dates and any daylight
+                saving changes with you before payment.
+              </p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {phases.slice(1, plan.weeks / 4).map(([title, body], i) => (
+                  <div key={title} className="border-l-2 border-[#96774c] pl-4">
+                    <h4 className={gold}>
+                      Weeks {i * 4 + 5}–{i * 4 + 8} · {title}
+                    </h4>
+                    <p className={muted}>{body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="mt-10 scroll-mt-24" id="group-request">
+          <h2 className={h}>{choice ? "Try a live class" : "Request a different time"}</h2>
+          <p className="mb-2">
+            {plan.classes} classes · {cost(plan)} · {label} ·{" "}
+            {choice ? "Batch " + choice.id : "Requested"} · {request.group_days}{" "}
+            {request.group_time}
+          </p>
+          <p className={"mb-4 " + muted}>
+            We’ll confirm availability and your first date before you join.{" "}
+            <a href="#pricing" className="underline">
+              Change plan
+            </a>{" "}
+            ·{" "}
+            <a href="#schedule" className="underline">
+              Change time
+            </a>
+          </p>
+          <fieldset className="mb-4">
+            <legend>Future class interests (optional)</legend>
+            <p className={muted}>
+              Current groups are beginner-friendly and mixed level. Help us plan specialist groups.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {tracks.map((t) => (
                 <button
-                  key={p.id}
+                  key={t}
                   type="button"
-                  aria-pressed={plan.id === p.id}
-                  onClick={() => setPlan(p)}
-                  className={style(plan.id === p.id)}
+                  aria-pressed={t === interest}
+                  className={card(t === interest)}
+                  onClick={() => setInterest(t === interest ? undefined : t)}
                 >
-                  <span className="flex justify-between gap-2 font-display text-xl sm:text-2xl lg:text-xl">
-                    {p.label}
-                    <span className={gold}>US${p.priceUSD}</span>
-                  </span>
-                  <span className="mt-2 block">
-                    {groupDescription(p)} · {p.classes / 4} per week
-                    <br />
-                    US${(p.priceUSD / p.classes).toFixed(2)} per class
-                  </span>
-                  <span className={micro}>
-                    {p.classes === 8
-                      ? "Two steady days for a busy week."
-                      : "Eight extra classes for US$10 more."}
-                  </span>
+                  {t}
                 </button>
               ))}
             </div>
-            <details className="mt-3 rounded-2xl border border-white/20 p-4">
-              <summary className="cursor-pointer py-2">
-                Longer Complete plans · 12 weeks, 6 or 12 months
-              </summary>
-              <div className="my-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                {ONLINE_PLANS.slice(2).map((p) => (
-                  <button
-                    className={style(plan.id === p.id)}
-                    type="button"
-                    aria-pressed={plan.id === p.id}
-                    key={p.id}
-                    onClick={() => setPlan(p)}
-                  >
-                    <span className={"block text-xl " + gold}>US${p.priceUSD} total</span>
-                    {groupDescription(p)}
-                    <span className={"block " + micro}>
-                      {p.weeks} teaching weeks · save US$
-                      {(p.classes / 16) * ONLINE_PLANS[1].priceUSD - p.priceUSD} vs consecutive
-                      16-class packs
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <p className={micro}>
-                Four classes per teaching week. First build a routine, then work on control and
-                linking movements over weeks 5–12. Weeks 13–24 explore pace and independent
-                practice. In the second half of the annual plan, revisit the same skills with new
-                sequences and teacher feedback. Confirm breaks, local clock changes and future dates
-                before paying.
-              </p>
-            </details>
-            <p className={"mt-3 " + micro}>
-              Prices per person in USD. One regular group, up to eight people. A request does not
-              reserve a place or take payment.
-            </p>
-          </div>
-        </div>
-        <div id="group-request" className="mx-auto mt-10 max-w-3xl scroll-mt-28">
-          <div className="min-w-0">
-            <span className={gold}>03 / Check availability</span>
-            <div role="status" className="my-4">
-              <h2 className="font-display text-2xl">
-                {plan.label} · {plan.classes} classes · US${plan.priceUSD}
-              </h2>
-              <p>
-                {choice ? "Group " + choice.id : "Time request"} · {cityName} · {request.group_time}{" "}
-                {request.group_days}
-              </p>
-              {!valid && (
-                <p className={gold}>
-                  Check your city, local start time and at least one day above.
-                </p>
-              )}
-            </div>
-            {choice && (
-              <details className="mb-4 rounded-xl border border-white/20 px-4">
-                <summary className="cursor-pointer py-4">
-                  Check all {sample.length} dates in the first four weeks
-                </summary>
-                <ol className="grid grid-cols-2 gap-2 pb-4 sm:grid-cols-4">
-                  {sample.map((l) => (
-                    <li key={l.i}>
-                      {l.day} {l.date}
-                    </li>
-                  ))}
-                </ol>
-              </details>
-            )}
-            <QuickEnquiryForm group={request} />
-            <aside className="mt-6">
-              <h3 className="font-display text-2xl">
-                Who will teach {choice ? "Group " + choice.id : "my class"}?
-              </h3>
-              <p className={micro}>
-                We’ll confirm the assigned Yog Jivan teacher, language and first class time with you
-                before you join. Tell us if you need a particular language. Your teacher can see up
-                to eight students on camera and give individual cues.
-              </p>
-              <a className="mt-2 inline-block underline" href="/about">
-                Meet the team behind Yog Jivan
+          </fieldset>
+          {!valid && (
+            <p role="status" className={gold}>
+              Check your city and time zone
+              {!choice ? " and choose a time and at least one day" : ""} above.{" "}
+              <a href="#schedule" className="underline">
+                Edit preferences
               </a>
-            </aside>
-          </div>
+            </p>
+          )}
+          <QuickEnquiryForm group={request} />
         </div>
-        <div id="curriculum" className="mt-12 scroll-mt-28">
-          <span className={gold}>Your first four weeks</span>
-          <h2 className={heading}>What will we practise in {sample.length} classes?</h2>
-          <p className={micro}>
-            Each week builds on the last. Your teacher can offer a supported variation.{" "}
-            {choice
-              ? "Dates shown in " + chosenZone + " for January 2027."
-              : "Sample sequence for your preferred schedule."}
-          </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {["Set up", "Move with control", "Link movements", "Build your routine"].map(
-              (label, i) => (
-                <details open={i === 0} key={label} className="glass-luxe rounded-2xl p-5">
-                  <summary className="cursor-pointer py-2 text-lg">
-                    Week {i + 1} · {label}
-                  </summary>
-                  {sample
-                    .filter((l) => Math.floor(l.i / 4) === i)
-                    .map((l) => (
-                      <div key={l.i} className="mt-4">
-                        <h3 className={gold}>
-                          {choice ? l.day + " " + l.date + " · " : ""}
-                          {course[l.i][0]}
-                        </h3>
-                        <p className={micro}>{course[l.i][1]}</p>
-                      </div>
-                    ))}
-                </details>
-              ),
-            )}
-          </div>
-        </div>
-        <div className="mt-8 flex flex-wrap gap-5 text-sm underline">
-          <a href="/blog/online-yoga-before-or-after-work">Before work or after work?</a>
-          <a href="/blog/live-online-yoga-canadian-winter">Winter classes across Canada</a>
-          <a href="/blog/virtual-chair-yoga-for-remote-teams">Yoga for hybrid teams</a>
-        </div>
-        {!ended && (
-          <details className="mt-8">
-            <summary className="cursor-pointer py-3">
-              Before or after work? Compare January class times by city
-            </summary>
-            <p className="my-3">
-              Toronto, Montréal and New York share 06:30 and 20:30 starts. A 06:30 class ends at
-              07:30, leaving 90 minutes before a 09:00 shift. In London, Manchester and Birmingham,
-              try 07:00 or 20:00.
+        {open.length === 4 && (
+          <section className="mt-10 border-t border-white/15 pt-8">
+            <h2 className="mb-4 font-display text-3xl">Morning and evening yoga in January 2027</h2>
+            <p className="mb-4">
+              Thinking about an early class or a session after work? Compare local start times for
+              the January groups. Select a city to check dates.
             </p>
-            <p>
-              Sydney and Melbourne share 07:00 and 18:00. Brisbane has 06:00 and 17:00. The
-              Australian morning group starts Tuesday 5 January, the same class as Monday evening in
-              the UK. If you commute, include travel and changing time before choosing.
-            </p>
-            <p className="mt-3">
-              Winnipeg and Chicago share a 19:30 option. In Calgary and Edmonton it starts at 18:30.
-              That same class starts the next day at 07:00 in Delhi and Mumbai and 09:30 in Perth.
-            </p>
-            <p className="mt-3">
-              Will the time change in March? January times apply to this cycle only. The US, UK and
-              Australia change clocks on different dates. Check your follow-on schedule with the
-              teacher before renewing.
-            </p>
-            <p className="mt-3">
-              Looking for an evening class in Dubai or Doha? Suggest your local time above. For a
-              team at work,{" "}
-              <a className="underline" href="/corporate">
-                ask about a corporate session
-              </a>
-              .
-            </p>
-          </details>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {[
+                "Toronto",
+                "Montréal",
+                "New York",
+                "London",
+                "Sydney",
+                "Melbourne",
+                "Brisbane",
+                "Ottawa",
+              ].map((city) => {
+                const [morning, evening] =
+                  city === "London"
+                    ? (["B", "D"] as const)
+                    : cities[city].startsWith("Australia")
+                      ? (["D", "B"] as const)
+                      : (["C", "A"] as const);
+                return (
+                  <li key={city}>
+                    <a
+                      className="flex flex-wrap justify-between gap-2 rounded-xl border border-white/20 p-4 hover:border-[#edcc90]"
+                      href="#schedule"
+                      onClick={() => changeCity(city)}
+                    >
+                      <span className="underline underline-offset-4">{city}</span>
+                      <span className="text-[#edcc90]">
+                        {calendar(morning, ONLINE_PLANS[1], cities[city]).time} /{" "}
+                        {calendar(evening, ONLINE_PLANS[1], cities[city]).time}
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
       </div>
     </section>

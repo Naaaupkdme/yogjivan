@@ -16,7 +16,7 @@ const shared = SHARED_PRICING_TABLE;
 
 export const FACTS: Fact[] = [
   { id: "group_price", title: "Live online group classes", url: "/online-yoga-classes",
-    text: `Live online group membership: ${group}. Classes ${ONLINE_CLASS.durationMinutes} minutes, max ${ONLINE_CLASS.maxGroupSize} students, camera on, taught in ${ONLINE_CLASS.languages.join(", ")} on ${ONLINE_CLASS.platform}. Recordings for ${ONLINE_CLASS.recordings.windowHours} hours.` },
+    text: `Live online group membership: ${group}. Classes ${ONLINE_CLASS.durationMinutes} minutes, max ${ONLINE_CLASS.maxGroupSize} students, camera on, taught in English on ${ONLINE_CLASS.platform}. Recordings for ${ONLINE_CLASS.recordings.windowHours} hours.` },
   { id: "private_price", title: "Private 1-on-1 online yoga", url: "/private-online-yoga",
     text: `Private 1-on-1 online session: ${PRIVATE_PRICING.sessionMinutes} minutes. 12, 20 and 24-session packages (current totals on the page). Custom plans by enquiry. Matched with a dedicated Yog Jivan teacher; scheduling on WhatsApp.` },
   { id: "couples_price", title: "Couples online yoga", url: "/online-couples-yoga",

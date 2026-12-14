@@ -1,4 +1,4 @@
-import { cycleEnd } from "../facts/group-schedule";
+import { slotEnd, slots, type Slot } from "../facts/group-schedule";
 // Trusted lead intake (server-only). Every final status='submitted' lead goes through here.
 import {
   contactFingerprints, fingerprint, payloadHash, publicResponse, turnstileConfigured,
@@ -31,7 +31,7 @@ async function logAttempt(admin: Admin, row: Record<string, unknown>) {
 }
 
 export async function acceptLead(input: FinalLeadInput, ctx: IntakeContext, opts: { requireTurnstile: boolean; allowedHost?: (h: string) => boolean }) {
-  if (input.meta?.group_cycle === "2027-01" && Date.now() >= cycleEnd) {
+  if (input.meta?.group_cycle === "2027-01" && slots.includes(input.meta.group_slot as Slot) && Date.now() >= slotEnd(input.meta.group_slot as Slot)) {
     return { status: 400, body: { ok: false, error: "The January cycle has ended. Refresh to request a new time." } };
   }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

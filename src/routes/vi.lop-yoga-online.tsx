@@ -9,7 +9,7 @@ import { CONTACT } from "@/lib/facts/contact";
 const CANONICAL = `${SITE_ORIGIN}/vi/lop-yoga-online`;
 const TITLE = "Lớp Yoga Online Trực Tiếp | Yog Jivan";
 const DESC =
-  "Lớp yoga online trực tiếp nhóm nhỏ cùng giáo viên Yog Jivan: buổi tập trực tuyến có giáo viên quan sát và hướng dẫn bằng tiếng Anh, tiếng Việt và tiếng Hindi.";
+  "Lớp yoga online trực tiếp nhóm nhỏ cùng giáo viên Yog Jivan: buổi tập trực tuyến có giáo viên quan sát và hướng dẫn bằng tiếng Anh.";
 
 export const Route = createFileRoute("/vi/lop-yoga-online")({
   head: () => ({
@@ -43,7 +43,7 @@ function ViOnlineGroup() {
         <p>
           Bạn tham gia bằng liên kết video vào giờ lớp học. Giáo viên hướng dẫn trình tự bài tập, quan sát và nhắc
           chỉnh tư thế bằng lời, đồng thời đưa ra phương án thay thế cho những tư thế bạn chưa phù hợp. Lớp được dạy
-          bằng tiếng Anh, tiếng Việt và tiếng Hindi.
+          bằng tiếng Anh.
         </p>
         <p>
           Bạn chỉ cần một tấm thảm, khoảng trống bằng chiều dài cơ thể và thiết bị có camera đặt sao cho giáo viên nhìn
@@ -72,7 +72,7 @@ function ViOnlineGroup() {
           ))}
         </div>
         <p className="text-xs text-foreground/65">
-          <a className="underline" href="/online-yoga-classes#pricing">Chọn giờ học theo thành phố (tiếng Anh)</a>. Học phí nhóm niêm yết bằng USD cho mỗi học viên. {PRIVATE_ONLINE_PRICING_SUMMARY_VI}{" "}
+          <a className="underline" href="/online-yoga-classes#pricing">Chọn giờ học theo thành phố (tiếng Anh)</a>. Học viên mới có thể đăng ký một buổi học thử nhóm miễn phí trong một ngày (60 phút). Lớp này dạy bằng tiếng Anh. Học phí nhóm niêm yết bằng USD cho mỗi học viên. {PRIVATE_ONLINE_PRICING_SUMMARY_VI}{" "}
           <a href="/vi/yoga-1-kem-1-online" className="text-[color:var(--gold)] underline underline-offset-4">
             Xem học phí yoga 1 kèm 1 online
           </a>

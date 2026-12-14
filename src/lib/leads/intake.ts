@@ -43,7 +43,7 @@ export const finalLeadSchema = z.object({
   turnstile_token: z.string().max(4096).optional().nullable(),
 }).superRefine((lead,ctx)=>{
   const m=lead.meta;
-  if(m && ["group_cycle","group_city","group_plan","group_zone","group_slot","group_time","group_days"].some(key=>key in m) &&
+  if(m && ["group_interest","group_cycle","group_city","group_plan","group_zone","group_slot","group_time","group_days"].some(key=>key in m) &&
     (m.funnel!=="online_group_inline" || !validChoice(m) || m.timezone!==m.group_zone || lead.preferred_time!==groupSummary(m as GroupChoice))){
     ctx.addIssue({code:"custom",message:"Check your class time and city",path:["preferred_time"]});
   }

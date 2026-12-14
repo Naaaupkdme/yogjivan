@@ -23,7 +23,7 @@ describe("January 2027 workday classes", () => {
     const list = slots.flatMap((id) => lessons(id, ONLINE_PLANS[1], "Asia/Ho_Chi_Minh"));
     expect(new Set(list.map((x) => x.at)).size).toBe(64);
     expect(Math.max(...list.map((l) => l.at)) + 3600000).toBe(cycleEnd);
-    expect(lessons("A", ONLINE_PLANS[1], "Asia/Ho_Chi_Minh").every((l) => l.time === "08:30")).toBe(
+    expect(lessons("A", ONLINE_PLANS[1], "Asia/Ho_Chi_Minh").every((l) => l.time === "07:00")).toBe(
       true,
     );
   });
@@ -37,21 +37,23 @@ describe("January 2027 workday classes", () => {
     ]);
   });
   it.each([
-    ["Toronto", "D", "06:30", "Mon", "4 Jan"],
-    ["Montréal", "A", "20:30", "Mon", "4 Jan"],
-    ["New York", "A", "20:30", "Mon", "4 Jan"],
-    ["London", "B", "07:00", "Mon", "4 Jan"],
-    ["London", "E", "20:00", "Mon", "4 Jan"],
-    ["Sydney", "E", "07:00", "Tue", "5 Jan"],
-    ["Melbourne", "B", "18:00", "Mon", "4 Jan"],
-    ["Brisbane", "E", "06:00", "Tue", "5 Jan"],
-    ["Perth", "A", "09:30", "Tue", "5 Jan"],
-    ["Mumbai", "A", "07:00", "Tue", "5 Jan"],
-  ] as const)("shows local dates for %s %s", (city, slot, time, day, date) => {
+    ["Toronto", "C", "06:30", "Mon", "11 Jan", "5 Feb"],
+    ["Montréal", "A", "19:00", "Mon", "4 Jan", "29 Jan"],
+    ["New York", "A", "19:00", "Mon", "4 Jan", "29 Jan"],
+    ["London", "B", "07:00", "Thu", "7 Jan", "2 Feb"],
+    ["London", "D", "19:30", "Fri", "15 Jan", "11 Feb"],
+    ["Sydney", "D", "06:30", "Sat", "16 Jan", "12 Feb"],
+    ["Melbourne", "D", "06:30", "Sat", "16 Jan", "12 Feb"],
+    ["Melbourne", "B", "18:00", "Thu", "7 Jan", "2 Feb"],
+    ["Brisbane", "D", "05:30", "Sat", "16 Jan", "12 Feb"],
+    ["Perth", "A", "08:00", "Tue", "5 Jan", "30 Jan"],
+    ["Mumbai", "A", "05:30", "Tue", "5 Jan", "30 Jan"],
+    ["Hanoi", "D", "02:30", "Sat", "16 Jan", "12 Feb"],
+  ] as const)("shows local dates for %s %s", (city, slot, time, day, date, last) => {
     const full = calendar(slot, ONLINE_PLANS[1], cities[city]);
     const short = calendar(slot, ONLINE_PLANS[0], cities[city]);
     expect(full.list[0]).toMatchObject({ time, day, date });
-    expect(full.list[15].date).toBe(day === "Tue" ? "30 Jan" : "29 Jan");
+    expect(full.list[15].date).toBe(last);
     expect(short.list.map((l) => l.i)).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);
   });
   const selected: GroupChoice = {
@@ -61,7 +63,7 @@ describe("January 2027 workday classes", () => {
     group_slot: "A",
     group_plan: "essential8",
     group_days: "Mon Thu",
-    group_time: "20:30",
+    group_time: "19:00",
   };
   const payload = (p: GroupChoice) => ({
     name: "Test",
@@ -84,9 +86,31 @@ describe("January 2027 workday classes", () => {
       ).success,
     ).toBe(true);
   });
+  it("round trips optional interests and all preset cities across every batch and plan", () => {
+    expect(slots).toEqual(["A", "B", "C", "D"]);
+    for (const [group_city, group_zone] of Object.entries(cities)) {
+      for (const group_slot of slots)
+        for (const plan of ONLINE_PLANS) {
+          const { time, days } = calendar(group_slot, plan, group_zone);
+          const selection: GroupChoice = {
+            ...selected,
+            group_plan: plan.id,
+            group_city,
+            group_zone,
+            group_slot,
+            group_time: time,
+            group_days: days,
+            group_interest: "Hip mobility",
+          };
+          expect(finalLeadSchema.safeParse(payload(selection)).success).toBe(true);
+        }
+    }
+  });
   it("rejects inconsistent time, plan, zone, city, day and cycle", () => {
     const base = payload(selected);
     for (const patch of [
+      { group_slot: "E" },
+      { group_interest: "other" },
       { group_slot: "C" },
       { group_plan: "retired" },
       { group_city: "Sydney" },
