@@ -22,7 +22,7 @@ const FAQS = [
   },
   {
     q: "Which plan fits a busy workweek?",
-    a: "Essentials meets twice a week for four weeks. Complete meets four times a week and adds strength, slow flow and restorative practice. Both include hip mobility, meditation and Yoga Nidra.",
+    a: "Bronze meets twice a week for four weeks. Silver meets four times a week and adds strength, slow flow and restorative practice. Both include hip mobility, meditation and Yoga Nidra.",
   },
   {
     q: "Can beginners and experienced students join?",
@@ -33,12 +33,20 @@ const FAQS = [
     a: "A mat, room to move and a camera showing your full body. Keep your camera on for live feedback. Choose a private space and keep personal details out of view. We confirm the video link and setup before class.",
   },
   {
+    q: "Can I take an evening class if I miss my morning group?",
+    a: "Yes, when a suitable group has a spare place in the same four-week block. Ask us to confirm the switch before joining. The sequence may differ. A confirmed make-up uses the original class credit.",
+  },
+  {
+    q: "How do I renew or change plans?",
+    a: "Choose whether to renew before your next block. There is no automatic charge. If you want more or fewer days, we’ll check the new schedule with you before payment.",
+  },
+  {
     q: "Can I choose another time?",
     a: "Choose Suggest another time, enter your preferred local time and select the days that work. We’ll check whether we can offer a suitable group.",
   },
   {
     q: "How are longer plans scheduled?",
-    a: "Complete includes 48 classes over 12 teaching weeks, 96 over 24 or 192 over 48. Check the full calendar, breaks and local clock changes with us before paying.",
+    a: "Gold covers 48 classes over 12 teaching weeks. Platinum includes 96 classes over 24 teaching weeks within six months. Check the full calendar, breaks and local clock changes with us before paying.",
   },
 ];
 export const Route = createFileRoute("/online-yoga-classes")({
@@ -128,21 +136,21 @@ function OnlineYogaClassesPage() {
     <>
       <header className="container-luxe max-w-5xl pb-8 pt-28 sm:pt-36">
         <p className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#edcc90]">
-          Yog Jivan · Small groups
+          Live in English · 60 min · Max 8
         </p>
         <h1 className="max-w-4xl font-display text-4xl leading-[1.06] sm:text-6xl">
           Live online yoga classes <span className="text-[#edcc90]">before or after work</span>
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
-          Practise at home with a teacher who can see you and guide your movement. Each 60-minute
-          class is in English, with up to eight students.
+          Practise at home with live teacher feedback. Start with one free group class. Plans from
+          US$19 every 4 weeks.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-4">
-          <a className="btn-gold" href="#pricing" data-cta-location="online_group_hero_enquiry">
-            Try one class free ↓
+          <a className="btn-gold" href="#schedule" data-cta-location="online_group_hero_enquiry">
+            Pick a free trial time ↓
           </a>
-          <a className="py-2 underline underline-offset-4" href="#schedule">
-            Check local times
+          <a className="py-2 underline underline-offset-4" href="#pricing">
+            Compare plans
           </a>
         </div>
       </header>

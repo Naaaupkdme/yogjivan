@@ -60,12 +60,6 @@ const phases = [
   ["Leg strength", "Build from chair-supported poses to slower transitions."],
   ["Spine & posture", "Practise gentle turns and supported backbends."],
   ["Independent practice", "Choose variations and build a short routine for busy workdays."],
-  ["Steady flow", "Repeat familiar shapes with fewer pauses when comfortable."],
-  ["Hip stability", "Explore single-leg support and a wider range of standing poses."],
-  ["Focus in motion", "Match breath with movement, then practise seated meditation."],
-  ["Strength & control", "Explore longer holds and optional advanced variations."],
-  ["Recovery", "Alternate active days with Yin yoga and Yoga Nidra."],
-  ["Your personal sequence", "Review the year and practise a sequence you can repeat at home."],
 ];
 const card = (on: boolean) =>
   "min-w-0 rounded-2xl border p-3 text-left sm:p-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7d595] " +
@@ -78,8 +72,29 @@ const muted = "text-sm leading-relaxed text-[#d4c7b7]";
 const field =
   "block mt-2 min-h-12 w-full min-w-0 rounded-xl border border-[#907954] bg-[#211b16] px-3 text-base text-[#fff5e3] [color-scheme:dark]";
 const cost = (p: Plan) => "US$" + p.priceUSD;
-const duration = (p: Plan) =>
-  p.classes === 48 ? "3 months" : p.months ? p.months + " months" : "4 weeks";
+const benefits: Record<Plan["id"], string> = {
+  essential8:
+    "Two steady practice days for busy weeks. Explore hip mobility, balance, meditation and Yoga Nidra.",
+  complete16: "Add strength and slow flow to your week, with quieter days for guided rest.",
+  complete48:
+    "Build on the first four weeks with two more blocks for hip mobility, balance and breath. Save US$7 compared with three Silver blocks.",
+  complete96:
+    "Follow six progressive blocks, from supported movement to your own routine. Save US$24 compared with six Silver blocks.",
+};
+const classSteps = [
+  ["0–15 min", "Settle in", "Notice your breath and explore gentle pranayama at your own pace."],
+  ["15–25 min", "Warm up", "Move through comfortable ranges with support where useful."],
+  [
+    "25–50 min",
+    "Guided practice",
+    "Follow the day’s sequence. Choose a supported option or an extra challenge.",
+  ],
+  [
+    "50–60 min",
+    "Pause & reflect",
+    "Rest, then pick a movement or breathing cue to revisit next time.",
+  ],
+];
 export function GroupSchedule() {
   const [city, setCity] = useState("Toronto");
   const [other, setOther] = useState("");
@@ -151,27 +166,19 @@ export function GroupSchedule() {
         onClick={() => setPlan(p)}
       >
         <span className="flex flex-wrap items-center justify-between gap-1 font-medium">
-          <span>{short ? p.label : duration(p)}</span>
+          <span>{p.label}</span>
           <span aria-hidden className={gold}>
             {active ? "✓" : "○"}
           </span>
         </span>
-        <span className={"mt-2 block font-display text-3xl " + gold}>{cost(p)}</span>
+        <span className={"mt-1 block text-2xl font-semibold tracking-tight sm:text-3xl " + gold}>
+          {cost(p)}
+        </span>
         <span className="block font-semibold">{p.classes} classes</span>
         <span className={"mt-1 block " + muted}>
-          {short
-            ? p.classes === 8
-              ? "2x a week · 4 weeks"
-              : "4x a week · 4 weeks"
-            : p.weeks + " teaching weeks"}
+          {short ? "Every 4 weeks" : p.months ? "6 months total" : "12 weeks total"}
         </span>
-        {short && (
-          <span className={"mt-2 block " + muted}>
-            {p.classes === 8
-              ? "Keep two days for yoga around a busy workweek."
-              : "Alternate active flows with quieter days after desk work."}
-          </span>
-        )}
+        <span className={muted}>{p.classes === 8 ? 2 : 4} days a week</span>
       </button>
     );
   }
@@ -187,26 +194,32 @@ export function GroupSchedule() {
             Choose your plan
           </h2>
           <p className={"mb-4 " + muted}>
-            Total price per person in USD. Try one class free before you decide.
+            Pick two or four days a week. You can try a class before committing.
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:gap-4">
-            {ONLINE_PLANS.slice(0, 2).map(option)}
+          <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+            {ONLINE_PLANS.map(option)}
           </div>
-          <h3 className="mb-2 mt-5 font-semibold">Longer Complete plans · 4 classes a week</h3>
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 max-sm:[&_button]:p-2 max-sm:[&_button]:text-sm max-sm:[&_.font-display]:text-xl">
-            {ONLINE_PLANS.slice(2).map(option)}
-          </div>
-          <p role="status" className={"mt-4 " + gold}>
-            {groupDescription(plan)} · {cost(plan)} total · US$
-            {(plan.priceUSD / plan.classes).toFixed(2)} per class
-          </p>
-          <div className="mt-3 flex flex-wrap gap-x-6">
-            <a className="py-3 underline underline-offset-4" href="#schedule">
-              See local times ↓
-            </a>
-            <a href="#curriculum" className="py-3 underline underline-offset-4">
-              Explore {plan.classes} classes ↓
-            </a>
+          <div className="mt-4 rounded-2xl border border-[#796852] bg-[#211a13] p-4 sm:p-5">
+            <div role="status" aria-atomic="true">
+              <h3 className={"font-semibold " + gold}>
+                {plan.label} · {groupDescription(plan)}
+              </h3>
+              <p className="my-2">{benefits[plan.id]}</p>
+              <p className={muted}>
+                {cost(plan)} {plan.classes <= 16 ? "every 4 weeks" : "total"} per person · US$
+                {(plan.priceUSD / plan.classes).toFixed(2)} per class
+                {plan.months ? " · 24 teaching weeks" : ""}
+              </p>
+            </div>
+            <p className={muted}>Renew by choice. No automatic charge.</p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5">
+              <a className="btn-gold" href="#schedule">
+                See local times ↓
+              </a>
+              <a href="#curriculum" className="py-3 underline underline-offset-4">
+                Explore {plan.classes} classes ↓
+              </a>
+            </div>
           </div>
         </div>
         <div id="schedule" className="mt-8 scroll-mt-24 border-t border-white/15 pt-6">
@@ -214,8 +227,7 @@ export function GroupSchedule() {
           <div className="grid items-center gap-3 sm:grid-cols-2">
             <GroupCityPicker city={city} onChange={changeCity} />
             <p className={muted}>
-              Search by city or country. View every local time without entering your contact
-              details.
+              Search by city or country. Choose one batch below or suggest another time.
             </p>
           </div>
           {!city && (
@@ -341,6 +353,10 @@ export function GroupSchedule() {
             </a>
           </div>
         </div>
+        <p className={"mt-4 " + muted}>
+          <strong className="text-[#edcc90]">Missed your morning class?</strong> Ask to join a
+          suitable evening group in the same four-week block. We’ll confirm a place if one is free.
+        </p>
         <div id="curriculum" className="mt-10 scroll-mt-24">
           <h2 className={h}>What will we practise in {plan.classes} classes?</h2>
           <p className={muted}>
@@ -391,6 +407,34 @@ export function GroupSchedule() {
             </div>
           )}
         </div>
+        <section className="mt-8 rounded-2xl border border-white/15 bg-[#1b1612] p-4 sm:p-6">
+          <h2 className={h}>Inside a 60-minute class</h2>
+          <div className="grid gap-x-6 sm:grid-cols-2">
+            {classSteps.map(([time, title, desc]) => (
+              <div className="border-t border-white/15 py-3" key={time}>
+                <h3 className="font-semibold">
+                  <span className={gold}>{time}</span> · {title}
+                </h3>
+                <p className={muted}>{desc}</p>
+              </div>
+            ))}
+          </div>
+          <details className="border-t border-white/15">
+            <summary className={"cursor-pointer py-4 " + gold}>
+              How can I track my progress?
+            </summary>
+            <p>
+              Start with one personal goal. Each week, note which movements felt comfortable and
+              when you needed guidance. Every two weeks, review the same supported movement with
+              your teacher and choose one next step.
+            </p>
+            <p className={"mt-2 " + muted}>
+              For example, a supported backbend may look the same while you return with more
+              control. You can also reflect on whether it felt easier to bring your attention back
+              to your breath.
+            </p>
+          </details>
+        </section>
         <div className="mt-10 scroll-mt-24" id="group-request">
           <h2 className={h}>{choice ? "Try a live class" : "Request a different time"}</h2>
           <p className="mb-2">
@@ -408,8 +452,10 @@ export function GroupSchedule() {
               Change time
             </a>
           </p>
-          <fieldset className="mb-4">
-            <legend>Future class interests (optional)</legend>
+          <details className="mb-3">
+            <summary className="cursor-pointer py-3">
+              Interested in a specialist group? (optional)
+            </summary>
             <p className={muted}>
               Current groups are beginner-friendly and mixed level. Help us plan specialist groups.
             </p>
@@ -426,7 +472,7 @@ export function GroupSchedule() {
                 </button>
               ))}
             </div>
-          </fieldset>
+          </details>
           {!valid && (
             <p role="status" className={gold}>
               Check your city and time zone

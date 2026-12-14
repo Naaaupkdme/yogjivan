@@ -27,13 +27,13 @@ describe("January 2027 workday classes", () => {
       true,
     );
   });
-  it("has five per-person packages and no month/week substitutions", () => {
+  it("has four per-person packages and no month/week substitutions", () => {
+    expect(ONLINE_PLANS.map((p) => p.label)).toEqual(["Bronze", "Silver", "Gold", "Platinum"]);
     expect(ONLINE_PLANS.map((p) => [p.classes, p.priceUSD])).toEqual([
       [8, 19],
       [16, 29],
       [48, 80],
       [96, 150],
-      [192, 288],
     ]);
   });
   it.each([
@@ -113,6 +113,7 @@ describe("January 2027 workday classes", () => {
       { group_interest: "other" },
       { group_slot: "C" },
       { group_plan: "retired" },
+      { group_plan: "complete192" },
       { group_city: "Sydney" },
       { group_zone: "fake" },
       { group_time: "25:00" },

@@ -65,14 +65,14 @@ function ViOnlineGroup() {
           {ONLINE_PLANS.map((plan) => (
             <div key={plan.id} className="glass-soft rounded-2xl border border-white/10 p-5">
               <div className="text-xs uppercase tracking-[0.18em] text-foreground/70">
-                {plan.classes} buổi / {plan.months ? plan.months + " tháng" : plan.weeks + " tuần"}
+                {plan.label} · {plan.classes} buổi / {plan.months ? plan.months + " tháng" : plan.weeks + " tuần"}
               </div>
               <div className="mt-2 font-display text-2xl text-gold-gradient">{formatUSD(plan.priceUSD)}</div>
                           </div>
           ))}
         </div>
         <p className="text-xs text-foreground/65">
-          <a className="underline" href="/online-yoga-classes#pricing">Chọn giờ học theo thành phố (tiếng Anh)</a>. Học viên mới có thể đăng ký một buổi học thử nhóm miễn phí trong một ngày (60 phút). Lớp này dạy bằng tiếng Anh. Học phí nhóm niêm yết bằng USD cho mỗi học viên. {PRIVATE_ONLINE_PRICING_SUMMARY_VI}{" "}
+          <a className="underline" href="/online-yoga-classes#pricing">Chọn giờ học theo thành phố (tiếng Anh)</a>. Học viên mới có thể đăng ký một buổi học thử nhóm miễn phí trong một ngày (60 phút). Lớp này dạy bằng tiếng Anh. Bạn chủ động gia hạn, không tự động trừ tiền. Nếu lỡ buổi học, bạn có thể đề nghị học bù trong cùng chu kỳ 4 tuần khi lớp phù hợp còn chỗ và được xác nhận. Học phí nhóm niêm yết bằng USD cho mỗi học viên. {PRIVATE_ONLINE_PRICING_SUMMARY_VI}{" "}
           <a href="/vi/yoga-1-kem-1-online" className="text-[color:var(--gold)] underline underline-offset-4">
             Xem học phí yoga 1 kèm 1 online
           </a>

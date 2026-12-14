@@ -43,10 +43,10 @@ export const WORKDAY_POSTS: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Two days. Essentials includes eight sessions on mobility, balance and guided attention for US$" +
+          "Two days. Bronze includes eight sessions on mobility, balance and guided attention for US$" +
             ONLINE_PLANS[0].priceUSD +
             ".",
-          "Four days. Complete adds strength, longer flows and guided rest for US$" +
+          "Four days. Silver adds strength, longer flows and guided rest for US$" +
             ONLINE_PLANS[1].priceUSD +
             " total. You need eight more clear hours in that calendar.",
         ],

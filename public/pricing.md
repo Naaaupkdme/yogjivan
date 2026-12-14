@@ -5,11 +5,11 @@ Authentic Indian yoga with Master Anil Choudhary, Founder & Lead Yoga Teacher. T
 Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.com/contact
 
 ## Live Online Memberships (small-group)
-- Essentials — 8 classes in 4 weeks for US$19 per person
-- Complete — 16 classes in 4 weeks for US$29 per person
-- Complete — 48 classes in 12 weeks for US$80 per person
-- Complete — 96 classes in 6 months (24 teaching weeks) for US$150 per person
-- Complete — 192 classes in 12 months (48 teaching weeks) for US$288 per person
+- Bronze — 8 classes for US$19 every 4 weeks. Two days per week.
+- Silver — 16 classes for US$29 every 4 weeks. Four days per week.
+- Gold — 48 classes in 12 teaching weeks for US$80 total.
+- Platinum — 96 classes in 6 months (24 teaching weeks) for US$150 total.
+- Prices per person. Renew by choice. No automatic charge. If you miss a class, ask for another suitable group within your four-week block, subject to seat availability and confirmation.
 - Compare local dates and request availability at https://www.yogjivan.com/online-yoga-classes#schedule
 - Includes: Live, small-batch online classes (max 8 students) led by a Yog Jivan teacher; teacher-led sequencing; real-time verbal alignment correction
 - Class length: 60 minutes · Camera on required for correction · Language for this group schedule: English. New students may request one free group class (60 minutes, one day).

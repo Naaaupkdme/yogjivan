@@ -86,7 +86,7 @@ export const GROWTH_POSTS: BlogPost[] = [
     ],
     updated: "2026-12-14",
     body: [
-      { type: "p", text: "Try the [workday calendar test](/blog/online-yoga-before-or-after-work). If you can protect two days each week, check Essentials. Four days opens the Complete sequence. If no pair of days repeats, ask about a private appointment." },
+      { type: "p", text: "Try the [workday calendar test](/blog/online-yoga-before-or-after-work). If you can protect two days each week, check Bronze. Four days opens the Silver sequence. If no pair of days repeats, ask about a private appointment." },
       { type: "p", text: "Both formats are live and both are 60 minutes. Live small-group classes are led by a Yog Jivan teacher; private 1-on-1 sessions are taught by a matched Yog Jivan teacher, and sessions are generally kept with the same teacher for continuity. The difference is how much of the session is shaped around you, and how much flexibility you need in scheduling. Here is a plain comparison." },
       { type: "h2", text: "Attention" },
       { type: "p", text: "In a live group class the cap is eight students, which is small enough for the teacher to see everyone and give verbal corrections by name during the session. In a private session, all the attention is on you: every posture can be adjusted, repeated or replaced on the spot." },
