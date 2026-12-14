@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ViHero, ViSection, ViEnquiryCTA, ViPageNav } from "@/components/site/vi/ViParts";
 import { hreflangLinks, PAIR_ONLINE_GROUP, SITE_ORIGIN } from "@/lib/locale-routes";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
-import { ONLINE_PLANS, PRIVATE_ONLINE_PRICING_SUMMARY_VI, formatUSD } from "@/lib/facts/pricing";
+import { GroupPlans } from "@/components/site/GroupPlans";
+import { PRIVATE_ONLINE_PRICING_SUMMARY_VI } from "@/lib/facts/pricing";
 import { SAFETY_NOTE_VI } from "@/lib/facts/vi-copy";
 import { CONTACT } from "@/lib/facts/contact";
 
@@ -61,16 +62,8 @@ function ViOnlineGroup() {
       </ViSection>
 
       <ViSection id="hoc-phi" heading="Học phí gói online">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {ONLINE_PLANS.map((plan) => (
-            <div key={plan.id} className="glass-soft rounded-2xl border border-white/10 p-5">
-              <div className="text-xs uppercase tracking-[0.18em] text-foreground/70">
-                {plan.label} · {plan.classes} buổi / {plan.months ? plan.months + " tháng" : plan.weeks + " tuần"}
-              </div>
-              <div className="mt-2 font-display text-2xl text-gold-gradient">{formatUSD(plan.priceUSD)}</div>
-                          </div>
-          ))}
-        </div>
+        <p className="text-sm text-muted-foreground">Chọn gói để xem lịch học và nội dung từng tuần bằng tiếng Anh.</p>
+        <GroupPlans vi />
         <p className="text-xs text-foreground/65">
           <a className="underline" href="/online-yoga-classes#pricing">Chọn giờ học theo thành phố (tiếng Anh)</a>. Học viên mới có thể đăng ký một buổi học thử nhóm miễn phí trong một ngày (60 phút). Lớp này dạy bằng tiếng Anh. Bạn chủ động gia hạn, không tự động trừ tiền. Nếu lỡ buổi học, bạn có thể đề nghị học bù trong cùng chu kỳ 4 tuần khi lớp phù hợp còn chỗ và được xác nhận. Học phí nhóm niêm yết bằng USD cho mỗi học viên. {PRIVATE_ONLINE_PRICING_SUMMARY_VI}{" "}
           <a href="/vi/yoga-1-kem-1-online" className="text-[color:var(--gold)] underline underline-offset-4">

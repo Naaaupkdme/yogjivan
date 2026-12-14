@@ -17,7 +17,7 @@ import { TEACHER } from "@/lib/facts/teacher";
 import { TRIAL } from "@/lib/facts/trial";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import { PUBLIC_TRUST } from "@/lib/facts/trust";
-import { ONLINE_PLANS, formatUSD, groupDescription } from "@/lib/facts/pricing";
+import { GroupPlans } from "@/components/site/GroupPlans";
 
 import teachingAdjustment from "@/assets/paid/teaching-adjustment.webp.asset.json";
 import liveGuidanceFloor from "@/assets/paid/live-guidance-floor.webp.asset.json";
@@ -274,26 +274,7 @@ function BookOnlineYogaPage() {
             Membership is optional and only starts if you choose to continue. Live group
             memberships, in USD:
           </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {ONLINE_PLANS.map((p) => (
-              <div
-                key={p.id}
-                className={`rounded-[1.25rem] border bg-white/[0.03] p-5 text-center ${
-                  p.classes===16 ? "border-[color:var(--gold)]/45" : "border-white/10"
-                }`}
-              >
-                <p className="text-[0.6rem] uppercase tracking-[0.26em] text-muted-foreground">
-                  {p.label}
-                </p>
-                <p className="mt-2 font-display text-2xl text-[color:var(--gold)]">
-                  {formatUSD(p.priceUSD)}
-                </p>
-                <p className="mt-1 text-[0.65rem] text-muted-foreground">
-                  {groupDescription(p)}
-                </p>
-              </div>
-            ))}
-          </div>
+          <div className="mt-6"><GroupPlans /></div>
           <p className="mt-4 text-xs text-muted-foreground">
             <a className="underline" href="/online-yoga-classes#schedule">Compare local class times</a> or <a className="underline" href="/private-online-yoga">explore private sessions</a>.
           </p>

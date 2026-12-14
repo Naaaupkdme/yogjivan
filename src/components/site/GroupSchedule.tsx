@@ -13,6 +13,7 @@ import {
   type GroupChoice,
 } from "@/lib/facts/group-schedule";
 import { useOfferClock } from "@/lib/pricing/phase";
+import { GroupPlans } from "./GroupPlans";
 import { GroupCityPicker } from "./GroupCityPicker";
 import { QuickEnquiryForm } from "./QuickEnquiryForm";
 
@@ -61,12 +62,9 @@ const phases = [
   ["Spine & posture", "Practise gentle turns and supported backbends."],
   ["Independent practice", "Choose variations and build a short routine for busy workdays."],
 ];
-const card = (on: boolean) =>
-  "min-w-0 rounded-2xl border p-3 text-left sm:p-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7d595] " +
-  (on
-    ? "border-[#e3bc79] bg-[#352819] text-[#fff5e3]"
-    : "border-[#796852] bg-[#1b1612] hover:border-[#e3bc79]");
-const gold = "text-[#edcc90]";
+const card =
+  "yj-choice min-w-0 rounded-2xl border p-3 text-left sm:p-5 border-[#80766a] bg-[#1b1612]";
+const accent = "yj-accent";
 const h = "mb-4 font-display text-3xl leading-tight sm:text-4xl";
 const muted = "text-sm leading-relaxed text-[#d4c7b7]";
 const field =
@@ -153,39 +151,11 @@ export function GroupSchedule() {
     setTime("");
     setWanted([]);
   }
-  function option(p: Plan) {
-    const active = p.id === plan.id,
-      short = p.classes <= 16;
-    return (
-      <button
-        type="button"
-        key={p.id}
-        aria-pressed={active}
-        data-plan={p.id}
-        className={card(active) + " flex flex-col items-stretch"}
-        onClick={() => setPlan(p)}
-      >
-        <span className="flex flex-wrap items-center justify-between gap-1 font-medium">
-          <span>{p.label}</span>
-          <span aria-hidden className={gold}>
-            {active ? "✓" : "○"}
-          </span>
-        </span>
-        <span className={"mt-1 block text-2xl font-semibold tracking-tight sm:text-3xl " + gold}>
-          {cost(p)}
-        </span>
-        <span className="block font-semibold">{p.classes} classes</span>
-        <span className={"mt-1 block " + muted}>
-          {short ? "Every 4 weeks" : p.months ? "6 months total" : "12 weeks total"}
-        </span>
-        <span className={muted}>{p.classes === 8 ? 2 : 4} days a week</span>
-      </button>
-    );
-  }
   return (
     <section
       id="start-live-online-yoga"
-      className="scroll-mt-24 pb-10"
+      className="yj-group scroll-mt-24 pb-10"
+      data-metal={plan.label}
       aria-labelledby="group-heading"
     >
       <div className="container-luxe max-w-5xl">
@@ -196,22 +166,20 @@ export function GroupSchedule() {
           <p className={"mb-4 " + muted}>
             Pick two or four days a week. You can try a class before committing.
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
-            {ONLINE_PLANS.map(option)}
-          </div>
-          <div className="mt-4 rounded-2xl border border-[#796852] bg-[#211a13] p-4 sm:p-5">
+          <GroupPlans selected={plan} onSelect={setPlan} />
+          <div id="plan-summary" className="yj-tier-panel mt-4 p-4 sm:p-5">
             <div role="status" aria-atomic="true">
-              <h3 className={"font-semibold " + gold}>
+              <h3 className={"font-semibold text-lg " + accent}>
                 {plan.label} · {groupDescription(plan)}
               </h3>
               <p className="my-2">{benefits[plan.id]}</p>
-              <p className={muted}>
+              <p className={"yj-tier-muted " + muted}>
                 {cost(plan)} {plan.classes <= 16 ? "every 4 weeks" : "total"} per person · US$
                 {(plan.priceUSD / plan.classes).toFixed(2)} per class
                 {plan.months ? " · 24 teaching weeks" : ""}
               </p>
             </div>
-            <p className={muted}>Renew by choice. No automatic charge.</p>
+            <p className={"yj-tier-muted " + muted}>Renew by choice. No automatic charge.</p>
             <div className="mt-3 flex flex-wrap items-center gap-x-5">
               <a className="btn-gold" href="#schedule">
                 See local times ↓
@@ -266,16 +234,16 @@ export function GroupSchedule() {
                 data-slot={row.id}
                 type="button"
                 aria-pressed={choice?.id === row.id}
-                className={card(choice?.id === row.id) + " flex flex-col items-stretch max-sm:p-2"}
+                className={card + " flex flex-col items-stretch max-sm:p-2"}
                 onClick={() => setSlot(row.id)}
               >
-                <span className={"block text-sm font-medium " + gold}>
+                <span className={"block text-sm font-medium " + accent}>
                   Batch {row.id} {row.id === choice?.id ? "✓" : ""}
                 </span>
                 <span className="my-1 block text-base sm:text-xl font-semibold">
                   {row.time}–{row.list[0].end}
                 </span>
-                <span className={"block " + muted}>{row.days.split(" ").join(" · ")}</span>
+                <span className={"yj-day block " + muted}>{row.days.split(" ").join(" · ")}</span>
                 <span className="mt-2 block text-sm">
                   {row.list[0].at <= now ? "In progress since " : "Starts "}
                   {row.list[0].day} {row.list[0].date}
@@ -286,7 +254,7 @@ export function GroupSchedule() {
           {open.length > 0 && (
             <button
               type="button"
-              className={"mt-2 py-3 underline underline-offset-4 " + gold}
+              className={"mt-2 py-3 underline underline-offset-4 " + accent}
               onClick={() => setSlot("custom")}
               aria-pressed={!choice}
             >
@@ -310,7 +278,7 @@ export function GroupSchedule() {
                   {days.map((d) => (
                     <button
                       key={d}
-                      className={card(wanted.includes(d))}
+                      className={card}
                       aria-pressed={wanted.includes(d)}
                       type="button"
                       onClick={() =>
@@ -324,7 +292,7 @@ export function GroupSchedule() {
                   ))}
                   <button
                     type="button"
-                    className={card(wanted.length === 7)}
+                    className={card}
                     onClick={() => setWanted(wanted.length === 7 ? [] : days)}
                     aria-pressed={wanted.length === 7}
                   >
@@ -335,29 +303,45 @@ export function GroupSchedule() {
               <p className={"mt-3 " + muted}>
                 We’ll check demand for this time and contact you if a group opens.
               </p>
+              {!valid && (
+                <p className="yj-accent mt-2 text-sm" role="status">
+                  Choose your preferred time and at least one day. Check your city and time zone.
+                </p>
+              )}
             </div>
           )}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#756146] p-4">
+          <div className="yj-tier-panel mt-3 flex flex-wrap items-center justify-between gap-3 p-4">
             <div aria-live="polite">
               <p>
-                {plan.classes} classes · {cost(plan)} · {label}
+                {plan.label} · {plan.classes} classes · {cost(plan)} · {label}
               </p>
-              <p className={gold}>
+              <p className={accent}>
                 {choice
                   ? "Batch " + choice.id + " · " + choice.days + " at " + choice.time
                   : "Preferred time · " + (time || "choose a time")}
               </p>
             </div>
-            <a href="#group-request" className="btn-gold">
-              {choice ? "Request my free class" : "Send a preference"}
-            </a>
+            {valid ? (
+              <a href="#group-request" className="btn-gold">
+                {choice ? "Request my free class" : "Continue with this time"}
+              </a>
+            ) : (
+              choice && (
+                <p role="status" className={accent}>
+                  Add a valid city and time zone to continue.
+                </p>
+              )
+            )}
           </div>
         </div>
         <p className={"mt-4 " + muted}>
-          <strong className="text-[#edcc90]">Missed your morning class?</strong> Ask to join a
-          suitable evening group in the same four-week block. We’ll confirm a place if one is free.
+          <strong className={accent}>Missed your morning class?</strong> Ask to join a suitable
+          evening group in the same four-week block. We’ll confirm a place if one is free.
         </p>
         <div id="curriculum" className="mt-10 scroll-mt-24">
+          <p className="yj-plan-label mb-2">
+            {plan.label} · {n} days a week
+          </p>
           <h2 className={h}>What will we practise in {plan.classes} classes?</h2>
           <p className={muted}>
             {n} classes a week · {plan.weeks} teaching weeks.{" "}
@@ -368,8 +352,8 @@ export function GroupSchedule() {
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {[0, 1, 2, 3].map((w) => (
-              <div key={w} className="rounded-2xl border border-white/15 bg-[#1b1612] p-4 sm:p-5">
-                <h3 className={"mb-2 font-semibold " + gold}>
+              <div key={w} className="yj-tier-inset rounded-2xl border p-4 sm:p-5">
+                <h3 className={"mb-2 font-semibold " + accent}>
                   Week {w + 1} ·{" "}
                   {["Get moving", "Unwind after work", "Find balance", "Build a routine"][w]}
                 </h3>
@@ -396,8 +380,8 @@ export function GroupSchedule() {
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {phases.slice(1, plan.weeks / 4).map(([title, body], i) => (
-                  <div key={title} className="border-l-2 border-[#96774c] pl-4">
-                    <h4 className={gold}>
+                  <div key={title} className="border-l-2 border-[var(--tier-edge)] pl-4">
+                    <h4 className={accent}>
                       Weeks {i * 4 + 5}–{i * 4 + 8} · {title}
                     </h4>
                     <p className={muted}>{body}</p>
@@ -407,20 +391,20 @@ export function GroupSchedule() {
             </div>
           )}
         </div>
-        <section className="mt-8 rounded-2xl border border-white/15 bg-[#1b1612] p-4 sm:p-6">
+        <section className="yj-tier-inset mt-8 rounded-2xl border p-4 sm:p-6">
           <h2 className={h}>Inside a 60-minute class</h2>
           <div className="grid gap-x-6 sm:grid-cols-2">
             {classSteps.map(([time, title, desc]) => (
               <div className="border-t border-white/15 py-3" key={time}>
                 <h3 className="font-semibold">
-                  <span className={gold}>{time}</span> · {title}
+                  <span className={accent}>{time}</span> · {title}
                 </h3>
                 <p className={muted}>{desc}</p>
               </div>
             ))}
           </div>
           <details className="border-t border-white/15">
-            <summary className={"cursor-pointer py-4 " + gold}>
+            <summary className={"cursor-pointer py-4 " + accent}>
               How can I track my progress?
             </summary>
             <p>
@@ -437,8 +421,8 @@ export function GroupSchedule() {
         </section>
         <div className="mt-10 scroll-mt-24" id="group-request">
           <h2 className={h}>{choice ? "Try a live class" : "Request a different time"}</h2>
-          <p className="mb-2">
-            {plan.classes} classes · {cost(plan)} · {label} ·{" "}
+          <p className="yj-tier-panel mb-3 p-4">
+            {plan.label} · {plan.classes} classes · {cost(plan)} · {label} ·{" "}
             {choice ? "Batch " + choice.id : "Requested"} · {request.group_days}{" "}
             {request.group_time}
           </p>
@@ -465,7 +449,7 @@ export function GroupSchedule() {
                   key={t}
                   type="button"
                   aria-pressed={t === interest}
-                  className={card(t === interest)}
+                  className={card}
                   onClick={() => setInterest(t === interest ? undefined : t)}
                 >
                   {t}
@@ -474,7 +458,7 @@ export function GroupSchedule() {
             </div>
           </details>
           {!valid && (
-            <p role="status" className={gold}>
+            <p role="status" className={accent}>
               Check your city and time zone
               {!choice ? " and choose a time and at least one day" : ""} above.{" "}
               <a href="#schedule" className="underline">
@@ -516,7 +500,7 @@ export function GroupSchedule() {
                       onClick={() => changeCity(city)}
                     >
                       <span className="underline underline-offset-4">{city}</span>
-                      <span className="text-[#edcc90]">
+                      <span className={accent}>
                         {calendar(morning, ONLINE_PLANS[1], cities[city]).time} /{" "}
                         {calendar(evening, ONLINE_PLANS[1], cities[city]).time}
                       </span>
