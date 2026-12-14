@@ -109,8 +109,9 @@ function PortalSignIn() {
   return (
     <section className={panel + " mx-auto max-w-md"}>
       <ShieldCheck className="text-gold" size={28} />
-      <h1 className="mt-3 font-display text-3xl sm:text-4xl">Sign in to your practice</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Use the email Yog Jivan has on file for your account.</p>
+      <h1 className="mt-3 font-display text-3xl sm:text-4xl">Your Yog Jivan account</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Already a member? Sign in with the email linked to your classes.</p>
+      {authOptions?.email && <a className={secondary + " mt-4 w-full"} href="/auth?next=%2Fmember&mode=signup">New here? Sign up with email</a>}
       {authOptions?.email !== false && <form className="mt-5 space-y-4" onSubmit={emailLink}>
         <label className="block text-sm">Email<input className={field} name="email" type="email" required autoComplete="email" maxLength={254} /></label>
         <button className={primary + " w-full"} type="submit" disabled={busy}><Mail aria-hidden="true" size={17} /> {busy ? "Please wait…" : "Email me a sign-in link"}</button>
@@ -126,12 +127,12 @@ function PortalSignIn() {
           setBusy(false);
         }
       }}><img src="/google-signin-g.png" width={18} height={18} alt="" /> Continue with Google</button>
-        : authOptions && <p className="mt-4 text-sm text-muted-foreground">Google sign-in is temporarily unavailable. Use an email or contact Yog Jivan.</p>}
+        : authOptions && <p className="mt-4 text-sm text-muted-foreground">Google sign-in is unavailable. Use email or contact us.</p>}
       {message && <p className="mt-4 text-sm text-muted-foreground" role="status">{message}</p>}
       {authOptions?.email !== false && <a className="mt-4 inline-flex min-h-11 items-center text-sm text-gold underline underline-offset-4" href="/auth?next=%2Fmember">Sign in with password</a>}
       <div className="mt-4 border-t border-gold/15 pt-4 text-sm text-muted-foreground">
-        <p>New to Yog Jivan? <a className="text-gold underline underline-offset-4" href="/online-yoga-classes">Explore online classes</a></p>
-        <a className="mt-1 inline-flex min-h-9 items-center text-gold underline underline-offset-4" href="mailto:hello@yogjivan.com?subject=Yog%20Jivan%20account%20access">Request account access</a>
+        <p>No account needed for a trial. <a className="text-gold underline underline-offset-4" href="/online-yoga-classes">Explore online classes</a></p>
+        <a className="mt-1 inline-flex min-h-9 items-center text-gold underline underline-offset-4" href="mailto:hello@yogjivan.com?subject=Yog%20Jivan%20account%20access">Get help linking an existing plan</a>
       </div>
     </section>
   );

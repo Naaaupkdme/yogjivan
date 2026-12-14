@@ -10,7 +10,10 @@ function safeNext(value: unknown): string {
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
-  validateSearch: (s: Record<string, unknown>) => ({ next: safeNext(s.next) }),
+  validateSearch: (s: Record<string, unknown>): { next: string; mode?: "signup" } => {
+    const next = safeNext(s.next);
+    return { next, mode: next === "/member" && s.mode === "signup" ? "signup" : undefined };
+  },
   headers: () => ({ "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" }),
   head: () => ({
     meta: [
@@ -27,10 +30,10 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { next } = Route.useSearch();
+  const { next, mode: initialMode } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup">(next === "/member" && initialMode === "signup" ? "signup" : "signin");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -42,7 +45,15 @@ function AuthPage() {
       const origin = window.location.origin;
       const safePath = sanitizeAuthRedirect(next, origin);
       if (mode === "signup") {
-        await supabase.auth.signUp({ email, password, options: { emailRedirectTo: new URL(safePath, origin).toString() } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: new URL(safePath, origin).toString() } });
+        if (error) {
+          setMessage("Could not complete sign-up. Try signing in or contact Yog Jivan for help.");
+          return;
+        }
+        if (data.session && safePath === "/member") {
+          window.location.assign(safePath);
+          return;
+        }
         setMessage("If this address can register, you’ll receive an email to continue.");
         return;
       }
@@ -65,7 +76,11 @@ function AuthPage() {
         {mode === "signin" ? "Sign in" : "Create your account"}
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Your account is used to authorize connected apps and integrations.
+        {next === "/member"
+          ? mode === "signup"
+            ? "Use the email you gave Yog Jivan. Verify it to get started. Your classes appear once your membership is linked."
+            : "Use the email and password linked to your membership."
+          : "Your account is used to authorize connected apps and integrations."}
       </p>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <input
@@ -89,6 +104,7 @@ function AuthPage() {
           autoComplete={mode === "signin" ? "current-password" : "new-password"}
           className="w-full rounded-xl border border-[color:var(--gold)]/25 bg-transparent px-4 py-3 text-sm"
         />
+        {mode === "signup" && <p className="text-sm text-muted-foreground">Use a unique password with at least 15 characters.</p>}
         {message && <p role="alert" className="text-sm text-muted-foreground">{message}</p>}
         <button
           type="submit"
@@ -100,7 +116,8 @@ function AuthPage() {
       </form>
       <button
         type="button"
-        onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+        disabled={busy}
+        onClick={() => { setPassword(""); setMessage(null); setMode(mode === "signin" ? "signup" : "signin"); }}
         className="mt-4 text-sm text-[color:var(--gold)] hover:underline"
       >
         {mode === "signin" ? "Need an account? Sign up" : "Already have an account? Sign in"}

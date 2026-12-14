@@ -345,9 +345,9 @@ export function SiteHeader() {
             )
           )}
 
-          <a href="/member" aria-label={isVi ? "Đăng nhập" : "Sign in"}
+          <a href="/member" aria-label={isVi ? "Đăng nhập / Đăng ký" : "Log in / Sign up"}
             className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-gold/30 px-2.5 text-xs font-medium text-gold hover:border-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
-            <UserRound size={15} aria-hidden="true" /><span className="hidden sm:inline">{isVi ? "Đăng nhập" : "Sign in"}</span>
+            <UserRound size={15} aria-hidden="true" /><span className="hidden sm:inline">{isVi ? "Đăng nhập / Đăng ký" : "Log in / Sign up"}</span>
           </a>
           {/* Single menu control at every width */}
           <button ref={triggerRef} onClick={() => setFullOpen(true)}
@@ -440,7 +440,7 @@ export function SiteHeader() {
                   ))}
                 </div>
                 <div className="mt-10 grid gap-3">
-                  <a href="/member" onClick={() => setFullOpen(false)} className="btn-ghost-gold w-full">{isVi ? "Đăng nhập" : "Sign in to your account"}</a>
+                  <a href="/member" onClick={() => setFullOpen(false)} className="btn-ghost-gold w-full">{isVi ? "Đăng nhập / Đăng ký" : "Log in / Sign up"}</a>
                   {isVi ? (
                     <>
                       <a
