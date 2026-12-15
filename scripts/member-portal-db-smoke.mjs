@@ -1,5 +1,6 @@
 // Run against an isolated in-memory database with @electric-sql/pglite installed.
 import { readFile } from "node:fs/promises";
+import { resolve, dirname } from "node:path";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 
@@ -277,6 +278,13 @@ try {
   assert.equal((await submit(7,"connection-a","other@example.test")).outcome,"rate_limited");
   assert.equal((await query("SELECT * FROM teacher_applications")).rows.length,5);
   console.log("PASS: booking request scope, 24-hour window, cancellation credit rules, role grants, MFA, recruitment read restrictions and duplicate-email cooldown");
+  // Identical temporary database checks locally and in the existing isolated CI job.
+  const fixture = process.argv[2]
+    ? resolve(dirname(process.argv[2]), "../../scripts/portal-group-stage.sql")
+    : new URL("./portal-group-stage.sql", import.meta.url);
+  await db.exec("RESET ROLE");
+  await db.exec(await readFile(fixture, "utf8"));
+  console.log("PASS: isolated group seat, replacement window, single credit, trial and feedback consent checks");
 } finally {
   await db.close();
 }
