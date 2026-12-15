@@ -23,15 +23,40 @@ const SHELL =
 /** Vietnamese secondary action, contextual to the current VI route. */
 function viSecondary(clean: string) {
   if (clean === "/vi/yoga-hai-duong")
-    return { href: "#lich-lop", label: VI_LABELS.viewSchedule, Icon: CalendarDays, loc: "mobile_sticky_vi_schedule" };
+    return {
+      href: "#lich-lop",
+      label: VI_LABELS.viewSchedule,
+      Icon: CalendarDays,
+      loc: "mobile_sticky_vi_schedule",
+    };
   if (clean === "/vi/lop-yoga-online")
-    return { href: "#hoc-phi", label: VI_LABELS.viewPricing, Icon: Clock, loc: "mobile_sticky_vi_pricing" };
+    return {
+      href: "#hoc-phi",
+      label: VI_LABELS.viewPricing,
+      Icon: Clock,
+      loc: "mobile_sticky_vi_pricing",
+    };
   if (clean === "/vi/yoga-1-kem-1-online")
-    return { href: "#tu-van", label: VI_LABELS.consult, Icon: ArrowDown, loc: "mobile_sticky_vi_consult" };
+    return {
+      href: "#tu-van",
+      label: VI_LABELS.consult,
+      Icon: ArrowDown,
+      loc: "mobile_sticky_vi_consult",
+    };
   if (clean === "/vi/yoga-doanh-nghiep")
-    return { href: "#corporate-enquiry-form", label: "Đăng ký demo", Icon: ArrowDown, loc: "mobile_sticky_vi_corporate" };
+    return {
+      href: "#corporate-enquiry-form",
+      label: "Đăng ký demo",
+      Icon: ArrowDown,
+      loc: "mobile_sticky_vi_corporate",
+    };
   if (clean === "/vi/yoga-hoc-duong")
-    return { href: "#school-yoga-enquiry-form", label: "Đăng ký học thử", Icon: ArrowDown, loc: "mobile_sticky_vi_school" };
+    return {
+      href: "#school-yoga-enquiry-form",
+      label: "Đăng ký học thử",
+      Icon: ArrowDown,
+      loc: "mobile_sticky_vi_school",
+    };
   return {
     href: "/vi/yoga-hai-duong",
     label: VI_LABELS.haiDuongClasses,
@@ -64,7 +89,8 @@ export function MobileStickyCTA() {
     const sec = viSecondary(clean);
     return (
       <div
-        role="navigation" className="fixed inset-x-0 bottom-0 z-40 md:hidden"
+        role="navigation"
+        className="fixed inset-x-0 bottom-0 z-40 md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom,0px)" }}
         data-floating-cta
         aria-label="Liên hệ nhanh"
@@ -102,7 +128,8 @@ export function MobileStickyCTA() {
 
   return (
     <div
-      role="navigation" className="fixed inset-x-0 bottom-0 z-40 md:hidden"
+      role="navigation"
+      className="fixed inset-x-0 bottom-0 z-40 md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom,0px)" }}
       data-floating-cta
       aria-label="Quick booking"
@@ -116,9 +143,10 @@ export function MobileStickyCTA() {
               const el = document.getElementById(PAGE_PRIMARY_CTA[clean].targetId);
               if (el) {
                 el.scrollIntoView({ behavior: "smooth", block: "start" });
-                const target = el.querySelector<HTMLElement>(
-                  ':is(input:not([type="hidden"]), select, textarea, button):not(:disabled):not([tabindex="-1"]):not([aria-hidden="true"] *)',
-                ) ?? el;
+                const target =
+                  el.querySelector<HTMLElement>(
+                    ':is(input:not([type="hidden"]), select, textarea, button):not(:disabled):not([tabindex="-1"]):not([aria-hidden="true"] *)',
+                  ) ?? el;
                 window.setTimeout(() => target.focus({ preventScroll: true }), 350);
               }
             }}
@@ -133,10 +161,13 @@ export function MobileStickyCTA() {
             to={isHome ? PRIVATE_ROUTE : "/contact"}
             hash={isHome ? "private-enquiry" : "consultation"}
             data-cta-location={isHome ? "home_mobile_private_demo" : "mobile_consultation"}
-            aria-label={isHome ? "Request a free private yoga demo" : "Book a free trial yoga session"}
+            aria-label={
+              isHome ? "Request a free private yoga demo" : "Book a free trial yoga session"
+            }
             className={BTN}
           >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {isHome ? "Free Private Demo" : "Book Free Trial"}
+            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{" "}
+            {isHome ? "Free Private Demo" : "Book Free Trial"}
           </Link>
         )}
         <a
