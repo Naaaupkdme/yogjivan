@@ -5,7 +5,7 @@ Authentic Indian yoga with Master Anil Choudhary, Founder & Lead Yoga Teacher. T
 Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.com/contact
 
 ## Live Online Memberships (small-group)
-- Bronze — 8 classes for US$19 every 4 weeks. Two days per week.
+- Bronze — 8 classes for US$19 every 4 weeks. Two days per week. Renewal is optional. At the current rate, three blocks cost US$57 for 24 classes over 12 weeks and six blocks cost US$114 for 48 classes over 24 weeks. These are examples of separate renewals.
 - Silver — 16 classes for US$29 every 4 weeks. Four days per week.
 - Gold — 48 classes in 12 teaching weeks for US$80 total.
 - Platinum — 96 classes in 6 months (24 teaching weeks) for US$150 total.

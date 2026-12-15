@@ -62,8 +62,7 @@ const phases = [
   ["Spine & posture", "Practise gentle turns and supported backbends."],
   ["Independent practice", "Choose variations and build a short routine for busy workdays."],
 ];
-const card =
-  "yj-choice min-w-0 rounded-2xl border p-3 text-left sm:p-5 border-[#80766a] bg-card";
+const card = "yj-choice min-w-0 rounded-2xl border p-3 text-left sm:p-5 border-[#80766a] bg-card";
 const accent = "yj-accent";
 const h = "mb-4 font-display text-3xl leading-tight sm:text-4xl";
 const muted = "text-sm leading-relaxed text-muted-foreground";
@@ -79,6 +78,48 @@ const benefits: Record<Plan["id"], string> = {
   complete96:
     "Follow six progressive blocks, from supported movement to your own routine. Save US$24 compared with six Silver blocks.",
 };
+function BronzeRenewals() {
+  const bronze = ONLINE_PLANS[0];
+  const [blocks, setBlocks] = useState(3);
+  return (
+    <section
+      className="mt-4 border-t border-[var(--tier-edge)] pt-4"
+      aria-labelledby="bronze-heading"
+    >
+      <h4 id="bronze-heading" className="font-semibold">
+        Keep going twice a week
+      </h4>
+      <p className={"mt-1 " + muted}>Compare costs if you renew at today’s rate.</p>
+      <div
+        role="group"
+        aria-label="Estimate your Bronze practice time"
+        className="my-3 grid max-w-sm grid-cols-3 gap-2"
+      >
+        {[1, 3, 6].map((count) => (
+          <button
+            type="button"
+            key={count}
+            className="min-h-12 rounded-xl border border-[var(--tier-edge)] px-1 text-sm font-semibold aria-pressed:bg-[#0b5749] aria-pressed:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            aria-pressed={count === blocks}
+            aria-controls="bronze-estimate"
+            onClick={() => setBlocks(count)}
+          >
+            {count * bronze.weeks} weeks
+          </button>
+        ))}
+      </div>
+      <p id="bronze-estimate" role="status" aria-atomic="true" className="font-semibold">
+        {blocks * bronze.classes} classes · US${blocks * bronze.priceUSD} over{" "}
+        {blocks * bronze.weeks} weeks
+      </p>
+      <p className={"mt-1 " + muted}>
+        Pay {cost(bronze)} for {bronze.classes} classes at a time. Choose whether to renew every{" "}
+        {bronze.weeks} weeks. We’ll check available times with you before each renewal.
+      </p>
+    </section>
+  );
+}
+
 const classSteps = [
   ["0–15 min", "Settle in", "Notice your breath and explore gentle pranayama at your own pace."],
   ["15–25 min", "Warm up", "Move through comfortable ranges with support where useful."],
@@ -249,6 +290,7 @@ export function GroupSchedule() {
                 Explore {plan.classes} classes ↓
               </a>
             </div>
+            {plan.id === "essential8" && <BronzeRenewals />}
           </div>
         </div>
         <div id="schedule" className="mt-8 scroll-mt-24 border-t border-white/15 pt-6">
@@ -495,9 +537,9 @@ export function GroupSchedule() {
               your teacher and choose one next step.
             </p>
             <p className={"mt-2 " + muted}>
-              After class, tell your teacher how the pace felt. Was it too fast, just right or
-              too slow? At the end of week four, decide whether to repeat a focus, try a new
-              time or change your weekly routine. Renewal is your choice.
+              After class, tell your teacher how the pace felt. Was it too fast, just right or too
+              slow? At the end of week four, decide whether to repeat a focus, try a new time or
+              change your weekly routine. Renewal is your choice.
             </p>
             <p className={"mt-2 " + muted}>
               For example, a supported backbend may look the same while you return with more

@@ -14,3 +14,26 @@ it.each(["llms.txt", "pricing.md"])("keeps %s consistent with the live group off
     expect(line).toContain(`${plan.weeks} ${plan.weeks === 4 ? "" : "teaching "}weeks`);
   }
 });
+
+it.each(["llms.txt", "pricing.md"])(
+  "keeps Bronze renewal examples separate from prepaid offers in %s",
+  (file) => {
+    const line = readFileSync("public/" + file, "utf8")
+      .split("\n")
+      .find((row) => row.startsWith("- Bronze —"));
+    const bronze = ONLINE_PLANS[0];
+    expect(bronze.id).toBe("essential8");
+    expect(line).toContain("Renewal is optional");
+    for (const blocks of [3, 6]) {
+      expect(line).toContain(
+        "US$" +
+          bronze.priceUSD * blocks +
+          " for " +
+          bronze.classes * blocks +
+          " classes over " +
+          bronze.weeks * blocks +
+          " weeks",
+      );
+    }
+  },
+);
