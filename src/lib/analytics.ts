@@ -423,10 +423,18 @@ export function bookingDestination(url: URL, origin: string) {
 
 export function trackFormStart(formId: string) {
   const service = Object.entries(bookingForms).find(([, id]) => id === formId)?.[0];
-  if (service && !readConsent().analytics) return;
+  // GA4 Enhanced Measurement owns form_start. Our event counts changes to
+  // booking fields separately from the focus-only legacy forms.
+  if (!readConsent().analytics || typeof w()?.gtag !== "function") return;
   if (formStarted.has(formId)) return;
+  if (service) {
+    gaEvent("booking_form_start", { form_id: formId, service_category: service });
+  } else if (formId === "smart_consultation" || formId === "book_online_yoga") {
+    gaEvent("enquiry_form_focus", { form_id: formId });
+  } else {
+    return;
+  }
   formStarted.add(formId);
-  gaEvent("form_start", { form_id: formId, ...(service ? { service_category: service } : {}) });
 }
 
 export type LeadProductCategory = "studio" | "online_group" | "private_online" | "general";

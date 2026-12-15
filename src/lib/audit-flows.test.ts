@@ -68,11 +68,32 @@ describe("enquiry measurement", () => {
     start();
     start();
     expect(gtag).toHaveBeenCalledTimes(1);
-    expect(gtag.mock.calls[0][2].service_category).toBe("online_group");
+    expect(gtag.mock.calls[0]).toEqual([
+      "event",
+      "booking_form_start",
+      expect.objectContaining({
+        service_category: "online_group",
+        form_id: "online_group_quick_enquiry",
+      }),
+    ]);
     trackGenerateLead("private_online", "private_yoga_enquiry", "id1", "private_yoga_demo");
     trackGenerateLead("online_group", "online_group_quick_enquiry", "id2", "test@example.org");
     expect(gtag.mock.calls[1][2].funnel).toBe("private_yoga_demo");
     expect(gtag.mock.calls[2][2]).not.toHaveProperty("funnel");
+    trackFormStart("private_yoga_enquiry");
+    trackFormStart("private_yoga_enquiry");
+    trackFormStart("smart_consultation");
+    trackFormStart("book_online_yoga");
+    trackFormStart("test@example.org");
+    expect(gtag.mock.calls.map((call) => call[1])).toEqual([
+      "booking_form_start",
+      "generate_lead",
+      "generate_lead",
+      "booking_form_start",
+      "enquiry_form_focus",
+      "enquiry_form_focus",
+    ]);
+    expect(gtag.mock.calls[3][2].service_category).toBe("private_online");
     expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/test@|phone=|#private|email=/);
   });
 });
