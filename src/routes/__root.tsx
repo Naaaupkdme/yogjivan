@@ -508,7 +508,7 @@ function RootComponent() {
             <Outlet />
           </main>
           <SiteFooter />
-          {isRecruitment ? (
+          {pathname === "/auth" ? null : isRecruitment ? (
             isCareersPublic ? <CareersStickyCTA /> : null
           ) : (
             <>

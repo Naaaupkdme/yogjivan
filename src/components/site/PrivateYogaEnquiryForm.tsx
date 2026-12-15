@@ -149,7 +149,7 @@ export type PrivateYogaEnquiryFormProps = {
   selectedIntent?: "demo" | "package";
   lang?: "EN" | "VI";
   onSelectPlan?: (plan: string) => void;
-  /** Keeps the parent's intent in sync with manual dropdown changes so page CTAs always re-apply. */
+  /** Keeps the parent's intent in sync with manual selection changes so page CTAs always re-apply. */
   onSelectIntent?: (intent: "demo" | "package") => void;
 };
 
@@ -198,7 +198,7 @@ export function PrivateYogaEnquiryForm({
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
-    const parsed = createSchema(vi).safeParse(form);
+    const parsed = createSchema(vi).safeParse(intent === "demo" ? { ...form, plan: "" } : form);
     if (!parsed.success) {
       const next: typeof errors = {};
       parsed.error.issues.forEach((i) => {
@@ -360,16 +360,20 @@ export function PrivateYogaEnquiryForm({
         {intent === "demo" ? (vi ? "Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút" : "Request a free 60-minute private yoga demo") : (vi ? "Gửi yêu cầu gói yoga riêng" : "Enquire about private 1-on-1 yoga")}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {vi ? "Đội ngũ sẽ xác nhận lịch với bạn. Không yêu cầu thanh toán trên trang này." : "The team confirms scheduling with you. No payment is requested on this page."}
+        {vi ? "Đội ngũ sẽ xác nhận lịch với bạn. Không yêu cầu thanh toán trên trang này." : "Tell us your name, WhatsApp number and experience level. We’ll message you to confirm a time. No payment is needed here."}
       </p>
 
-      <div className="mt-5">
-        <label htmlFor="pv-intent" className="mb-2 block text-sm">{vi ? "Loại yêu cầu" : "Request type"}</label>
-        <select id="pv-intent" value={intent} onChange={(e) => { const next = e.target.value === "demo" ? "demo" : "package"; setIntent(next); onSelectIntent?.(next); }} className="w-full rounded-lg border border-border bg-background px-3 py-3 text-sm">
-          <option value="demo">{vi ? "Trải nghiệm yoga riêng miễn phí 60 phút" : "Free 60-minute private yoga demo"}</option>
-          <option value="package">{vi ? "Gói tập trả phí hoặc gói tùy chỉnh" : "Paid package or custom plan enquiry"}</option>
-        </select>
-      </div>
+      <fieldset className="mt-5" disabled={busy}>
+        <legend className="text-sm font-semibold">{vi ? "Loại yêu cầu" : "What would you like to arrange?"}</legend>
+        <div className="yj-request-switch">
+          {(["demo", "package"] as const).map((value) => (
+            <button key={value} type="button" aria-pressed={intent === value}
+              onClick={() => { setIntent(value); onSelectIntent?.(value); }}>
+              {value === "demo" ? (vi ? "Buổi trải nghiệm miễn phí" : "Free demo") : (vi ? "Gói tập riêng" : "Paid packages")}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       {/* Compact paired layout from sm upward: Name+WhatsApp, Level+Time, Email+Focus.
           Single column on mobile. Required fields stay Name, WhatsApp and Level only. */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -399,7 +403,7 @@ export function PrivateYogaEnquiryForm({
             ariaLabel={vi ? "Số WhatsApp" : "WhatsApp number"}
             lang={lang}
           />
-          {errors.whatsapp && <p className="mt-1.5 text-xs text-red-300">{errors.whatsapp}</p>}
+          {errors.whatsapp && <p role="alert" className="mt-1.5 text-xs text-red-300">{errors.whatsapp}</p>}
         </div>
 
         <Select
@@ -519,9 +523,10 @@ function Field({
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? name + "-error" : undefined}
         className="w-full rounded-[1rem] border border-white/10 bg-white/[0.04] px-3 py-3 text-sm outline-none transition-colors focus:border-[color:var(--gold)]/60"
       />
-      {error && <p className="mt-1.5 text-xs text-red-300">{error}</p>}
+      {error && <p id={name + "-error"} role="alert" className="mt-1.5 text-xs text-red-300">{error}</p>}
     </div>
   );
 }
@@ -559,6 +564,7 @@ function Select({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? name + "-error" : undefined}
         className="w-full rounded-[1rem] border border-white/10 bg-white/[0.04] px-3 py-3 text-sm outline-none transition-colors focus:border-[color:var(--gold)]/60"
       >
         <option value="">{placeholder}</option>
@@ -568,7 +574,7 @@ function Select({
           </option>
         ))}
       </select>
-      {error && <p className="mt-1.5 text-xs text-red-300">{error}</p>}
+      {error && <p id={name + "-error"} role="alert" className="mt-1.5 text-xs text-red-300">{error}</p>}
     </div>
   );
 }

@@ -37,6 +37,7 @@ export function Hero() {
             <Link
               to="/online-yoga-classes"
               hash="schedule"
+              hashScrollIntoView={{ behavior: "instant", block: "start" }}
               data-cta-location="home_hero_group_trial"
               className="btn-gold"
             >
@@ -45,6 +46,7 @@ export function Hero() {
             <Link
               to="/private-online-yoga"
               hash="private-enquiry"
+              hashScrollIntoView={{ behavior: "instant", block: "start" }}
               data-cta-location="home_hero_private_demo"
               className="btn-ghost-gold"
             >

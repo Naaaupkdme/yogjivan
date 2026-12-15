@@ -1,3 +1,4 @@
+import { practicePhoto } from "@/lib/practice-media";
 import { motion } from "framer-motion";
 import { Briefcase, Building2, TrendingUp } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -20,8 +21,8 @@ export function Corporate() {
         <div className="glass-luxe overflow-hidden rounded-[2rem] p-5 sm:p-7">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center">
             <div className="grid gap-4 sm:grid-cols-2">
-              <img src={corporateA.url} alt="Yog Jivan group wellness event" className="aspect-[4/5] w-full rounded-[1.4rem] object-cover" loading="lazy" />
-              <img src={corporateB.url} alt="Yog Jivan large community group celebration" className="aspect-[4/5] w-full rounded-[1.4rem] object-cover" loading="lazy" />
+              <img {...practicePhoto(corporateA.url, "(min-width: 1024px) 320px, 50vw")} decoding="async" alt="Yog Jivan group wellness event" className="aspect-[4/5] w-full rounded-[1.4rem] object-cover" loading="lazy" />
+              <img {...practicePhoto(corporateB.url, "(min-width: 1024px) 320px, 50vw")} decoding="async" alt="Yog Jivan large community group celebration" className="aspect-[4/5] w-full rounded-[1.4rem] object-cover" loading="lazy" />
             </div>
             <div>
               <p className="eyebrow"><span className="h-px w-10 bg-primary" />Corporate wellness</p>

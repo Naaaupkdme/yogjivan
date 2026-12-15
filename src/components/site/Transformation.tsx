@@ -1,3 +1,4 @@
+import { practicePhoto } from "@/lib/practice-media";
 import { motion } from "framer-motion";
 import transformImage from "@/assets/transformation-before-after.png.asset.json";
 
@@ -55,7 +56,7 @@ export function Transformation() {
           <div className="absolute -inset-5 rounded-[2.25rem] bg-[radial-gradient(circle_at_50%_50%,color-mix(in_oklab,var(--gold)_18%,transparent),transparent_70%)] blur-2xl" />
           <div className="relative overflow-hidden rounded-[1.25rem] border border-[color:var(--gold)]/30 shadow-[0_40px_100px_-40px_color-mix(in_oklab,var(--gold)_55%,transparent)]">
             <img
-              src={transformImage.url}
+              {...practicePhoto(transformImage.url, "(min-width: 1024px) 640px, 100vw")} decoding="async"
               alt="Before and after transformation of a Yog Jivan student"
               loading="lazy"
               className="w-full object-cover"

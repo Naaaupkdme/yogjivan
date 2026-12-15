@@ -216,6 +216,18 @@ describe("Rendered forms — actual component validation, submission wiring, out
 
   /* ---------------------------------------------------------------- PrivateYogaEnquiryForm */
   describe("2. PrivateYogaEnquiryForm (/private-online-yoga)", () => {
+    it("switches to a package and back without sending or clearing the name", () => {
+      const { container } = render(<PrivateYogaEnquiryForm selectedIntent="demo" />);
+      const name = screen.getByPlaceholderText("Your full name") as HTMLInputElement;
+      fireEvent.change(name, { target: { value: "Example User" } });
+      fireEvent.click(screen.getByRole("button", { name: "Paid packages" }));
+      expect(container.querySelector('select[name="pv-plan"]')).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Free demo" }));
+      expect(container.querySelector('select[name="pv-plan"]')).toBeNull();
+      expect(name.value).toBe("Example User");
+      expect(submitLead).not.toHaveBeenCalled();
+    });
+
     it("demo uses the existing mocked intake with distinct intent and no paid plan", async () => {
       vi.mocked(submitLead).mockResolvedValueOnce({ outcome: "accepted" });
       const { container } = render(<PrivateYogaEnquiryForm selectedIntent="demo" selectedPlan="12-Session Plan" />);
