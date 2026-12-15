@@ -1,3 +1,5 @@
+import { SHIFT_GUIDE } from "./blog/shift-guide";
+import { VI_BLOG_SLUGS } from "./locale-routes";
 import { WORKDAY_POSTS } from "./blog/workday";
 // Blog posts data. Add entries to the cluster files below and they appear
 // automatically on /blog, /blog/$slug, sitewide search and sitemap.xml.
@@ -11,7 +13,15 @@ import type { BlogPost } from "@/lib/blog/types";
 
 export type { BlogPost, BlogFaq, BlogBlock, BlogCluster, BlogCta } from "@/lib/blog/types";
 
-export const BLOG_POSTS: BlogPost[] = [...WORKDAY_POSTS, ...BOOKING_GUIDES, ...BUYER_POSTS, ...PRIVATE_POSTS, ...GROWTH_POSTS, ...LEGACY_POSTS];
+export const BLOG_POSTS: BlogPost[] = [
+  SHIFT_GUIDE,
+  ...WORKDAY_POSTS,
+  ...BOOKING_GUIDES,
+  ...BUYER_POSTS,
+  ...PRIVATE_POSTS,
+  ...GROWTH_POSTS,
+  ...LEGACY_POSTS,
+];
 
 // Article dates are editorial calendar dates, independent of the reader's clock.
 const journalDates = (["en-US", "vi-VN"] as const).map(
@@ -32,16 +42,30 @@ export function getPostBySlug(slug: string): BlogPost | undefined {
   return BLOG_POSTS.find((p) => p.slug === slug);
 }
 
-/** Newest-first by last meaningful date. */
-export function postsByDate(): BlogPost[] {
-  return [...BLOG_POSTS].sort((a, b) => ((a.updated ?? a.date) < (b.updated ?? b.date) ? 1 : -1));
+export function isVietnamesePost(post: BlogPost) {
+  return VI_BLOG_SLUGS.some((slug) => slug === post.slug);
 }
 
-/** Related articles chosen by cluster first, then category, then recency. */
+export function readingTime(post: BlogPost) {
+  return isVietnamesePost(post) ? post.read.replace(/ min$/, " phút đọc") : post.read + " read";
+}
+
+const newest = (a: BlogPost, b: BlogPost) =>
+  (b.updated ?? b.date).localeCompare(a.updated ?? a.date) || b.date.localeCompare(a.date);
+
+export function postsByDate(): BlogPost[] {
+  return [...BLOG_POSTS].sort(newest);
+}
+
 export function relatedPosts(post: BlogPost, limit = 3): BlogPost[] {
-  const others = BLOG_POSTS.filter((p) => p.slug !== post.slug);
-  const score = (p: BlogPost) => (p.cluster && p.cluster === post.cluster ? 2 : 0) + (p.cat === post.cat ? 1 : 0);
-  return others
-    .sort((a, b) => score(b) - score(a) || ((a.updated ?? a.date) < (b.updated ?? b.date) ? 1 : -1))
-    .slice(0, limit);
+  const linked = new Set(post.related.map((link) => link.to));
+  const others = BLOG_POSTS.filter(
+    (p) =>
+      p.slug !== post.slug &&
+      isVietnamesePost(p) === isVietnamesePost(post) &&
+      !linked.has("/blog/" + p.slug),
+  );
+  const score = (p: BlogPost) =>
+    (p.cluster && p.cluster === post.cluster ? 2 : 0) + (p.cat === post.cat ? 1 : 0);
+  return others.sort((a, b) => score(b) - score(a) || newest(a, b)).slice(0, limit);
 }
