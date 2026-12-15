@@ -1568,6 +1568,7 @@ function PrivateYogaPage() {
         intro="Guides that explain how one-to-one sessions compare with our live small-group classes."
         slugs={[
           "private-online-yoga-vs-group-classes",
+          "online-yoga-for-shift-workers",
           "how-much-do-online-yoga-classes-cost",
           "online-yoga-with-posture-correction",
           "online-yoga-camera-setup",

@@ -23,6 +23,7 @@ const LIVE_54 = [
   "/blog/live-online-yoga-vs-youtube",
   "/blog/online-yoga-camera-setup",
   "/blog/online-yoga-for-desk-stiffness-and-back-tension",
+  "/blog/online-yoga-for-shift-workers",
   "/blog/online-yoga-for-two-camera-setup",
   "/blog/online-yoga-with-posture-correction",
   "/blog/private-online-yoga-for-beginners",
@@ -80,7 +81,7 @@ describe("automatic sitemap", () => {
   it("matches the baseline plus workday and booking guides, Vietnamese About and Careers", () => {
     const paths = buildSitemapEntries(generateIndex(join(__dirname, "../routes")), BLOG_POSTS).map((e) => e.path);
     expect([...paths].sort()).toEqual([...EXPECTED_PUBLIC_PATHS].sort());
-    expect(paths.length).toBe(62);
+    expect(paths.length).toBe(63);
     expect(paths[0]).toBe("/");
   });
   it("excludes noindex, redirect and /go routes", () => {

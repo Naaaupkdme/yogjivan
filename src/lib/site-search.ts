@@ -2,7 +2,7 @@
 // route's own head() metadata (see src/lib/search/route-meta.ts and the
 // yj-search-index Vite plugin); blog articles come from the editorial registry.
 // Nothing here lists pages by hand: only query aliases (synonyms) live here.
-import { PAIR_ABOUT, PAIR_ONLINE, PAIR_PRIVATE } from "@/lib/locale-routes";
+import { VI_BLOG_SLUGS, PAIR_ABOUT, PAIR_ONLINE, PAIR_PRIVATE } from "@/lib/locale-routes";
 import { cities } from "@/lib/facts/group-schedule";
 import type { RouteSearchEntry } from "@/lib/search/route-meta";
 
@@ -129,7 +129,7 @@ const STOP = new Set(["yoga", "the", "a", "for", "in", "and", "of", "lop", "cho"
 /** Turn generated route metadata + editorial posts into searchable entries. */
 export function buildEntries(
   routes: RouteSearchEntry[],
-  posts: { slug: string; title: string; excerpt: string; cat: string; faqs?: { q: string }[] }[] = [],
+  posts: { slug: string; title: string; excerpt: string; cat: string; primaryKeyword?: string; seoTitle?: string; faqs?: { q: string }[] }[] = [],
 ): SearchEntry[] {
   const pages: SearchEntry[] = routes.map((r) => ({
     id: `page:${r.p}`,
@@ -149,8 +149,8 @@ export function buildEntries(
       description: p.excerpt.length > 180 ? `${p.excerpt.slice(0, 179)}…` : p.excerpt,
       category: `Blog · ${p.cat}`,
       href: `/blog/${p.slug}`,
-      locale: /[ăâđêôơư]/i.test(p.title) ? "vi" : "en",
-      text: [p.slug.replace(/-/g, " "), ...(p.faqs ?? []).slice(0, 4).map((f) => f.q)].join(" "),
+      locale: VI_BLOG_SLUGS.some((slug) => slug === p.slug) ? "vi" : "en",
+      text: [p.slug.replace(/-/g, " "), p.primaryKeyword, p.seoTitle, ...(p.faqs ?? []).slice(0, 4).map((f) => f.q)].join(" "),
     }));
   return [...pages, ...blog];
 }

@@ -1,4 +1,4 @@
-import { formatJournalDate } from "@/lib/blog-posts";
+import { formatJournalDate, readingTime } from "@/lib/blog-posts";
 import type { ReactNode } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
@@ -165,9 +165,9 @@ function BlogArticle() {
           <ArrowLeft className="h-3.5 w-3.5" /> {isVi ? "Quay lại Nhật ký" : "Back to the Journal"}
         </Link>
 
-        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.6rem] uppercase tracking-[0.24em]">
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold tracking-wide">
           <span className="text-[color:var(--gold)]">{post.cat}</span>
-          <span className="text-muted-foreground">{post.read} {isVi ? "phút đọc" : "read"}</span>
+          <span className="text-muted-foreground">{readingTime(post)}</span>
           <span className="text-muted-foreground">{isVi ? "Xuất bản" : "Published"} <time dateTime={post.date}>{formatJournalDate(post.date, isVi)}</time></span>
           {post.updated && post.updated !== post.date && (
             <span className="text-muted-foreground">{isVi ? "Cập nhật" : "Updated"} <time dateTime={post.updated}>{formatJournalDate(post.updated, isVi)}</time></span>
@@ -316,7 +316,7 @@ function BlogArticle() {
         )}
 
         <section className="mt-16 border-t border-white/10 pt-10">
-          <h2 className="text-[0.6rem] uppercase tracking-[0.24em] text-[color:var(--gold)]/80 mb-4">
+          <h2 className="text-xs font-semibold tracking-wide text-[color:var(--gold)]/80 mb-4">
             {isVi ? "Liên kết hữu ích" : "Related"}
           </h2>
           <ul className="grid gap-2">
@@ -328,19 +328,19 @@ function BlogArticle() {
           </ul>
         </section>
 
-        <section className="mt-16 border-t border-white/10 pt-10 pb-24">
-          <h2 className="text-[0.6rem] uppercase tracking-[0.24em] text-[color:var(--gold)]/80 mb-4">
+        {related.length > 0 && <section className="mt-16 border-t border-border pt-10 pb-24">
+          <h2 className="text-xs font-semibold tracking-wide text-[color:var(--gold)]/80 mb-4">
             {isVi ? "Bài viết khác từ Nhật ký" : "More from the Journal"}
           </h2>
           <div className="grid gap-4 md:grid-cols-3">
             {related.map((r) => (
               <Link key={r.slug} to="/blog/$slug" params={{ slug: r.slug }} className="group rounded-xl border border-white/10 p-5 hover:border-[color:var(--gold)]/40">
-                <div className="text-[0.55rem] uppercase tracking-[0.24em] text-[color:var(--gold)]">{r.cat}</div>
+                <div className="text-xs font-semibold tracking-wide text-[color:var(--gold)]">{r.cat}</div>
                 <div className="mt-2 font-display text-base leading-snug group-hover:text-[color:var(--gold)]">{r.title}</div>
               </Link>
             ))}
           </div>
-        </section>
+        </section>}
       </div>
     </article>
   );
