@@ -177,6 +177,26 @@ describe("analytics - privacy-safe lead categorization", () => {
       delete (globalThis as any).document;
     });
 
+    it.each([
+      ["private_online", "private_yoga_demo", true],
+      ["private_online", "private_yoga_demo", false],
+      ["online_group", "online_group_inline", true],
+      ["online_group", "online_group_inline", false],
+    ] as const)("tracks %s / %s with marketing consent %s", (category, funnel, marketing) => {
+      window.localStorage.setItem("yj_cookie_consent_v2", JSON.stringify({ analytics: true, marketing }));
+      const id = "test-" + funnel;
+      trackGenerateLead(category, "quick_enquiry", id, funnel);
+      expect(mockGtag).toHaveBeenCalledWith(
+        "event", "generate_lead",
+        expect.objectContaining({ funnel, service_category: category, lead_event_id: id }),
+      );
+      if (marketing) {
+        expect(mockFbq).toHaveBeenCalledWith("track", "Lead", {}, { eventID: id });
+      } else {
+        expect(mockFbq).not.toHaveBeenCalled();
+      }
+    });
+
     it("verifies approved production hosts vs localhost/preview domains", async () => {
       const { isMetaAllowedHost } = await import("./analytics");
       expect(isMetaAllowedHost("yogjivan.com")).toBe(true);

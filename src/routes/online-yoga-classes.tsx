@@ -206,6 +206,7 @@ function OnlineYogaClassesPage() {
         heading="Yoga around your working day"
         slugs={[
           "online-yoga-before-or-after-work",
+          "missed-live-online-yoga-class",
           "live-online-yoga-canadian-winter",
           "online-yoga-camera-setup",
           "first-live-online-yoga-class",

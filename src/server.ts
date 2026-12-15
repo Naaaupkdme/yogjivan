@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { ANALYTICS_URL_PARAMS, MARKETING_URL_PARAMS } from "./lib/consent-attribution";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -41,6 +42,19 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const url = new URL(request.url);
+      // Only retire the two old homepage addresses. Unknown routes must still return 404.
+      if (
+        (request.method === "GET" || request.method === "HEAD") &&
+        ["/home", "/home/", "/index.php"].includes(url.pathname)
+      ) {
+        const attribution = new URLSearchParams();
+        for (const key of [...ANALYTICS_URL_PARAMS, ...MARKETING_URL_PARAMS]) {
+          const value = url.searchParams.get(key);
+          if (value) attribution.set(key, value);
+        }
+        const location = attribution.toString() ? "/?" + attribution.toString() : "/";
+        return new Response(null, { status: 301, headers: { Location: location } });
+      }
       const isLocalOrPreview =
         url.hostname === "localhost" ||
         url.hostname === "127.0.0.1" ||

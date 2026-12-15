@@ -21,6 +21,7 @@ const LIVE_54 = [
   "/blog/how-to-choose-a-private-online-yoga-teacher",
   "/blog/how-yog-jivan-matches-your-private-yoga-teacher",
   "/blog/live-online-yoga-vs-youtube",
+  "/blog/missed-live-online-yoga-class",
   "/blog/online-yoga-camera-setup",
   "/blog/online-yoga-for-desk-stiffness-and-back-tension",
   "/blog/online-yoga-for-shift-workers",
@@ -81,7 +82,7 @@ describe("automatic sitemap", () => {
   it("matches the baseline plus workday and booking guides, Vietnamese About and Careers", () => {
     const paths = buildSitemapEntries(generateIndex(join(__dirname, "../routes")), BLOG_POSTS).map((e) => e.path);
     expect([...paths].sort()).toEqual([...EXPECTED_PUBLIC_PATHS].sort());
-    expect(paths.length).toBe(63);
+    expect(paths.length).toBe(64);
     expect(paths[0]).toBe("/");
   });
   it("excludes noindex, redirect and /go routes", () => {
