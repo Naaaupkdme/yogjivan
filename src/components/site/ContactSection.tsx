@@ -1,3 +1,4 @@
+import { practiceThumb } from "@/lib/practice-media";
 import { waHref } from "@/lib/wa";
 import { MapPin, MessageCircle, Mail, Circle, Clock, ShieldCheck, Sparkles, Heart } from "lucide-react";
 import studioImg from "@/assets/4253.jpg.asset.json";
@@ -59,9 +60,9 @@ export function ContactSection() {
           </div>
         </div>
 
-        <div id="consultation" className="grid gap-6 lg:grid-cols-5 lg:items-stretch">
+        <div id="consultation" className="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:items-stretch">
           {/* LEFT — Luxury WhatsApp Panel (40%) */}
-          <aside className="relative overflow-hidden rounded-[1.75rem] border border-[color:var(--gold)]/25 bg-gradient-to-br from-black/70 via-black/55 to-[color-mix(in_oklab,var(--gold)_8%,transparent)] p-7 sm:p-9 lg:col-span-2 backdrop-blur-xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]">
+          <div className="relative overflow-hidden rounded-[1.75rem] border border-[color:var(--gold)]/25 bg-gradient-to-br from-card to-surface-3 p-7 sm:p-9 lg:col-span-2 backdrop-blur-xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]">
             <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full blur-3xl" style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--gold) 22%, transparent), transparent 70%)" }} />
             <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(37,211,102,0.18), transparent 70%)" }} />
 
@@ -108,7 +109,7 @@ export function ContactSection() {
                 href={waHref("general")}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#25D366] to-[#128C7E] px-5 py-3.5 text-sm font-semibold uppercase tracking-[0.18em] text-white shadow-[0_18px_50px_-12px_rgba(37,211,102,0.55)] transition-transform hover:scale-[1.02]"
+                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#106044] to-[#075c51] px-5 py-3.5 text-sm font-semibold uppercase tracking-[0.18em] text-white shadow-[0_18px_50px_-12px_rgba(37,211,102,0.55)] transition-transform hover:scale-[1.02]"
               >
                 <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
               </a>
@@ -125,10 +126,10 @@ export function ContactSection() {
                 +84 782 046 066
               </p>
             </div>
-          </aside>
+          </div>
 
           {/* RIGHT — Smart Consultation form (60%) */}
-          <div className="lg:col-span-3">
+          <div className="min-w-0 lg:col-span-3">
             <SmartConsultation />
           </div>
         </div>
@@ -162,7 +163,7 @@ export function ContactSection() {
                 </a>
                 <div className="p-5">
                   <div className="flex gap-4">
-                    <img src={studio.img} alt={`${studio.title} — Yog Jivan yoga studio in Hai Duong`} className="h-20 w-24 shrink-0 rounded-[0.9rem] object-cover" loading="lazy" />
+                    <img src={practiceThumb(studio.img)} decoding="async" alt={`${studio.title} — Yog Jivan yoga studio in Hai Duong`} className="h-20 w-24 shrink-0 rounded-[0.9rem] object-cover" loading="lazy" />
                     <div className="min-w-0 flex-1">
                       <div className="font-display text-lg leading-tight">{studio.title}</div>
                       <div className="mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground">

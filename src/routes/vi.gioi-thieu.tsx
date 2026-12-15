@@ -35,7 +35,7 @@ function ViAbout() {
     <Leadership locale="vi" detailed />
     <section className="section-tight"><div className="container-luxe">
       <h2 className="font-display text-2xl">Đội ngũ giảng dạy</h2>
-      <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">Master Anil hiện trực tiếp hướng dẫn các lớp online nhóm nhỏ. Các buổi tại studio và buổi yoga riêng do đội ngũ giáo viên Yog Jivan đảm nhiệm. Học viên được ghép với giáo viên phù hợp và thường tiếp tục tập cùng giáo viên đó.</p>
+      <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">Giáo viên Yog Jivan hướng dẫn các lớp online nhóm nhỏ. Các buổi tại studio và buổi yoga riêng do đội ngũ giáo viên Yog Jivan đảm nhiệm. Học viên được ghép với giáo viên phù hợp và thường tiếp tục tập cùng giáo viên đó.</p>
       <a href="/vi/yoga-1-kem-1-online" className="mt-5 inline-block text-primary underline underline-offset-4">Tìm hiểu yoga 1 kèm 1 online</a>
     </div></section>
   </>;

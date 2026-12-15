@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { usePhoneInput, defaultCountries, parseCountry, FlagImage } from "react-international-phone";
+import { usePhoneInput, defaultCountries, parseCountry } from "react-international-phone";
 import type { CountryIso2 } from "react-international-phone";
 import { ChevronDown, Search } from "lucide-react";
 import { phoneAfterCountryChange } from "@/lib/phone-input";
@@ -13,6 +13,7 @@ type Props = {
   name?: string;
   ariaLabel?: string;
   lang?: "EN" | "VI";
+  localFlags?: boolean;
 };
 
 export function SearchablePhoneInput({
@@ -23,6 +24,7 @@ export function SearchablePhoneInput({
   name = "whatsapp",
   ariaLabel = "WhatsApp number",
   lang = "EN",
+  localFlags = false,
 }: Props) {
   const vi = lang === "VI";
   const { inputValue, country, setCountry, handlePhoneValueChange, inputRef } = usePhoneInput({
@@ -43,7 +45,7 @@ export function SearchablePhoneInput({
   useEffect(() => {
     if (!defaultCountry) return;
     if (inputValue) return;
-    if (value) return;
+    if (value && (!localFlags || value !== "+" + country.dialCode)) return;
     if (country.iso2 === defaultCountry) return;
     setCountry(defaultCountry);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -107,7 +109,7 @@ export function SearchablePhoneInput({
           aria-expanded={open}
           className="flex items-center gap-2 rounded-l-[1rem] border-r border-white/10 px-3 py-3 text-sm hover:bg-white/[0.03]"
         >
-          <FlagImage iso2={country.iso2} style={{ width: 22, height: 22 }} />
+          <span aria-hidden="true" className="text-xs uppercase">{country.iso2}</span>
           <span className="text-foreground/90">+{country.dialCode}</span>
           <ChevronDown className="h-3.5 w-3.5 opacity-60" />
         </button>
@@ -122,13 +124,13 @@ export function SearchablePhoneInput({
           placeholder={placeholder}
           value={inputValue}
           onChange={handlePhoneValueChange}
-          className="flex-1 bg-transparent px-3 py-3 text-sm outline-none"
+          className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm outline-none"
         />
 
       </div>
 
       {open && (
-        <div className="absolute z-50 mt-2 max-h-72 w-full min-w-[18rem] overflow-hidden rounded-xl border border-white/10 bg-[color:var(--onyx)] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)]">
+        <div className="absolute z-50 mt-2 max-h-72 w-full min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[color:var(--onyx)] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)]">
           <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2">
             <Search className="h-3.5 w-3.5 opacity-60" />
             <input
@@ -136,7 +138,7 @@ export function SearchablePhoneInput({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={vi ? "Tìm quốc gia hoặc mã vùng…" : "Search country or code…"}
-              className="flex-1 bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
+              className="min-w-0 flex-1 bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
             />
           </div>
           <ul role="listbox" className="max-h-56 overflow-y-auto py-1">
@@ -161,7 +163,7 @@ export function SearchablePhoneInput({
                       active ? "bg-white/[0.04] text-[color:var(--gold)]" : "text-foreground/90"
                     }`}
                   >
-                    <FlagImage iso2={c.iso2} style={{ width: 20, height: 20 }} />
+                    <span aria-hidden="true" className="text-xs uppercase">{c.iso2}</span>
                     <span className="flex-1 truncate">{c.name}</span>
                     <span className="text-xs text-muted-foreground">+{c.dialCode}</span>
                   </button>

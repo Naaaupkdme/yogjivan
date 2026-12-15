@@ -102,7 +102,7 @@ export function SmartConsultation() {
   }
 
   return (
-    <div className="glass-luxe relative mx-auto max-w-3xl overflow-hidden rounded-[1.75rem] p-6 sm:p-10">
+    <div className="glass-luxe relative mx-auto max-w-3xl overflow-hidden rounded-[1.75rem] p-4 sm:p-10">
       <AnimatePresence mode="wait">
         {done ? (
           <motion.div
@@ -145,7 +145,7 @@ export function SmartConsultation() {
               Share a few details — our team will follow up on WhatsApp.
             </p>
 
-            <div className="mt-7 grid gap-4 sm:grid-cols-2">
+            <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field
                 label="Full Name *"
                 name="name"

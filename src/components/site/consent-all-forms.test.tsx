@@ -264,9 +264,10 @@ describe("All 6 forms consent enforcement, withdrawal, storage-blocked submit, a
     // Click package card button -> switches form to package + 12-Session Plan
     const packLink = screen.getByRole("link", { name: /Tư vấn gói 12 buổi/i });
     fireEvent.click(packLink);
-    const intentSelect = pageContainer.querySelector("#pv-intent") as HTMLSelectElement;
+    const selectedIntent = () =>
+      pageContainer.querySelector("fieldset button[aria-pressed='true']")?.textContent;
     const planSelect = pageContainer.querySelector('select[name="pv-plan"]') as HTMLSelectElement;
-    expect(intentSelect.value).toBe("package");
+    expect(selectedIntent()).toBe("Gói tập riêng");
     expect(planSelect.value).toBe("12-Session Plan");
     expect(Array.from(planSelect.options).map((o) => o.value)).toEqual([
       "",
@@ -285,7 +286,7 @@ describe("All 6 forms consent enforcement, withdrawal, storage-blocked submit, a
     );
     expect(packageDemoCta).toBeDefined();
     fireEvent.click(packageDemoCta!);
-    expect(intentSelect.value).toBe("demo");
+    expect(selectedIntent()).toBe("Buổi trải nghiệm miễn phí");
     expect(pageContainer.querySelector('select[name="pv-plan"]')).toBeNull();
 
     // Trigger VI validation errors

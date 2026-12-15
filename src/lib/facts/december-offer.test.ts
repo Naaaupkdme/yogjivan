@@ -4,7 +4,7 @@ import {
   DECEMBER_OFFER_END_UTC_MS,
   PRIVATE_PRICING,
   perSessionUSD,
-  pricingPhaseAt,
+  pricingPhaseAt, privatePhaseAt, PRIVATE_OFFER_END,
   privatePackagesFor,
   privatePriceAnswer,
   resolvePricingPhase,
@@ -37,7 +37,7 @@ describe("solo private packages", () => {
   it("December 12/20/24 = $99/$159/$185", () => {
     expect(privatePackagesFor("december2026").map((p) => [p.sessions, p.totalUSD])).toEqual([[12, 99], [20, 159], [24, 185]]);
   });
-  it("regular from 1 Jan 2027 12/20/24 = $149/$239/$279", () => {
+  it("regular from 1 Feb 2027 12/20/24 = $149/$239/$279", () => {
     expect(privatePackagesFor("regular").map((p) => [p.sessions, p.totalUSD])).toEqual([[12, 149], [20, 239], [24, 279]]);
   });
   it("standalone stays US$25 for 60 minutes", () => {
@@ -51,7 +51,7 @@ describe("solo private packages", () => {
     expect(privatePriceAnswer(during, "VI")).toContain("12 buổi giá 99 USD, 20 buổi giá 159 USD, 24 buổi giá 185 USD");
     expect(privatePriceAnswer(during, "VI")).toContain("31/12/2026");
 
-    const after = resolvePricingPhase(LAST_MS, END);
+    const after = privatePhaseAt(PRIVATE_OFFER_END);
     expect(privatePriceAnswer(after)).toContain("US$149 for 12 sessions, US$239 for 20 sessions, US$279 for 24 sessions");
     expect(privatePriceAnswer(after, "VI")).toContain("12 buổi giá 149 USD, 20 buổi giá 239 USD, 24 buổi giá 279 USD");
     expect(privatePriceAnswer(after)).not.toMatch(/US\$25\b|31 December|US\$99/);

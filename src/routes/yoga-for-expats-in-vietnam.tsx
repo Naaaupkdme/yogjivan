@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TherapeuticLanding, SHARED_CREDENTIAL_ICONS, type QA } from "@/components/site/TherapeuticLanding";
 import { masterImages, socialImageMeta } from "@/lib/images";
 
+import { ONLINE_CLASS } from "@/lib/facts/online-class";
+
 const CANONICAL = "https://www.yogjivan.com/yoga-for-expats-in-vietnam";
 
 const ANSWER_CAPSULE =
@@ -52,17 +54,17 @@ const QUESTIONS: QA[] = [
       "Travel-friendly: continue live from hotels, Airbnbs, extended trips.",
       "Relocation-friendly: your practice moves with you to the next country.",
       
-      "Members receive a 48-hour catch-up recording if a live class is missed.",
+      ONLINE_CLASS.makeup,
     ],
   },
   {
     q: "How Do I Get Started?",
     answer:
-      "The easiest way is to send a short message on WhatsApp or Zalo. We'll set up a free consultation with the Yog Jivan team (a real conversation, not a sales call), understand what you're looking for and any practice-safety context that matters, and invite you to a complimentary trial: 3 days of group class access plus one private session, no card required. You can begin in-studio, online, or both. There is no long onboarding — you can start as soon as a suitable time is arranged.",
+      "The easiest way is to send a short message on WhatsApp or Zalo. We'll set up a free consultation with the Yog Jivan team (a real conversation, not a sales call), understand what you're looking for and any practice-safety context that matters, and invite you to a complimentary trial: one free live online group class in English, no card required. You can begin in-studio, online, or both. There is no long onboarding — you can start as soon as a suitable time is arranged.",
     bullets: [
       "Message us on WhatsApp or Zalo — the channels our community already uses.",
       "Free consultation with the Yog Jivan team — a real conversation, not a sales call.",
-      "Complimentary trial: 3 days of group classes + one private session.",
+      "Complimentary trial: one 60-minute online group class in English.",
       "Begin in-studio, online, or both — completely your choice.",
       "You can start as soon as a suitable time is arranged.",
     ],

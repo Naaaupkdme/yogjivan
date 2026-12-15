@@ -5,12 +5,14 @@ Authentic Indian yoga with Master Anil Choudhary, Founder & Lead Yoga Teacher. T
 Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.com/contact
 
 ## Live Online Memberships (small-group)
-- 1 month — $36
-- 3 months — $99 (about $33 per month)
-- 6 months — $180 (about $30 per month)
-- 12 months — $300 total
-- Includes: Live, small-batch online classes (max 8 students) led personally by Master Anil; teacher-led sequencing; real-time verbal alignment correction
-- Class length: 60 minutes · Camera on required for correction · Languages: English, Vietnamese, Hindi
+- Bronze — 8 classes for US$19 every 4 weeks. Two days per week. Renewal is optional. At the current rate, three blocks cost US$57 for 24 classes over 12 weeks and six blocks cost US$114 for 48 classes over 24 weeks. These are examples of separate renewals.
+- Silver — 16 classes for US$29 every 4 weeks. Four days per week.
+- Gold — 48 classes in 12 teaching weeks for US$80 total.
+- Platinum — 96 classes in 6 months (24 teaching weeks) for US$150 total.
+- Prices per person. Renew by choice. No automatic charge. For a missed live group class, ask us to confirm a place in another suitable group in the same four-week block. A switch depends on space and uses the original class credit. The sequence may differ.
+- Compare local dates and request availability at https://www.yogjivan.com/online-yoga-classes#schedule
+- Includes: Live, small-batch online classes (max 8 students) led by a Yog Jivan teacher; teacher-led sequencing; real-time verbal alignment correction
+- Class length: 60 minutes · Camera on required for correction · Language for this group schedule: English. New students may request one free group class (60 minutes, one day).
 - Format: Zoom / Google Meet
 - Best for: Students worldwide wanting consistent, teacher-led practice
 
@@ -62,9 +64,8 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 - Format: In-person only
 
 ## Notes & Policies
-- Teaching team: Live small-group online classes are led personally by Master Anil Choudhary. Private, corporate, and school sessions are guided by experienced, certified teachers from the Yog Jivan teaching team under Master Anil's standards.
-- Missed classes: Members receive a 48-hour catch-up recording for small-group classes. Live attendance is strongly encouraged for real-time feedback.
+- Teaching team: Live small-group online classes are led by a Yog Jivan teacher. Private, corporate, and school sessions are guided by experienced, certified teachers from the Yog Jivan teaching team under Master Anil's standards.
 - Refunds: Memberships and session packages are generally non-refundable once activated or after the first session has been used. Exceptions apply for duplicate billing, non-delivery by Yog Jivan, material service failures, or statutory consumer protection rights. Contact hello@yogjivan.com.
 - Health disclaimer: Yoga complements but does not replace medical diagnosis, consultation, or treatment.
 
-Last updated: 2026-11-18
+Last updated: 2026-12-15

@@ -226,7 +226,7 @@ export function TherapeuticLanding(props: TherapeuticPageProps) {
                     key={p.slug}
                     to="/blog/$slug"
                     params={{ slug: p.slug }}
-                    className="group block h-full rounded-2xl border border-white/8 bg-[linear-gradient(180deg,oklch(0.18_0.005_60/0.6),oklch(0.13_0.005_60/0.7))] p-6 transition-all hover:-translate-y-1 hover:border-[color:var(--gold)]/40"
+                    className="group block h-full rounded-2xl border border-white/8 bg-card p-6 transition-all hover:-translate-y-1 hover:border-[color:var(--gold)]/40"
                   >
                     <div className="flex items-center justify-between text-[0.58rem] uppercase tracking-[0.22em]">
                       <span className="text-[color:var(--gold)]">{p.cat}</span>

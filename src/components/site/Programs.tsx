@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { formatUSD, PRIVATE_PRICING, privatePackagesFor, STUDIO_PRICING_NOTE } from "@/lib/facts/pricing";
-import { usePricingPhase } from "@/lib/pricing/phase";
+import { ONLINE_PLANS, formatUSD, PRIVATE_PRICING, privatePackagesFor, STUDIO_PRICING_NOTE } from "@/lib/facts/pricing";
+import { usePrivatePhase } from "@/lib/pricing/phase";
 
 // Studio (VND) rates are deliberately NOT published — see src/lib/facts/pricing.ts.
 // Never reintroduce hard-coded VND price cards here.
@@ -28,7 +28,7 @@ const PRIVATE_PERKS = [
 ];
 
 export function Programs() {
-  const packagesFrom = `US${formatUSD(privatePackagesFor(usePricingPhase())[0]?.totalUSD ?? PRIVATE_PRICING.packages[0].totalUSD)}`;
+  const packagesFrom = `US${formatUSD(privatePackagesFor(usePrivatePhase())[0]?.totalUSD ?? PRIVATE_PRICING.packages[0].totalUSD)}`;
   return (
     <section className="relative section-pad overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,oklch(0.755_0.105_80/0.06),transparent_60%)]" />
@@ -41,6 +41,9 @@ export function Programs() {
           <p className="mt-5 text-muted-foreground md:text-lg">
             Explore studio group classes in the Hai Duong urban area, private one-to-one yoga and live small-group
             online classes for up to 8 students. Private sessions last {privateSessionMinutes} minutes. Ask us directly for studio rates.
+            <Link to="/online-yoga-classes" hash="pricing" className="mt-4 block text-[color:var(--gold)] underline underline-offset-4">
+              Compare live group times · {ONLINE_PLANS[0].classes} classes from US{formatUSD(ONLINE_PLANS[0].priceUSD)}
+            </Link>
           </p>
         </div>
 
@@ -51,7 +54,7 @@ export function Programs() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.8 }}
-            className="relative overflow-hidden rounded-[2rem] border border-white/8 bg-[linear-gradient(180deg,oklch(0.18_0.005_60/0.6),oklch(0.13_0.005_60/0.7))] p-10"
+            className="relative overflow-hidden rounded-[2rem] border border-white/8 bg-card p-10"
           >
             <p className="eyebrow">{STUDIO.tag}</p>
             <h3 className="mt-3 font-display text-3xl md:text-4xl">{STUDIO.name}</h3>
@@ -82,7 +85,7 @@ export function Programs() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.8, delay: 0.1 }}
-            className="relative overflow-hidden rounded-[2rem] border border-[color:var(--gold)]/40 bg-[linear-gradient(180deg,oklch(0.20_0.01_70/0.6),oklch(0.12_0.005_60))] p-10 shadow-[var(--shadow-gold)]"
+            className="relative overflow-hidden rounded-[2rem] border border-[color:var(--gold)]/40 bg-card p-10 shadow-[var(--shadow-gold)]"
           >
             <p className="eyebrow">Private 1-on-1 Yoga</p>
             <h3 className="mt-3 font-display text-3xl md:text-4xl">Personal Training</h3>

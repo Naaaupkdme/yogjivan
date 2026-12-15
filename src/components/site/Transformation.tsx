@@ -1,3 +1,4 @@
+import { practicePhoto } from "@/lib/practice-media";
 import { motion } from "framer-motion";
 import transformImage from "@/assets/transformation-before-after.png.asset.json";
 
@@ -55,13 +56,13 @@ export function Transformation() {
           <div className="absolute -inset-5 rounded-[2.25rem] bg-[radial-gradient(circle_at_50%_50%,color-mix(in_oklab,var(--gold)_18%,transparent),transparent_70%)] blur-2xl" />
           <div className="relative overflow-hidden rounded-[1.25rem] border border-[color:var(--gold)]/30 shadow-[0_40px_100px_-40px_color-mix(in_oklab,var(--gold)_55%,transparent)]">
             <img
-              src={transformImage.url}
+              {...practicePhoto(transformImage.url, "(min-width: 1024px) 640px, 100vw")} decoding="async"
               alt="Before and after transformation of a Yog Jivan student"
               loading="lazy"
               className="w-full object-cover"
             />
             {/* Labels */}
-            <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-border/60 bg-black/55 px-3 py-1 text-[0.55rem] uppercase tracking-[0.24em] text-foreground/85 backdrop-blur-sm">
+            <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-border/60 bg-card px-3 py-1 text-[0.55rem] uppercase tracking-[0.24em] text-foreground/85 backdrop-blur-sm">
               Before
             </div>
             <div className="pointer-events-none absolute right-3 top-3 rounded-full border border-[color:var(--gold)]/45 bg-[color:var(--gold)]/15 px-3 py-1 text-[0.55rem] uppercase tracking-[0.24em] text-[color:var(--gold)] backdrop-blur-sm">

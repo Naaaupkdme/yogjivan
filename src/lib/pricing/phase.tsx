@@ -6,7 +6,7 @@
 // cached or long-open pages cannot keep showing an expired offer.
 // There is deliberately no URL/preview date override.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { DECEMBER_OFFER_END_UTC_MS, resolvePricingPhase, type PricingPhase } from "@/lib/facts/pricing";
+import { DECEMBER_OFFER_END_UTC_MS, pricingPhaseAt, privatePhaseAt, PRIVATE_OFFER_END, type PricingPhase } from "@/lib/facts/pricing";
 
 const PricingAsOfContext = createContext<number | undefined>(undefined);
 
@@ -58,7 +58,7 @@ export function scheduleOfferEnd(
   return stop;
 }
 
-export function usePricingPhase(): PricingPhase {
+export function useOfferClock(endMs: number) {
   const ctx = useContext(PricingAsOfContext);
   const [serverAsOf] = useState(() => ctx ?? Date.now());
   const [clientNow, setClientNow] = useState<number | undefined>(undefined);
@@ -69,7 +69,18 @@ export function usePricingPhase(): PricingPhase {
       clearTimeout: (id) => window.clearTimeout(id as number),
       doc: document,
       win: window,
-    });
-  }, []);
-  return resolvePricingPhase(ctx ?? serverAsOf, clientNow);
+    }, endMs);
+  }, [endMs]);
+  return Math.max(ctx ?? serverAsOf, clientNow ?? -Infinity);
+}
+
+export function usePricingPhase(): PricingPhase {
+  return pricingPhaseAt(useOfferClock(DECEMBER_OFFER_END_UTC_MS));
+}
+
+export function usePrivatePhase() {
+  const december = usePricingPhase();
+  const phase = privatePhaseAt(useOfferClock(PRIVATE_OFFER_END));
+  if (phase === "regular") return phase;
+  return december === "december2026" ? december : "january2027";
 }

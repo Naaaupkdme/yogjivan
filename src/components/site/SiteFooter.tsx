@@ -1,5 +1,4 @@
 import { waHref } from "@/lib/wa";
-import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Instagram, Facebook, Youtube, MessageCircle, MapPin, Mail, Phone } from "lucide-react";
 import { SOCIAL, STUDIO_ADDRESSES } from "@/lib/social";
@@ -38,7 +37,6 @@ const COMMUNITY_THUMBS = [
     alt: "Yog Jivan community celebration moment",
   },
 ] as const;
-import { useLang } from "@/lib/language";
 import { PUBLIC_TRUST } from "@/lib/facts/trust";
 
 const QUOTES = [
@@ -53,16 +51,14 @@ const TRUST_STRIP = [
 ];
 
 export function SiteFooter() {
-  const { t } = useLang();
-  const [email, setEmail] = useState("");
   const qi = 0;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hideLocal = pathname === "/online-yoga-classes";
+  const FooterHeading = "h2";
   const isVi = isViPath(pathname);
-  useEffect(() => {}, []);
 
   return (
-    <footer className="relative mt-12 overflow-hidden border-t border-border/60">
+    <footer data-yj-footer="" className="relative mt-12 overflow-hidden border-t border-border/60">
       <div className="pointer-events-none absolute inset-0 ambient-grid opacity-[0.08]" />
       <div className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[56rem] max-w-full -translate-x-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--gold)_18%,transparent),transparent_70%)] blur-3xl" />
 
@@ -165,7 +161,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="eyebrow mb-4">{isVi ? "Khám phá" : "Explore"}</h4>
+            <FooterHeading className="eyebrow mb-4">{isVi ? "Khám phá" : "Explore"}</FooterHeading>
             {isVi ? (
               <ul className="space-y-3 text-sm text-muted-foreground">
                 {VI_NAV_ITEMS.map((i) => (
@@ -198,7 +194,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="eyebrow mb-4">{isVi ? "Liên hệ" : hideLocal ? "Contact" : "Sanctuary"}</h4>
+            <FooterHeading className="eyebrow mb-4">{isVi ? "Liên hệ" : hideLocal ? "Contact" : "Sanctuary"}</FooterHeading>
             <ul className="space-y-3 text-sm text-muted-foreground">
               {!hideLocal && (
                 <>
@@ -228,7 +224,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="eyebrow mb-4">@yogjivan</h4>
+            <FooterHeading className="eyebrow mb-4">@yogjivan</FooterHeading>
             <div className="grid grid-cols-4 gap-2">
               {COMMUNITY_THUMBS.map((img, i) => (
                 <a key={i} href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Visit Yog Jivan Instagram" className="group overflow-hidden rounded-lg border border-border/60">
@@ -246,13 +242,10 @@ export function SiteFooter() {
                 </a>
               ))}
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-              Receive mindful insights, retreat updates and wellness inspiration.
-            </p>
-            <form className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(e) => e.preventDefault()}>
-              <input type="email" aria-label="Email address" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="rounded-full border border-border bg-card/40 px-4 py-2.5 text-sm outline-none focus:border-primary/50" />
-              <button className="btn-gold !min-h-[2.5rem] !text-[0.6rem]">{t.footer.subscribe}</button>
-            </form>
+            <Link to={isVi ? "/vi/lop-yoga-online" : "/online-yoga-classes"}
+              className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
+              {isVi ? "Xem lớp yoga trực tuyến" : "Explore live classes and times"}
+            </Link>
           </div>
         </div>
 

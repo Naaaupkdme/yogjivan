@@ -13,6 +13,10 @@ export const ENQUIRY_ID = "private-enquiry";
 const VI_ENQUIRY_ID = "tu-van";
 
 const STICKY_FORM_SELECTOR = [
+  ".yj-studio",
+  ".yj-sunrise",
+  "#start-live-online-yoga #schedule",
+  "#start-live-online-yoga #pricing",
   "#private-enquiry",
   "#tu-van",
   "#consultation",
@@ -162,7 +166,7 @@ function useTargetsIntersectingView(resolveTargets: () => HTMLElement[], watchKe
 
 function getPrivateEnquiryTargets(): HTMLElement[] {
   if (typeof document === "undefined") return [];
-  return [document.getElementById(ENQUIRY_ID), document.getElementById(VI_ENQUIRY_ID)].filter(
+  return [document.getElementById(ENQUIRY_ID), document.getElementById(VI_ENQUIRY_ID), document.querySelector<HTMLElement>(".yj-studio")].filter(
     (el): el is HTMLElement => Boolean(el),
   );
 }
@@ -173,7 +177,7 @@ export function scrollToSection(id: string, hash = `#${id}`) {
   const el = document.getElementById(id);
   if (!el) return;
   if (typeof el.scrollIntoView === "function") {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
   if (typeof window !== "undefined" && window.history?.replaceState) {
     window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);

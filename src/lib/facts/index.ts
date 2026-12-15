@@ -11,7 +11,7 @@ export {
   ENTRY_PRICE_USD,
   CURRENCY,
   formatUSD,
-  perMonth,
+  groupDescription,
   PRICING_SUMMARY,
   STUDIO_PRICING_NOTE,
   type Plan,

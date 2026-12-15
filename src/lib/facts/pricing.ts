@@ -1,39 +1,29 @@
-// SOURCE OF TRUTH — Online membership pricing.
-// USD. Premium small-group pricing confirmed by the owner 2026-09-26:
-// $36 / $99 / $180 / $300. The older 19.99 / 54.99 / 99.99 / 179.99 ladder is
-// retired — never reintroduce it, and there is no "$49/month" plan.
-// Studio (VND) rates are deliberately NOT published.
+// Group enrolments use class counts. Calendar validity and teaching weeks are distinct.
+export const ONLINE_PLANS = [
+  { id: "essential8", label: "Bronze", classes: 8, weeks: 4, months: 0, priceUSD: 19 },
+  { id: "complete16", label: "Silver", classes: 16, weeks: 4, months: 0, priceUSD: 29 },
+  { id: "complete48", label: "Gold", classes: 48, weeks: 12, months: 0, priceUSD: 80 },
+  { id: "complete96", label: "Platinum", classes: 96, weeks: 24, months: 6, priceUSD: 150 },
+] as const;
 
-export type Plan = {
-  id: string;
-  label: string;
-  months: number;
-  priceUSD: number;
-  badge?: string;
-};
-
-export const ONLINE_PLANS: Plan[] = [
-  { id: "m1", label: "1 Month", months: 1, priceUSD: 36 },
-  { id: "m3", label: "3 Months", months: 3, priceUSD: 99, badge: "Most Popular" },
-  { id: "m6", label: "6 Months", months: 6, priceUSD: 180 },
-  { id: "m12", label: "12 Months", months: 12, priceUSD: 300, badge: "Best Value" },
-];
-
-export const ENTRY_PRICE_USD = 36;
+export type Plan = (typeof ONLINE_PLANS)[number];
+export const ENTRY_PRICE_USD = ONLINE_PLANS[0].priceUSD;
 export const CURRENCY = "USD";
 
-/** Clean round figures display without trailing ".00". */
 export function formatUSD(n: number) {
   return Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`;
 }
 
-export function perMonth(plan: Plan) {
-  return plan.priceUSD / plan.months;
+export function groupDuration(plan: Plan) {
+  return plan.months ? `${plan.months} months` : `${plan.weeks} weeks`;
 }
 
-/** Single sentence usable anywhere a pricing summary is needed. */
-export const PRICING_SUMMARY =
-  "Live online memberships are $36 for 1 month, $99 for 3 months, $180 for 6 months and $300 for 12 months.";
+export function groupDescription(plan: Plan) {
+  return `${plan.classes} classes in ${groupDuration(plan)}`;
+}
+
+export const PRICING_SUMMARY = "Live online group packages per person: " +
+  ONLINE_PLANS.map(p => `${groupDescription(p)} for US$${p.priceUSD}`).join(", ") + ".";
 
 /** Studio pricing is not published publicly. */
 export const STUDIO_PRICING_NOTE =
@@ -43,8 +33,8 @@ export const STUDIO_PRICING_NOTE =
  * Private 1-on-1 online pricing.
  * Standalone rate is retained for historical data, not public display. Package totals depend on the pricing
  * phase (owner-confirmed 2026-12-01): the December 2026 launch offer runs until
- * DECEMBER_OFFER_END_UTC_MS, then the regular package totals apply.
- * `packages` below = regular (post-December) totals; anything rendering package
+ * DECEMBER_OFFER_END_UTC_MS, then only the 12-session offer continues through January.
+ * `packages` below = regular (post-offer) totals; anything rendering package
  * totals must go through privatePackagesFor(phase).
  */
 export const PRIVATE_PRICING = {
@@ -63,7 +53,10 @@ export const PRIVATE_PRICING = {
 export const DECEMBER_OFFER_END_UTC_MS = Date.UTC(2027, 0, 1, 0, 0, 0);
 export const DECEMBER_OFFER_DEADLINE_LABEL = "31 December 2026, 11:59 pm UK time (GMT)";
 export const DECEMBER_OFFER_DEADLINE_LABEL_VI = "23:59 ngày 31/12/2026, giờ Anh (GMT)";
-export const PRIVATE_OFFER_NAME = "December Private Yoga Launch Offer";
+export const PRIVATE_OFFER_NAME = "12-session private yoga offer";
+export const PRIVATE_OFFER_END = Date.UTC(2027, 1, 1);
+export const PRIVATE_DEADLINE = "31 January 2027, 11:59 pm UK time (GMT)";
+export const PRIVATE_DEADLINE_VI = "23:59 ngày 31/01/2027, giờ Anh (GMT)";
 export const SHARED_OFFER_NAME = "December Launch Offer";
 
 export type PricingPhase = "december2026" | "regular";
@@ -91,24 +84,34 @@ export const PRIVATE_DECEMBER_PACKAGES = [
 
 export type PackagePrice = { readonly sessions: number; readonly totalUSD: number };
 
-export function privatePackagesFor(phase: PricingPhase): readonly PackagePrice[] {
+export type PrivatePhase = PricingPhase | "january2027";
+
+export function privatePhaseAt(ms: number): PrivatePhase {
+  if (pricingPhaseAt(ms) === "december2026") return "december2026";
+  return Number.isFinite(ms) && ms < PRIVATE_OFFER_END ? "january2027" : "regular";
+}
+
+export function privatePackagesFor(phase: PrivatePhase): readonly PackagePrice[] {
+  if (phase === "january2027") return [PRIVATE_DECEMBER_PACKAGES[0], ...PRIVATE_PRICING.packages.slice(1)];
   return phase === "december2026" ? PRIVATE_DECEMBER_PACKAGES : PRIVATE_PRICING.packages;
 }
 
 /** Public price answer shared by the English and Vietnamese plan sections. */
-export function privatePriceAnswer(phase: PricingPhase, lang: "EN" | "VI" = "EN"): string {
+export function privatePriceAnswer(phase: PrivatePhase, lang: "EN" | "VI" = "EN"): string {
   const packages = privatePackagesFor(phase);
   if (lang === "VI") {
     const totals = packages.map(({ sessions, totalUSD }) => `${sessions} buổi giá ${totalUSD} USD`).join(", ");
-    const expiry = phase === "december2026"
-      ? ` Ưu đãi áp dụng đến ${DECEMBER_OFFER_DEADLINE_LABEL_VI}.`
+    const expiry = phase !== "regular"
+      ? ` Gói 12 buổi ưu đãi đến ${PRIVATE_DEADLINE_VI}.` +
+        (phase === "december2026" ? ` Ưu đãi 20 và 24 buổi đến ${DECEMBER_OFFER_DEADLINE_LABEL_VI}.` : "")
       : "";
     return `Giá trọn gói yoga 1 kèm 1 online tại Yog Jivan: ${totals}. Mỗi buổi kéo dài ${PRIVATE_PRICING.sessionMinutes} phút.${expiry}`;
   }
 
   const totals = packages.map(({ sessions, totalUSD }) => `US${formatUSD(totalUSD)} for ${sessions} sessions`).join(", ");
-  const expiry = phase === "december2026"
-    ? ` These offer prices are available until ${DECEMBER_OFFER_DEADLINE_LABEL}.`
+  const expiry = phase !== "regular"
+    ? ` The 12-session offer runs until ${PRIVATE_DEADLINE}.` +
+      (phase === "december2026" ? ` The 20- and 24-session offers end on ${DECEMBER_OFFER_DEADLINE_LABEL}.` : "")
     : "";
   return `Yog Jivan private online yoga packages cost ${totals}. Each one-to-one session lasts ${PRIVATE_PRICING.sessionMinutes} minutes.${expiry}`;
 }

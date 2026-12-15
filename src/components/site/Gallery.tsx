@@ -1,3 +1,4 @@
+import { practicePhoto, practiceThumb } from "@/lib/practice-media";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, X, ArrowRight } from "lucide-react";
@@ -258,7 +259,7 @@ export function Gallery() {
               onClick={(e) => e.stopPropagation()}
             >
               <img
-                src={activeCat.images[idx].src}
+                {...practicePhoto(activeCat.images[idx].src, "94vw")} decoding="async"
                 alt={activeCat.images[idx].alt}
                 className="max-h-[88vh] max-w-[94vw] rounded-[1.5rem] border border-border object-contain shadow-[var(--shadow-luxe)]"
               />
@@ -278,7 +279,7 @@ export function Gallery() {
                   onClick={() => setIdx(i)}
                   className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-md border transition-all ${i === idx ? "border-[color:var(--gold)] ring-1 ring-[color:var(--gold)]/40" : "border-border/60 opacity-60 hover:opacity-100"}`}
                 >
-                  <img src={im.src} alt={im.alt || `${activeCat.label} thumbnail`} className="h-full w-full object-cover" loading="lazy" />
+                  <img src={practiceThumb(im.src)} decoding="async" alt={im.alt || `${activeCat.label} thumbnail`} className="h-full w-full object-cover" loading="lazy" />
                 </button>
               ))}
             </div>
@@ -301,7 +302,7 @@ function CategoryCard({ category, index, onOpen }: { category: Category; index: 
     >
       <div className="relative aspect-[4/5] w-full overflow-hidden">
         <img
-          src={category.cover}
+          {...practicePhoto(category.cover, "(min-width: 1024px) 320px, 50vw")} decoding="async"
           alt={category.label}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-[1.05]"

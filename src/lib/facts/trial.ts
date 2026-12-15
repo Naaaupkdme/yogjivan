@@ -1,20 +1,11 @@
-// SOURCE OF TRUTH — Introductory trial offer.
-// One consistent wording. Never contradict this anywhere.
-
+// Introductory online group offer. Private demos are a separate enquiry.
 export const TRIAL = {
-  headline: "3 days free + one complimentary private session",
-  days: 3,
-  includesPrivateSession: true,
+  headline: "Try one live group class free",
+  days: 1,
+  includesPrivateSession: false,
   cardRequired: false,
   oncePerStudent: true,
-  summary:
-    "3 days of free live group access plus 1 complimentary private session. No card required. One introductory offer per new student.",
-  bullets: [
-    "3 days of free live group classes",
-    "1 complimentary private 1-on-1 session",
-    "No credit card required",
-    "A short 15-minute onboarding and practice-safety conversation before your first class",
-    "One introductory offer per new student",
-  ],
-  ctaLabel: "Start your free trial",
+  summary: "One free 60-minute group class on one day for new students. No card required.",
+  bullets: ["One live group class in English", "60 minutes with up to eight students", "No payment card required", "One trial per new student, subject to confirmation"],
+  ctaLabel: "Request my free trial",
 } as const;

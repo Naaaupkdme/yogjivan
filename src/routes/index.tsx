@@ -10,13 +10,25 @@ import { Leadership } from "@/components/site/Leadership";
 
 import { FAQS } from "@/lib/faqs";
 
-const TrustSection = lazy(() => import("@/components/site/TrustSection").then(m => ({ default: m.TrustSection })));
-const FounderStory = lazy(() => import("@/components/site/FounderStory").then(m => ({ default: m.FounderStory })));
-const Gallery = lazy(() => import("@/components/site/Gallery").then(m => ({ default: m.Gallery })));
-const VideoTestimonials = lazy(() => import("@/components/site/VideoTestimonials").then(m => ({ default: m.VideoTestimonials })));
-const Testimonials = lazy(() => import("@/components/site/Testimonials").then(m => ({ default: m.Testimonials })));
-const FAQ = lazy(() => import("@/components/site/FAQ").then(m => ({ default: m.FAQ })));
-const ContactSection = lazy(() => import("@/components/site/ContactSection").then(m => ({ default: m.ContactSection })));
+const TrustSection = lazy(() =>
+  import("@/components/site/TrustSection").then((m) => ({ default: m.TrustSection })),
+);
+const FounderStory = lazy(() =>
+  import("@/components/site/FounderStory").then((m) => ({ default: m.FounderStory })),
+);
+const Gallery = lazy(() =>
+  import("@/components/site/Gallery").then((m) => ({ default: m.Gallery })),
+);
+const VideoTestimonials = lazy(() =>
+  import("@/components/site/VideoTestimonials").then((m) => ({ default: m.VideoTestimonials })),
+);
+const Testimonials = lazy(() =>
+  import("@/components/site/Testimonials").then((m) => ({ default: m.Testimonials })),
+);
+const FAQ = lazy(() => import("@/components/site/FAQ").then((m) => ({ default: m.FAQ })));
+const ContactSection = lazy(() =>
+  import("@/components/site/ContactSection").then((m) => ({ default: m.ContactSection })),
+);
 
 const Skeleton = () => (
   <div className="section-skeleton py-16 flex items-center justify-center" aria-hidden>
@@ -30,7 +42,7 @@ const Lazy = ({ children }: { children: React.ReactNode }) => (
 
 const HOME_TITLE = "Live Online Yoga | Private & Group Classes | Yog Jivan";
 const HOME_DESC =
-  "Join live online yoga with a teacher who guides you in real time. Choose small-group, private, couples or family classes. Request a free private demo.";
+  "Try a free live online yoga class in a group of up to eight or request a private demo. Compare class times, one-to-one, couples and family yoga at Yog Jivan.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,10 +58,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:title", content: HOME_TITLE },
       { name: "twitter:description", content: HOME_DESC },
     ],
-    links: [
-      { rel: "canonical", href: "https://www.yogjivan.com/" },
-      ...hreflangLinks(PAIR_HOME),
-    ],
+    links: [{ rel: "canonical", href: "https://www.yogjivan.com/" }, ...hreflangLinks(PAIR_HOME)],
     scripts: [
       // WebSite, Organization, Person and LocalBusiness nodes are emitted once
       // sitewide from __root.tsx as a connected @id graph — no duplicates here.
@@ -76,15 +85,29 @@ function Index() {
       <PrimaryPaths />
       <LocalIntro />
 
-      <Lazy><TrustSection /></Lazy>
-      <Lazy><FounderStory /></Lazy>
+      <Lazy>
+        <TrustSection />
+      </Lazy>
+      <Lazy>
+        <FounderStory />
+      </Lazy>
       <Leadership />
       <DiscoverTopics />
-      <Lazy><Gallery /></Lazy>
-      <Lazy><VideoTestimonials /></Lazy>
-      <Lazy><Testimonials /></Lazy>
-      <Lazy><FAQ /></Lazy>
-      <Lazy><ContactSection /></Lazy>
+      <Lazy>
+        <Gallery />
+      </Lazy>
+      <Lazy>
+        <VideoTestimonials />
+      </Lazy>
+      <Lazy>
+        <Testimonials />
+      </Lazy>
+      <Lazy>
+        <FAQ />
+      </Lazy>
+      <Lazy>
+        <ContactSection />
+      </Lazy>
     </>
   );
 }

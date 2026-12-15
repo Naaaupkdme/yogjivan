@@ -1,4 +1,4 @@
-import { motion, useInView, useMotionValue, useTransform, animate } from "framer-motion";
+import { motion, useInView, useMotionValue, useTransform, animate, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Award, Globe2, Heart, Star, Trophy, Users2 } from "lucide-react";
 import { useLang } from "@/lib/language";
@@ -19,22 +19,22 @@ type Metric = {
   prefix?: string;
   label: string;
   decimals?: number;
-  /** Per-card luxury gradient (onyx base + gold accent). */
+  /** Per-card luxury gradient (ivory base + gold accent). */
   gradient: string;
 };
 
-const ONYX_GOLD = (angle: number, accent: string) =>
-  `radial-gradient(circle at ${accent}, rgba(212,175,55,0.22), transparent 50%), linear-gradient(${angle}deg, #0a0807 0%, #15110d 55%, #07060a 100%)`;
+const IVORY_GOLD = (angle: number, accent: string) =>
+  `radial-gradient(circle at ${accent}, rgba(212,175,55,0.22), transparent 50%), linear-gradient(${angle}deg, #fffef9 0%, #fff6e1 55%, #e5f1e6 100%)`;
 
 // Only confirmed, supportable metrics. Unsupported figures (95% retention,
 // self-reported average rating) removed — see src/lib/facts/trust.ts.
 const METRICS: Metric[] = [
-  { Icon: Heart, ...fromTrust(PUBLIC_TRUST.yearsTeaching), label: "Years Teaching", gradient: ONYX_GOLD(150, "28% 22%") },
-  { Icon: Users2, ...fromTrust(PUBLIC_TRUST.studentsTaught), label: "Students Guided", gradient: ONYX_GOLD(160, "72% 28%") },
-  { Icon: Globe2, ...fromTrust(PUBLIC_TRUST.countries), label: "Countries Reached", gradient: ONYX_GOLD(140, "50% 18%") },
-  { Icon: Star, value: PUBLIC_TRUST.maxGroupSize, label: "Max Students Per Live Class", gradient: ONYX_GOLD(170, "20% 70%") },
-  { Icon: Trophy, value: 2, label: "Studios In Vietnam", gradient: ONYX_GOLD(155, "50% 50%") },
-  { Icon: Award, value: 60, label: "Minutes Per Live Session", gradient: ONYX_GOLD(165, "78% 76%") },
+  { Icon: Heart, ...fromTrust(PUBLIC_TRUST.yearsTeaching), label: "Years Teaching", gradient: IVORY_GOLD(150, "28% 22%") },
+  { Icon: Users2, ...fromTrust(PUBLIC_TRUST.studentsTaught), label: "Students Guided", gradient: IVORY_GOLD(160, "72% 28%") },
+  { Icon: Globe2, ...fromTrust(PUBLIC_TRUST.countries), label: "Countries Reached", gradient: IVORY_GOLD(140, "50% 18%") },
+  { Icon: Star, value: PUBLIC_TRUST.maxGroupSize, label: "Max Students Per Live Class", gradient: IVORY_GOLD(170, "20% 70%") },
+  { Icon: Trophy, value: 2, label: "Studios In Vietnam", gradient: IVORY_GOLD(155, "50% 50%") },
+  { Icon: Award, value: 60, label: "Minutes Per Live Session", gradient: IVORY_GOLD(165, "78% 76%") },
 ];
 
 const PARTICLES = [
@@ -50,6 +50,7 @@ function CountUp({ value, decimals = 0, prefix = "", suffix = "" }: { value: num
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "40px" });
   // Start directly with the verified factual value to avoid displaying transient false numbers
+  const reduce = useReducedMotion();
   const mv = useMotionValue(value);
   const rounded = useTransform(mv, (v) => {
     const formatted = decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString("en-US");
@@ -57,7 +58,7 @@ function CountUp({ value, decimals = 0, prefix = "", suffix = "" }: { value: num
   });
 
   useEffect(() => {
-    if (!inView) return;
+    if (!inView || reduce) return;
     // Factual limits, durations and studio counts (value <= 60) stay immediately accurate
     if (value <= 60) return;
     // Cumulative metrics (e.g. 10,000+ students) perform a tight, non-misleading count-up
@@ -68,7 +69,7 @@ function CountUp({ value, decimals = 0, prefix = "", suffix = "" }: { value: num
       ease: [0.16, 1, 0.3, 1],
     });
     return () => controls.stop();
-  }, [inView, value, mv]);
+  }, [inView, value, mv, reduce]);
 
   return <motion.span ref={ref}>{rounded}</motion.span>;
 }

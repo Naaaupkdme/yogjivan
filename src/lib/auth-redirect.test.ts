@@ -169,4 +169,29 @@ describe("/auth route same-site redirect handling", () => {
       });
     });
   });
+
+  it("resets password visibility and content when switching to signup", () => {
+    const Page = AuthRoute.options.component as React.ComponentType;
+    searchSpy = vi.spyOn(AuthRoute as any, "useSearch").mockReturnValue({ next: "/" });
+    const { getByRole, getByLabelText } = render(React.createElement(Page));
+    const input = getByLabelText("Password") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "example-only" } });
+    fireEvent.click(getByRole("button", { name: "Show password" }));
+    expect(input.type).toBe("text");
+    fireEvent.click(getByRole("button", { name: /Need an account/ }));
+    expect(input.type).toBe("password");
+    expect(input.value).toBe("");
+  });
+
+  it("recovers after a connection failure without showing raw provider errors", async () => {
+    const Page = AuthRoute.options.component as React.ComponentType;
+    searchSpy = vi.spyOn(AuthRoute as any, "useSearch").mockReturnValue({ next: "/" });
+    signInWithPasswordMock.mockRejectedValueOnce(new Error("internal provider details"));
+    const { container, getByRole } = render(React.createElement(Page));
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(getByRole("alert").textContent).toContain("connection"));
+    expect(container.textContent).not.toContain("internal provider details");
+    expect(container.querySelector("button[type=submit]")?.hasAttribute("disabled")).toBe(false);
+    expect(assignMock).not.toHaveBeenCalled();
+  });
 });
