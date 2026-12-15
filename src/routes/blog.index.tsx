@@ -1,10 +1,9 @@
-import { VI_BLOG_SLUGS } from "@/lib/locale-routes";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/site/PageHero";
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import { matchesJournal } from "@/lib/journal-search";
-import { BLOG_POSTS, postsByDate } from "@/lib/blog-posts";
+import { BLOG_POSTS, postsByDate, readingTime, isVietnamesePost } from "@/lib/blog-posts";
 import { breadcrumbSchema } from "@/lib/schema";
 
 export const Route = createFileRoute("/blog/")({
@@ -33,9 +32,11 @@ function BlogIndex() {
   const [language, setLanguage] = useState("all");
   const categories = useMemo(() => {
     const set = new Set<string>();
-    BLOG_POSTS.forEach((p) => set.add(p.cat));
+    BLOG_POSTS.forEach((p) => {
+      if (language === "all" || (isVietnamesePost(p) ? "vi" : "en") === language) set.add(p.cat);
+    });
     return ["All", ...Array.from(set)];
-  }, []);
+  }, [language]);
 
   const [active, setActive] = useState<string>("All");
   const [query, setQuery] = useState("");
@@ -48,7 +49,7 @@ function BlogIndex() {
     return sorted.filter((p) => {
       const catOk = active === "All" || p.cat === active;
       const qOk = matchesJournal(p, q);
-      const locale = VI_BLOG_SLUGS.some((slug) => slug === p.slug) ? "vi" : "en";
+      const locale = isVietnamesePost(p) ? "vi" : "en";
       return catOk && qOk && (language === "all" || locale === language);
     });
   }, [sorted, active, query, language]);
@@ -90,7 +91,7 @@ function BlogIndex() {
         <div className="mx-auto grid max-w-5xl gap-3 md:grid-cols-[2fr_1fr_1fr]">
           <label className="text-sm font-semibold">Search the journal
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-              placeholder="Try camera setup or desk yoga" className="mt-1 block min-h-12 w-full rounded-xl border border-border bg-card px-3 text-base" />
+              placeholder="Try London, camera setup or shift work" className="mt-1 block min-h-12 w-full rounded-xl border border-border bg-card px-3 text-base" />
           </label>
           <label className="min-w-0 text-sm font-semibold">Topic
             <select value={active} onChange={(e) => setActive(e.target.value)}
@@ -99,7 +100,7 @@ function BlogIndex() {
             </select>
           </label>
           <label className="text-sm font-semibold">Language
-            <select value={language} onChange={(e) => setLanguage(e.target.value)}
+            <select value={language} onChange={(e) => { setLanguage(e.target.value); setActive("All"); }}
               className="mt-1 block min-h-12 w-full rounded-xl border border-border bg-card px-3 text-base">
               <option value="all">All languages</option>
               <option value="en">English</option>
@@ -128,7 +129,7 @@ function BlogIndex() {
               <div className="flex flex-wrap items-center gap-3 text-[0.6rem] uppercase tracking-[0.28em]">
                 <span className="rounded-full border border-[color:var(--gold)]/40 px-3 py-1 text-[color:var(--gold)]">Latest article</span>
                 <span className="text-[color:var(--gold)]/80">{featured.cat}</span>
-                <span className="text-muted-foreground">· {featured.read}</span>
+                <span className="text-muted-foreground">· {readingTime(featured)}</span>
               </div>
               <h2 className="mt-5 font-display leading-[1.15]" style={{ fontSize: "clamp(1.6rem, 3.4vw, 2.6rem)" }}>
                 {featured.title}
@@ -158,7 +159,7 @@ function BlogIndex() {
               {rest.map((p, i) => (
                 <motion.article
                   key={p.slug}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={false}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-50px" }}
                   transition={{ duration: 0.5, delay: (i % 3) * 0.06 }}
@@ -168,14 +169,14 @@ function BlogIndex() {
                     params={{ slug: p.slug }}
                     className="group block h-full overflow-hidden rounded-2xl border border-white/8 bg-card p-7 transition-all hover:-translate-y-1 hover:border-[color:var(--gold)]/40"
                   >
-                    <div className="flex items-center justify-between text-[0.6rem] uppercase tracking-[0.22em]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium tracking-wide">
                       <span className="text-[color:var(--gold)]">{p.cat}</span>
-                      <span className="text-muted-foreground">{p.read}</span>
+                      <span className="text-muted-foreground">{readingTime(p)}</span>
                     </div>
                     <h3 className="mt-5 font-display text-xl leading-tight">{p.title}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.excerpt}</p>
                     <div className="mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--gold)]">
-                      Read article →
+                      {isVietnamesePost(p) ? "Đọc bài viết" : "Read article"} →
                     </div>
                   </Link>
                 </motion.article>

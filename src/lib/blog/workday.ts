@@ -74,6 +74,7 @@ export const WORKDAY_POSTS: BlogPost[] = [
         text: "Use the [city timetable](/online-yoga-classes#schedule). In January a Friday 19:30 class in London is Saturday at 06:30 in Melbourne. Travel or a clock change can move your practice to another day. Check the next set of dates before renewing.",
       },
       { type: "h2", text: "What if my shifts keep changing?" },
+      { type: "p", text: "Try the [two-week rota example](/blog/online-yoga-for-shift-workers) to see how a late finish affects your choice." },
       {
         type: "p",
         text: "Suggest a time in your city and choose all the days you could attend. A request helps us plan future groups. For individual scheduling, share two windows when you [request a private demo](/private-online-yoga#private-enquiry).",
