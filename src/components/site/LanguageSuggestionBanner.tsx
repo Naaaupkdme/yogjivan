@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { LANG_STORAGE_KEY, languageSwitchTarget, viCounterpart } from "@/lib/locale-routes";
-import { Globe, X } from "lucide-react";
+import { X } from "lucide-react";
 
 function getCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
@@ -10,13 +10,12 @@ function getCookie(name: string): string | null {
 }
 
 export function LanguageSuggestionBanner() {
-  const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [suggestionTarget, setSuggestionTarget] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    setSuggestionTarget(null);
 
     try {
       // 1. Saved manual choice always wins
@@ -42,15 +41,19 @@ export function LanguageSuggestionBanner() {
       if (prefersVi || edgeCountry === "VN") {
         setSuggestionTarget(counterpart);
       }
-    } catch {}
+    } catch {
+      // Storage is optional. The page and language controls stay usable without it.
+    }
   }, [pathname]);
 
-  if (!suggestionTarget || dismissed) return null;
+  if (!suggestionTarget || suggestionTarget !== viCounterpart(pathname) || dismissed) return null;
 
   const handleSwitchToVi = () => {
     try {
       localStorage.setItem(LANG_STORAGE_KEY, "VI");
-    } catch {}
+    } catch {
+      // Storage is optional. The page and language controls stay usable without it.
+    }
     setDismissed(true);
     const target = languageSwitchTarget(pathname, window.location.search, window.location.hash);
     window.location.href = target.vi;
@@ -59,59 +62,49 @@ export function LanguageSuggestionBanner() {
   const handleKeepEn = () => {
     try {
       localStorage.setItem(LANG_STORAGE_KEY, "EN");
-    } catch {}
+    } catch {
+      // Storage is optional. The page and language controls stay usable without it.
+    }
     setDismissed(true);
   };
 
   const handleClose = () => {
     try {
       sessionStorage.setItem("yj_lang_suggest_dismissed", "1");
-    } catch {}
+    } catch {
+      // Storage is optional. The page and language controls stay usable without it.
+    }
     setDismissed(true);
   };
 
+  // The root mounts this after the footer. Allocate a real row below the fixed
+  // header, so the suggestion scrolls away with the page, even on deep links.
   return (
     <aside
-      aria-label="Language suggestion"
-      className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-lg rounded-2xl border border-[color:var(--gold)]/40 bg-[color:var(--onyx)]/95 p-4 shadow-2xl backdrop-blur-md md:bottom-6 md:left-6 md:right-auto"
+      lang="vi"
+      aria-label="Ngôn ngữ"
+      data-language-choice=""
+      className="absolute inset-x-0 top-[var(--hdr-h,70px)] flex h-11 items-center justify-center gap-2 border-b border-border bg-card px-2 text-sm text-foreground"
     >
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 rounded-full bg-[color:var(--gold)]/15 p-2 text-[color:var(--gold)]">
-          <Globe className="h-4 w-4" />
-        </div>
-        <div className="flex-1 pr-6">
-          <p className="text-sm font-medium text-foreground">
-            Bạn muốn xem trang này bằng tiếng Việt?
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Yog Jivan cung cấp bản dịch tiếng Việt đầy đủ cho dịch vụ này.
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSwitchToVi}
-              className="rounded-lg bg-[color:var(--gold)] px-3 py-1.5 text-xs font-semibold text-background transition-opacity hover:opacity-90"
-            >
-              Xem tiếng Việt
-            </button>
-            <button
-              type="button"
-              onClick={handleKeepEn}
-              className="rounded-lg border border-border/60 bg-muted/20 px-3 py-1.5 text-xs font-medium text-foreground/85 transition-colors hover:bg-muted/40"
-            >
-              Giữ tiếng Anh
-            </button>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={handleClose}
-          aria-label="Đóng gợi ý ngôn ngữ"
-          className="absolute right-3 top-3 text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
+      <style>{`main:has(~ [data-language-choice]) { padding-top: 44px; }`}</style>
+      <button
+        type="button"
+        onClick={handleSwitchToVi}
+        className="h-full px-2 font-semibold underline underline-offset-4"
+      >
+        Xem tiếng Việt
+      </button>
+      <button type="button" onClick={handleKeepEn} className="h-full px-2">
+        Giữ tiếng Anh
+      </button>
+      <button
+        type="button"
+        onClick={handleClose}
+        aria-label="Đóng gợi ý ngôn ngữ"
+        className="grid h-full w-11 place-items-center"
+      >
+        <X className="h-4 w-4" />
+      </button>
     </aside>
   );
 }

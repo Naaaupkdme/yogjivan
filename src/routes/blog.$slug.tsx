@@ -1,3 +1,4 @@
+import { formatJournalDate } from "@/lib/blog-posts";
 import type { ReactNode } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/blog/$slug")({
       return { meta: [{ title: "Article not found — Yog Jivan" }, { name: "robots", content: "noindex" }] };
     }
     const { post } = loaderData;
-    const isVi = VI_BLOG_SLUGS.includes(post.slug as any);
+    const isVi = VI_BLOG_SLUGS.some((slug) => slug === post.slug);
     const url = `${SITE}/blog/${params.slug}`;
     const raw = post.metaDescription ?? post.excerpt;
     const desc = raw.length > 158 ? raw.slice(0, 155) + "…" : raw;
@@ -82,13 +83,6 @@ export const Route = createFileRoute("/blog/$slug")({
   ),
 });
 
-function fmt(d: string, isVi?: boolean) {
-  if (isVi) {
-    return new Date(d).toLocaleDateString("vi-VN", { year: "numeric", month: "long", day: "numeric" });
-  }
-  return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-}
-
 function renderInlineText(text: string): ReactNode {
   const regex = /\[([^\]]+)\]\(([^)]+)\)/g;
   const parts: (string | ReactNode)[] = [];
@@ -118,6 +112,12 @@ function renderInlineText(text: string): ReactNode {
         </a>
       );
     } else {
+      // Keep timetable queries intact. A document navigation reads the chosen slot on mount.
+      if (pathPart.startsWith("/online-yoga-classes?")) {
+        parts.push(<a key={match.index} href={to} className="font-semibold underline underline-offset-4">{label}</a>);
+        lastIndex = regex.lastIndex;
+        continue;
+      }
       const blogMatch = pathPart.match(/^\/blog\/([^/]+)$/);
       if (blogMatch) {
         parts.push(
@@ -135,7 +135,7 @@ function renderInlineText(text: string): ReactNode {
         parts.push(
           <Link
             key={match.index}
-            to={pathPart as any}
+            to={pathPart}
             hash={hashPart}
             className="text-[color:var(--gold)] hover:underline"
           >
@@ -154,7 +154,7 @@ function renderInlineText(text: string): ReactNode {
 
 function BlogArticle() {
   const { post } = Route.useLoaderData() as { post: BlogPost };
-  const isVi = VI_BLOG_SLUGS.includes(post.slug as any);
+  const isVi = VI_BLOG_SLUGS.some((slug) => slug === post.slug);
   const related = relatedPosts(post, 3);
   const cta = post.cta;
 
@@ -168,9 +168,9 @@ function BlogArticle() {
         <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.6rem] uppercase tracking-[0.24em]">
           <span className="text-[color:var(--gold)]">{post.cat}</span>
           <span className="text-muted-foreground">{post.read} {isVi ? "phút đọc" : "read"}</span>
-          <span className="text-muted-foreground">{isVi ? "Xuất bản" : "Published"} {fmt(post.date, isVi)}</span>
+          <span className="text-muted-foreground">{isVi ? "Xuất bản" : "Published"} <time dateTime={post.date}>{formatJournalDate(post.date, isVi)}</time></span>
           {post.updated && post.updated !== post.date && (
-            <span className="text-muted-foreground">{isVi ? "Cập nhật" : "Updated"} {fmt(post.updated, isVi)}</span>
+            <span className="text-muted-foreground">{isVi ? "Cập nhật" : "Updated"} <time dateTime={post.updated}>{formatJournalDate(post.updated, isVi)}</time></span>
           )}
         </div>
 
@@ -237,10 +237,11 @@ function BlogArticle() {
                         {renderInlineText(row[0])}
                       </div>
                       <p className="text-sm text-foreground/85 leading-relaxed">
+                        {block.headers[1] && <span className="mr-1.5 font-semibold">{block.headers[1]}:</span>}
                         {renderInlineText(row[1])}
                       </p>
                       {row[2] && (
-                        <div className="pt-2 border-t border-white/10 text-xs font-medium">
+                        <div className="pt-2 border-t border-white/10 text-sm font-medium">
                           <span className="text-muted-foreground mr-1.5">{block.headers[2] || "Where to go next"}:</span>
                           {renderInlineText(row[2])}
                         </div>

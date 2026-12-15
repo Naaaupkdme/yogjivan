@@ -13,6 +13,21 @@ export type { BlogPost, BlogFaq, BlogBlock, BlogCluster, BlogCta } from "@/lib/b
 
 export const BLOG_POSTS: BlogPost[] = [...WORKDAY_POSTS, ...BOOKING_GUIDES, ...BUYER_POSTS, ...PRIVATE_POSTS, ...GROWTH_POSTS, ...LEGACY_POSTS];
 
+// Article dates are editorial calendar dates, independent of the reader's clock.
+const journalDates = (["en-US", "vi-VN"] as const).map(
+  (locale) =>
+    new Intl.DateTimeFormat(locale, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "UTC",
+    }),
+);
+
+export function formatJournalDate(date: string, vietnamese = false) {
+  return journalDates[vietnamese ? 1 : 0].format(new Date(date));
+}
+
 export function getPostBySlug(slug: string): BlogPost | undefined {
   return BLOG_POSTS.find((p) => p.slug === slug);
 }

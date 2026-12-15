@@ -184,7 +184,6 @@ export function PrivateYogaEnquiryForm({
 }: PrivateYogaEnquiryFormProps = {}) {
   const formRef = useRef<HTMLFormElement>(null);
   const extrasRef = useRef<HTMLDetailsElement>(null);
-  const suppressFocusTrackRef = useRef(false);
   const [form, setForm] = useState<FormState>(() => ({
     ...empty,
     plan: selectedPlan || "",
@@ -241,12 +240,7 @@ export function PrivateYogaEnquiryForm({
             `[id="${targetName}"], [name="${targetName}"]`,
           );
           if (el) {
-            suppressFocusTrackRef.current = true;
-            try {
-              el.focus({ preventScroll: true });
-            } finally {
-              suppressFocusTrackRef.current = false;
-            }
+            el.focus({ preventScroll: true });
             if (typeof el.scrollIntoView === "function") {
               el.scrollIntoView({ behavior: "instant", block: "center" });
             }
@@ -378,12 +372,12 @@ export function PrivateYogaEnquiryForm({
     <form
       ref={formRef}
       onSubmit={onSubmit}
-      onFocusCapture={() => {
-        if (suppressFocusTrackRef.current) {
-          suppressFocusTrackRef.current = false;
-          return;
+      onChangeCapture={(event) => {
+        const field = event.target;
+        if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement ||
+             field instanceof HTMLTextAreaElement) && /^(pv|qe)-/.test(field.name)) {
+          trackFormStart(FORM_ID);
         }
-        trackFormStart(FORM_ID);
       }}
       data-cta-location="private_yoga_form"
       className="glass-luxe scroll-mb-24 rounded-[1.5rem] p-6 sm:p-8"

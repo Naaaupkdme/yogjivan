@@ -1,14 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  defaultSlot,
+  readSelection,
+  scheduleHref,
+  workingSlots,
+  workRank,
+  type ScheduleSelection,
+} from "@/lib/group-selection";
 import { ONLINE_PLANS, groupDescription, type Plan } from "@/lib/facts/pricing";
 import {
   calendar,
   cities,
   days,
   slots,
-  recommended,
   slotEnd,
   tracks,
-  type Slot,
   validChoice,
   type GroupChoice,
 } from "@/lib/facts/group-schedule";
@@ -154,22 +161,13 @@ const markets = [
   ["United Arab Emirates, Qatar & Saudi Arabia", ["Dubai", "Abu Dhabi", "Doha", "Riyadh"]],
   ["India & Vietnam", ["Delhi", "Bengaluru", "Mumbai", "Hanoi"]],
 ] as [string, string[]][];
-const workTimes = Object.fromEntries(
-  [...new Set(Object.values(cities))].map((zone) => [
-    zone,
-    slots
-      .map((id) => ({ id, time: calendar(id, ONLINE_PLANS[1], zone).time }))
-      .filter(({ time: t }) => (t >= "06:00" && t <= "08:00") || (t >= "17:00" && t <= "20:30"))
-      .sort((a, b) => a.time.localeCompare(b.time)),
-  ]),
-);
 export function GroupSchedule() {
-  const [city, setCity] = useState("Toronto");
+  const navigate = useNavigate();
+  const search = useRouterState({ select: (s) => s.location.searchStr });
+  const [localZone, setLocalZone] = useState("UTC");
   const [other, setOther] = useState("");
   const [zone, setZone] = useState("UTC");
   const [zones, setZones] = useState(["UTC"]);
-  const [plan, setPlan] = useState<Plan>(ONLINE_PLANS[1]);
-  const [slot, setSlot] = useState<GroupChoice["group_slot"]>("A");
   const [time, setTime] = useState("");
   const [wanted, setWanted] = useState<string[]>([]);
   const [interest, setInterest] = useState<GroupChoice["group_interest"]>();
@@ -180,23 +178,19 @@ export function GroupSchedule() {
     useOfferClock(slotEnd("D")),
   );
   const open = slots.filter((id) => slotEnd(id) > now);
+  // The URL is the only source of public selection state, including back/forward.
+  const { city, plan, slot } = readSelection(search, localZone, open);
   const chosenZone = cities[city] || zone;
   const name = city || other.trim();
   const table = open.map((id) => ({ id, ...calendar(id, plan, chosenZone) }));
   const choice = table.find((x) => x.id === slot);
   // Rank by the displayed local time. Preserve explicitly linked choices.
-  const rank = (time: string) => {
-    const mins = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-    if (mins >= 360 && mins <= 480) return 0;
-    if (mins >= 1020 && mins <= 1230) return 1;
-    return 2;
-  };
   const sorted = [...table].sort(
-    (a, b) => rank(a.time) - rank(b.time) || a.time.localeCompare(b.time),
+    (a, b) => workRank(a.time) - workRank(b.time) || a.time.localeCompare(b.time),
   );
-  const primary = sorted.filter((r) => rank(r.time) < 2 || r.id === slot);
+  const primary = sorted.filter((r) => workRank(r.time) < 2 || r.id === slot);
   const [more, setMore] = useState(false);
-  const showAll = more || primary.length === 0 || primary.length === sorted.length;
+  const showAll = more || primary.length === sorted.length;
   const visible = showAll ? sorted : primary;
   const request: GroupChoice = {
     group_cycle: choice ? "2027-01" : "future",
@@ -220,34 +214,29 @@ export function GroupSchedule() {
       ) || Object.values(cities);
     setZones([...new Set(["UTC", local, ...values])]);
     setZone(local);
-    const params = new URLSearchParams(location.search);
-    const key = params.get("city") || "";
-    const target = Object.hasOwn(cities, key)
-      ? key
-      : Object.keys(cities).find((c) => cities[c] === local) || "Toronto";
-    setCity(target);
-    const batch = params.get("batch");
-    const match = slots.find((id) => id === batch);
-    setSlot(
-      batch === "custom"
-        ? "custom"
-        : (match ??
-            (batch === "E" ? "D" : (workTimes[cities[target]][0]?.id ?? recommended(target)[0])) ??
-            "A"),
-    );
-    setPlan(ONLINE_PLANS.find((p) => p.id === params.get("plan")) ?? ONLINE_PLANS[1]);
+    setLocalZone(local);
   }, []);
-  function changeCity(v: string) {
-    setCity(v);
+  useEffect(() => {
     setMore(false);
-    setSlot(
-      workTimes[cities[v]]?.find((x) => open.includes(x.id))?.id ??
-        recommended(v).find((id) => open.includes(id)) ??
-        open[0] ??
-        "custom",
-    );
     setTime("");
     setWanted([]);
+  }, [city]);
+
+  function select(next: Partial<ScheduleSelection>, jump = false) {
+    const hash = jump ? "#schedule" : window.location.hash;
+    const href = scheduleHref({ city, plan, slot, ...next }, window.location.search, hash);
+    void navigate({ href, resetScroll: false, hashScrollIntoView: false });
+    if (jump) document.getElementById("schedule")?.scrollIntoView({ block: "start" });
+  }
+
+  function followCity(
+    e: MouseEvent<HTMLAnchorElement>,
+    place: string,
+    batch: ScheduleSelection["slot"],
+  ) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    select({ city: place, slot: batch }, true);
   }
   return (
     <section
@@ -266,7 +255,7 @@ export function GroupSchedule() {
             Practise two or four days a week. Gold and Platinum savings are based on the same number
             of Silver classes.
           </p>
-          <GroupPlans selected={plan} onSelect={setPlan} />
+          <GroupPlans selected={plan} onSelect={(plan) => select({ plan })} />
           <div id="plan-summary" className="yj-tier-panel mt-4 p-4 sm:p-5">
             <div role="status" aria-atomic="true">
               <h3 className={"font-semibold text-lg " + accent}>
@@ -296,7 +285,13 @@ export function GroupSchedule() {
         <div id="schedule" className="mt-8 scroll-mt-24 border-t border-white/15 pt-6">
           <h2 className={h}>Choose your local time</h2>
           <div className="grid items-center gap-3 sm:grid-cols-2">
-            <GroupCityPicker city={city} onChange={changeCity} />
+            <GroupCityPicker
+              city={city}
+              onChange={(nextCity) => {
+                if (nextCity !== city)
+                  select({ city: nextCity, slot: defaultSlot(nextCity, open) });
+              }}
+            />
             <p className={muted}>
               Search by city or country. Dates and times below are local to your selection.
             </p>
@@ -338,12 +333,12 @@ export function GroupSchedule() {
                 type="button"
                 aria-pressed={choice?.id === row.id}
                 className={card + " flex flex-col items-stretch max-sm:p-2"}
-                onClick={() => setSlot(row.id)}
+                onClick={() => select({ slot: row.id })}
               >
                 <span className={"block text-sm font-medium " + accent}>
-                  {rank(row.time) === 0
+                  {workRank(row.time) === 0
                     ? "Before work"
-                    : rank(row.time) === 1
+                    : workRank(row.time) === 1
                       ? "After work"
                       : Number(row.time.slice(0, 2)) < 5
                         ? "Overnight"
@@ -365,7 +360,7 @@ export function GroupSchedule() {
               </button>
             ))}
           </div>
-          {primary.length > 0 && primary.length < sorted.length && (
+          {primary.length < sorted.length && (
             <button
               type="button"
               aria-expanded={more}
@@ -375,18 +370,25 @@ export function GroupSchedule() {
               {more ? "Show fewer times" : "See all " + sorted.length + " times"}
             </button>
           )}
-          {open.length > 0 && (
+          {open.length > 0 && choice && (
             <button
               type="button"
               className={"mt-2 py-3 underline underline-offset-4 " + accent}
-              onClick={() => setSlot("custom")}
-              aria-pressed={!choice}
+              onClick={() => select({ slot: "custom" })}
             >
               Suggest another time
             </button>
           )}
           {!choice && (
             <div className="my-3 rounded-xl bg-card p-4">
+              <h3 className="font-semibold">Time preference only</h3>
+              <p className={"mb-3 " + muted}>
+                {open.length && city && !primary.length
+                  ? "There are no before- or after-work starts in this city. "
+                  : ""}
+                Tell us when you would like to practise. We’ll contact you if a group opens. This
+                does not reserve a place.
+              </p>
               <label className="block max-w-xs">
                 Preferred time in {label}
                 <input
@@ -424,9 +426,6 @@ export function GroupSchedule() {
                   </button>
                 </div>
               </fieldset>
-              <p className={"mt-3 " + muted}>
-                We’ll check demand for this time and contact you if a group opens.
-              </p>
               {!valid && (
                 <p className="yj-accent mt-2 text-sm" role="status">
                   Choose your preferred time and at least one day. Check your city and time zone.
@@ -552,11 +551,13 @@ export function GroupSchedule() {
           <h2 className={h}>{choice ? "Try a live class" : "Request a different time"}</h2>
           <p className="yj-tier-panel mb-3 p-4">
             {plan.label} · {plan.classes} classes · {cost(plan)} · {label} ·{" "}
-            {choice ? "Batch " + choice.id : "Requested"} · {request.group_days}{" "}
-            {request.group_time}
+            {choice ? "Batch " + choice.id : "Time preference"} ·{" "}
+            {request.group_days || "Choose days"} {request.group_time || "Choose a time"}
           </p>
           <p className={"mb-4 " + muted}>
-            We’ll check the seat and confirm your first class on WhatsApp. Your request is free.{" "}
+            {choice
+              ? "We’ll check the seat and confirm your first class on WhatsApp. Your request is free."
+              : "This is a time preference. We’ll message you on WhatsApp if a group becomes available."}{" "}
             <a href="#pricing" className="underline">
               Change plan
             </a>{" "}
@@ -618,27 +619,21 @@ export function GroupSchedule() {
                     <div key={place}>
                       <strong>{place}</strong>
                       <span>
-                        {workTimes[cities[place]].map((item) => (
+                        {workingSlots(place).map((item) => (
                           <a
                             key={item.id}
-                            href="#schedule"
-                            onClick={() => {
-                              changeCity(place);
-                              setSlot(item.id);
-                            }}
-                            aria-label={place + " " + item.time + " Batch " + item.id}
+                            href={scheduleHref({ city: place, slot: item.id, plan })}
+                            onClick={(e) => followCity(e, place, item.id)}
+                            aria-label={item.time + " in " + place + ", Batch " + item.id}
                           >
                             {item.time}
                           </a>
                         ))}
-                        {workTimes[cities[place]].length < 2 && (
+                        {workingSlots(place).length < 2 && (
                           <a
-                            href="#schedule"
-                            onClick={() => {
-                              changeCity(place);
-                              setSlot("custom");
-                            }}
-                            aria-label={"Suggest a time in " + place}
+                            href={scheduleHref({ city: place, slot: "custom", plan })}
+                            onClick={(e) => followCity(e, place, "custom")}
+                            aria-label={"Suggest time in " + place}
                           >
                             Suggest time
                           </a>

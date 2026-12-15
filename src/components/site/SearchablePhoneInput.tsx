@@ -37,6 +37,7 @@ export function SearchablePhoneInput({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
   // The caller may resolve the visitor's market after mount (URL ?market= or
@@ -66,9 +67,6 @@ export function SearchablePhoneInput({
     onChange(next);
   }
 
-
-
-
   const parsed = useMemo(() => defaultCountries.map(parseCountry), []);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -87,12 +85,16 @@ export function SearchablePhoneInput({
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
-    setTimeout(() => searchRef.current?.focus(), 20);
+    const timer = window.setTimeout(() => searchRef.current?.focus(), 20);
     return () => {
+      window.clearTimeout(timer);
       document.removeEventListener("mousedown", onDoc);
       document.removeEventListener("keydown", onKey);
     };
@@ -103,8 +105,9 @@ export function SearchablePhoneInput({
       <div className="flex items-stretch rounded-[1rem] border border-white/10 bg-white/[0.04] transition-colors focus-within:border-[color:var(--gold)]/60">
         <button
           type="button"
+          ref={triggerRef}
           onClick={() => setOpen((v) => !v)}
-          aria-label={`+${country.dialCode}, ${vi ? "chọn quốc gia" : "select country"}`}
+          aria-label={`${country.iso2.toUpperCase()} +${country.dialCode}, ${vi ? "chọn quốc gia" : "select country"}`}
           aria-haspopup="listbox"
           aria-expanded={open}
           className="flex items-center gap-2 rounded-l-[1rem] border-r border-white/10 px-3 py-3 text-sm hover:bg-white/[0.03]"
@@ -137,11 +140,25 @@ export function SearchablePhoneInput({
               ref={searchRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(event) => {
+                // Never submit a booking form from the country search field.
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                const match = filtered[0];
+                if (filtered.length === 1 && match) {
+                  selectCountry(match.iso2 as CountryIso2, match.dialCode);
+                  setOpen(false);
+                  setQuery("");
+                } else {
+                  wrapRef.current?.querySelector<HTMLButtonElement>('button[role="option"]')?.focus();
+                }
+              }}
+              aria-label={vi ? "Tìm quốc gia hoặc mã vùng" : "Search country or code"}
               placeholder={vi ? "Tìm quốc gia hoặc mã vùng…" : "Search country or code…"}
               className="min-w-0 flex-1 bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
             />
           </div>
-          <ul role="listbox" className="max-h-56 overflow-y-auto py-1">
+          <ul role="listbox" aria-label={vi ? "Quốc gia" : "Countries"} className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 && (
               <li className="px-3 py-3 text-xs text-muted-foreground">{vi ? "Không tìm thấy" : "No matches"}</li>
             )}

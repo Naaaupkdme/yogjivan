@@ -102,7 +102,7 @@ export function MobileStickyCTA() {
             target="_blank"
             rel="noopener noreferrer"
             data-cta-location="mobile_sticky_zalo"
-            aria-label="Nhắn tin cho đội ngũ Yog Jivan qua Zalo"
+            aria-label="Nhắn Zalo cho đội ngũ Yog Jivan"
             className={BTN}
           >
             <ZaloIcon className="h-3.5 w-3.5 shrink-0" /> {VI_LABELS.chat}
@@ -151,7 +151,7 @@ export function MobileStickyCTA() {
               }
             }}
             data-cta-location="mobile_page_enquiry"
-            aria-label={`Go to ${PAGE_PRIMARY_CTA[clean].label} section`}
+            aria-controls={PAGE_PRIMARY_CTA[clean].targetId}
             className={BTN}
           >
             <ArrowDown className="h-3.5 w-3.5 shrink-0" /> {PAGE_PRIMARY_CTA[clean].label}
@@ -161,9 +161,6 @@ export function MobileStickyCTA() {
             to={isHome ? PRIVATE_ROUTE : "/contact"}
             hash={isHome ? "private-enquiry" : "consultation"}
             data-cta-location={isHome ? "home_mobile_private_demo" : "mobile_consultation"}
-            aria-label={
-              isHome ? "Request a free private yoga demo" : "Book a free trial yoga session"
-            }
             className={BTN}
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{" "}

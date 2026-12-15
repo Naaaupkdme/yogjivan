@@ -7,7 +7,7 @@ import { HeroOfferStrip } from "@/components/site/HeroOfferStrip";
 import { PageHero } from "@/components/site/PageHero";
 import { FurtherReading } from "@/components/site/FurtherReading";
 import { PrivateYogaEnquiryForm } from "@/components/site/PrivateYogaEnquiryForm";
-import { EnquiryButton } from "@/components/site/EnquiryScroll";
+import type { MouseEvent } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -561,15 +561,33 @@ function PrivateYogaPage() {
     privatePackagesFor(pricingPhase)[0]?.totalUSD ?? PRIVATE_PRICING.packages[0].totalUSD,
   );
 
+  // Focus the section, not a hidden field or a text input. On mobile the
+  // keyboard should stay closed until the visitor chooses to start typing.
+  function focusEnquiry() {
+    const section = document.getElementById("private-enquiry");
+    if (!section) return;
+    if (window.location.hash !== "#private-enquiry") {
+      window.history.replaceState(window.history.state, "", "#private-enquiry");
+    }
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  }
+
   function handleSelectPlan(plan: string) {
     setRequestIntent("package");
     setSelectedPlan(plan);
-    const el = document.getElementById("private-enquiry");
-    if (el) {
-      el.scrollIntoView({ behavior: scrollBehavior() });
-      const planSelect = document.getElementById("pv-plan") as HTMLSelectElement | null;
-      planSelect?.focus();
+    focusEnquiry();
+  }
+
+  function jumpToEnquiry(event: MouseEvent<HTMLAnchorElement>, demo = false) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0)
+      return;
+    event.preventDefault();
+    if (demo) {
+      setRequestIntent("demo");
+      setSelectedPlan("");
     }
+    focusEnquiry();
   }
 
   return (
@@ -587,36 +605,13 @@ function PrivateYogaPage() {
         <div className="flex flex-wrap items-center gap-4">
           <a
             href="#private-enquiry"
-            onClick={(e) => {
-              setRequestIntent("demo");
-              setSelectedPlan("");
-              const el = document.getElementById("private-enquiry");
-              if (el) {
-                e.preventDefault();
-                el.scrollIntoView({ behavior: scrollBehavior() });
-                window.history.pushState(null, "", "#private-enquiry");
-                const nameInput = document.getElementById("pv-name") as HTMLInputElement | null;
-                nameInput?.focus({ preventScroll: true });
-              }
-            }}
+            onClick={(event) => jumpToEnquiry(event, true)}
             data-cta-location="private_yoga_hero"
             className="btn-gold"
           >
             Request a free 60-minute demo
           </a>
-          <a
-            href="#private-plans"
-            onClick={(e) => {
-              const el = document.getElementById("private-plans");
-              if (el) {
-                e.preventDefault();
-                el.scrollIntoView({ behavior: scrollBehavior() });
-                window.history.pushState(null, "", "#private-plans");
-              }
-            }}
-            data-cta-location="private_yoga_hero"
-            className="btn-ghost-gold"
-          >
+          <a href="#private-plans" data-cta-location="private_yoga_hero" className="btn-ghost-gold">
             Compare private yoga packages
           </a>
           <a
@@ -627,6 +622,12 @@ function PrivateYogaPage() {
             className="text-sm text-[color:var(--gold)] hover:underline inline-flex items-center gap-1"
           >
             Check times on WhatsApp →
+          </a>
+          <a
+            href="#meet-your-teacher"
+            className="text-sm font-semibold underline underline-offset-4"
+          >
+            Meet your teachers
           </a>
         </div>
         <div className="mt-5">
@@ -652,7 +653,11 @@ function PrivateYogaPage() {
       </PageHero>
 
       {/* 2 — COMPARE PRIVATE YOGA PLANS */}
-      <section id="private-plans" className="section-pad-sm relative isolate scroll-mt-24">
+      <section
+        id="private-plans"
+        tabIndex={-1}
+        className="section-pad-sm relative isolate scroll-mt-24"
+      >
         <div className="container-luxe">
           <p className="eyebrow">
             <span className="h-px w-10 bg-[color:var(--gold)]" />
@@ -690,19 +695,15 @@ function PrivateYogaPage() {
                   Free 60-minute private yoga demo
                 </h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Request received is not a confirmed booking. The Yog Jivan team confirms your time
-                  directly.
+                  We’ll confirm a time with you on WhatsApp. No payment required.
                 </p>
               </div>
               <a
                 href="#private-enquiry"
-                onClick={() => {
-                  setRequestIntent("demo");
-                  setSelectedPlan("");
-                }}
+                onClick={(event) => jumpToEnquiry(event, true)}
                 className="btn-gold text-xs shrink-0 self-start sm:self-center"
               >
-                Request a free 60-minute private yoga demo
+                Request a free demo
               </a>
             </div>
           </div>
@@ -766,152 +767,15 @@ function PrivateYogaPage() {
               </div>
             ))}
           </div>
-
-          {/* PRACTISE ALONE OR TOGETHER COMPARISON STRIP */}
-          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">
-              Practise alone or together
-            </p>
-            <p className="mt-1 text-sm font-medium text-foreground">
-              Private solo packages · Two adults US$36 total · Family from US$44 total
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Standard single session reference rates. Every session is led by an experienced,
-              certified Yog Jivan yoga teacher.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* REAL-TIME FEEDBACK EXAMPLE */}
-      <section className="section-pad-sm border-b border-border/40 bg-card/20">
-        <div className="container-luxe">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div>
-              <p className="eyebrow">
-                <span className="h-px w-10 bg-[color:var(--gold)]" />
-                Real-time guidance in practice
-              </p>
-              <h2 className="mt-3 font-display text-2xl md:text-3xl leading-snug">
-                How live visual adjustments work
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-                Unlike pre-recorded videos, your teacher actively observes your alignment through
-                video and offers practical adjustments as you move.
-              </p>
-              <div className="mt-6 space-y-4">
-                <div className="glass-soft rounded-2xl p-5 border border-white/10">
-                  <span className="text-[0.68rem] uppercase tracking-wider text-[color:var(--gold)] font-semibold">
-                    1. Camera check
-                  </span>
-                  <p className="mt-2 text-sm text-foreground/90 font-medium">
-                    “Angle your camera slightly downward”
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Your teacher ensures both your feet and pelvis are clearly in frame for standing
-                    and floor postures.
-                  </p>
-                </div>
-                <div className="glass-soft rounded-2xl p-5 border border-white/10">
-                  <span className="text-[0.68rem] uppercase tracking-wider text-[color:var(--gold)] font-semibold">
-                    2. Movement cue
-                  </span>
-                  <p className="mt-2 text-sm text-foreground/90 font-medium">
-                    “Ease your front knee back over your ankle”
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    If a posture feels tight or unstable, the teacher offers a simpler, safer
-                    variation adapted to your body.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-2xl border border-[color:var(--gold)]/30 bg-card/60 shadow-lg p-2">
-              <picture>
-                <source
-                  media="(min-width: 769px)"
-                  srcSet="/assets/preview/private-live-guided-practice-desktop.webp"
-                  type="image/webp"
-                />
-                <source
-                  srcSet="/assets/preview/private-live-guided-practice-mobile.webp"
-                  type="image/webp"
-                />
-                <img
-                  src="/assets/preview/private-live-guided-practice-desktop.webp"
-                  alt="Student receiving live posture adjustments during a private online yoga session"
-                  width={1440}
-                  height={960}
-                  loading="lazy"
-                  className="w-full h-auto object-cover aspect-[3/2] rounded-xl"
-                />
-              </picture>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* WHY CHOOSE ONE-TO-ONE */}
-      <section className="section-pad-sm">
-        <div className="container-luxe">
-          <div className="glass-luxe rounded-[2rem] border border-[color:var(--gold)]/20 p-6 md:p-10">
-            <p className="eyebrow">
-              <span className="h-px w-10 bg-[color:var(--gold)]" />
-              Personal attention
-            </p>
-            <h2
-              className="mt-4 font-display leading-[1.15]"
-              style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
-            >
-              Why choose a one-to-one session?
-            </h2>
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-foreground/85 md:text-base">
-              Start at a pace that feels manageable. Your teacher can spend time on the movements
-              you want to understand, offer simpler or more challenging options, and help you set up
-              your camera so they can see how you move.
-            </p>
-            <p className="mt-3 text-xs text-[color:var(--gold)] font-medium">
-              Every session is led by an experienced, certified Yog Jivan yoga teacher.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* WHAT HAPPENS IN YOUR FIRST SESSION */}
-      <section className="section-pad-sm">
-        <div className="container-luxe">
-          <p className="eyebrow">
-            <span className="h-px w-10 bg-[color:var(--gold)]" />
-            First session walkthrough
-          </p>
-          <h2
-            className="mt-4 font-display leading-[1.15]"
-            style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
-          >
-            What happens in your first session?
-          </h2>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-foreground/85 md:text-base">
-            Your teacher asks about your experience and what you want to work on, checks your camera
-            setup and guides you through a practice that suits your level. You can ask questions
-            during the session.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-4 text-xs">
-            <Link
-              to="/blog/$slug"
-              params={{ slug: "online-yoga-camera-setup" }}
-              className="btn-ghost-gold"
-            >
-              Read Camera Setup Guide &rarr;
-            </Link>
-          </div>
         </div>
       </section>
 
       {/* 3 — INLINE ENQUIRY FORM */}
+      <div id="private-yoga-enquiry-form" className="scroll-mt-28" />
       <div id="enquiry-form" className="scroll-mt-28" />
       <section
         id="private-enquiry"
+        aria-label="Private yoga enquiry"
         className="section-pad-sm relative isolate scroll-mt-28"
         tabIndex={-1}
       >
@@ -931,8 +795,7 @@ function PrivateYogaPage() {
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-foreground/85 md:text-base">
                 Request a free 60-minute private yoga demo, or ask about paid packages or a custom
-                plan. Tell us your current level and goals; we will match you with a suitable
-                teacher from the Yog Jivan team and confirm scheduling directly.
+                plan. We’ll match you with a teacher and confirm the time on WhatsApp.
               </p>
 
               <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
@@ -984,278 +847,6 @@ function PrivateYogaPage() {
       <div className="container-luxe">
         <hr className="rule-glow" />
       </div>
-
-      {/* SHARED SESSIONS COMPARISON BANNER */}
-      <section className="section-pad-sm">
-        <div className="container-luxe">
-          <div className="glass-luxe rounded-2xl p-6 md:p-8 border border-border/60">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div>
-                <p className="eyebrow">
-                  <span className="h-px w-10 bg-[color:var(--gold)]" />
-                  Practise Together
-                </p>
-                <h3 className="mt-2 text-xl font-bold text-foreground md:text-2xl">
-                  Looking for shared private sessions?
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
-                  If you prefer to practise alongside a partner or household members, we offer
-                  dedicated live online sessions for couples and families.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3 shrink-0">
-                <Link to="/online-couples-yoga" className="btn-ghost-gold text-xs">
-                  Couples Yoga (2 Adults) &rarr;
-                </Link>
-                <Link to="/online-family-yoga" className="btn-ghost-gold text-xs">
-                  Family Yoga (Up to 4) &rarr;
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="container-luxe">
-        <hr className="rule-glow" />
-      </div>
-
-      {/* 3 — AEO / GEO DIRECT ANSWER */}
-      <section className="section-pad-sm">
-        <div className="container-luxe">
-          <div className="glass-luxe mx-auto max-w-4xl rounded-[2rem] border border-[color:var(--gold)]/25 p-6 md:p-10">
-            <p className="eyebrow">
-              <span className="h-px w-10 bg-[color:var(--gold)]" />
-              Direct answer
-            </p>
-            <h2
-              className="mt-4 font-display leading-[1.15]"
-              style={{ fontSize: "clamp(1.5rem, 3vw, 2.3rem)" }}
-            >
-              What is private online yoga at Yog Jivan?
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-foreground/90 md:text-lg">
-              {DIRECT_ANSWER}
-            </p>
-            <p className="mt-4 text-sm text-foreground/70">
-              Yoga supports general wellbeing and does not replace medical care.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 3b — QUICK ANSWERS (AEO/GEO) */}
-      <section className="section-pad-sm">
-        <div className="container-luxe">
-          <p className="eyebrow">
-            <span className="h-px w-10 bg-[color:var(--gold)]" />
-            Quick answers
-          </p>
-          <h2
-            className="mt-4 font-display leading-[1.15]"
-            style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
-          >
-            Private online yoga, answered simply
-          </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {QUICK_ANSWERS.map(({ q, a }) => (
-              <article
-                key={q}
-                className="rounded-[1.5rem] border border-white/10 bg-white/[0.02] p-6"
-              >
-                <h3 className="font-display text-lg leading-snug">{q}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-foreground/75">{a}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4 — LEVELS */}
-      <LevelSelector />
-
-      {/* 5 — CONTINUITY: editorial, asymmetric */}
-      <section className="section-pad-sm relative isolate">
-        <div aria-hidden="true" className="liquid-veil-alt" />
-        <div className="container-luxe">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-            <div>
-              <p className="eyebrow">
-                <span className="h-px w-10 bg-[color:var(--gold)]" />
-                Dedicated teacher continuity
-              </p>
-              <h2
-                className="mt-4 font-display leading-[1.15]"
-                style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
-              >
-                Why continuity with the same matched teacher matters
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-foreground/80 md:text-base">
-                {TEAM_MODEL.continuityShort} It is the difference between being taught and being
-                known.
-              </p>
-            </div>
-            <ol className="grid gap-0 divide-y divide-white/8 border-y border-white/8">
-              {CONTINUITY.map((c) => (
-                <li
-                  key={c.t}
-                  className="grid gap-1 py-5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-6"
-                >
-                  <div className="font-display text-lg text-foreground">{c.t}</div>
-                  <p className="text-sm leading-relaxed text-foreground/75">{c.d}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      {/* 6 — FOCUS CLUSTERS */}
-      <section className="section-pad-sm">
-        <div className="container-luxe">
-          <p className="eyebrow">
-            <span className="h-px w-10 bg-[color:var(--gold)]" />
-            Personalized online yoga classes
-          </p>
-          <h2
-            className="mt-4 font-display leading-[1.15]"
-            style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
-          >
-            What can your private practice focus on?
-          </h2>
-          <div className="mt-8 grid gap-8 md:grid-cols-3">
-            {FOCUS_CLUSTERS.map((c) => (
-              <div key={c.t}>
-                <h3 className="font-display text-xl text-[color:var(--gold)]">{c.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/75">{c.d}</p>
-                <ul className="mt-4 grid gap-2 border-t border-white/8 pt-4">
-                  {c.rows.map((r) => (
-                    <li key={r} className="text-sm leading-relaxed text-foreground/85">
-                      — {r}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 max-w-3xl text-sm leading-relaxed text-foreground/80">
-            Many students arrive with a specific focus — a spine that aches after desk work, or
-            weeks that feel relentless. Our guides on{" "}
-            <Link to="/yoga-for-back-pain" className="text-[color:var(--gold)] hover:underline">
-              yoga for back pain
-            </Link>{" "}
-            and{" "}
-            <Link to="/yoga-for-stress" className="text-[color:var(--gold)] hover:underline">
-              yoga for stress support
-            </Link>{" "}
-            explain how those sessions are usually shaped.
-          </p>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-foreground/70">
-            Yoga at Yog Jivan supports movement, breathing, relaxation and general wellbeing
-            alongside medical care where relevant. It is not medical treatment and does not replace
-            advice from your doctor.
-          </p>
-        </div>
-      </section>
-
-      {/* 7 — COMPARISON */}
-      <section className="section-pad-sm relative isolate">
-        <div aria-hidden="true" className="liquid-veil" />
-        <div className="container-luxe">
-          <p className="eyebrow">
-            <span className="h-px w-10 bg-[color:var(--gold)]" />
-            Choosing a format
-          </p>
-          <h2
-            className="mt-4 font-display leading-[1.15]"
-            style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
-          >
-            Private, small group or recorded — which fits you?
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-foreground/75">
-            If you are still weighing up teachers rather than formats, our guide to{" "}
-            <Link
-              to="/blog/$slug"
-              params={{ slug: "how-to-choose-a-private-online-yoga-teacher" }}
-              className="text-[color:var(--gold)] hover:underline"
-            >
-              choosing a private online yoga teacher
-            </Link>{" "}
-            sets out what to ask before you commit.
-          </p>
-
-          <div className="mt-6 grid gap-px overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/8 md:grid-cols-3">
-            {COMPARISON.map((c) => (
-              <div
-                key={c.t}
-                className={`p-6 ${c.highlight ? "bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))]" : "bg-[color:var(--onyx)]"}`}
-              >
-                <div className="font-display text-lg text-foreground">{c.t}</div>
-                <ul className="mt-3 grid gap-2">
-                  {c.rows.map((r) => (
-                    <li key={r} className="text-sm leading-relaxed text-foreground/80">
-                      — {r}
-                    </li>
-                  ))}
-                </ul>
-                {c.link && (
-                  <Link
-                    to={c.link.to}
-                    className="mt-4 inline-block text-[0.68rem] uppercase tracking-[0.24em] text-[color:var(--gold)] hover:underline"
-                  >
-                    {c.link.label}
-                  </Link>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8 — HOW IT WORKS: connected timeline */}
-      <section className="section-pad-sm">
-        <div className="container-luxe">
-          <p className="eyebrow">
-            <span className="h-px w-10 bg-[color:var(--gold)]" />
-            How private 1-on-1 works
-          </p>
-          <h2
-            className="mt-4 font-display leading-[1.15]"
-            style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
-          >
-            The {METHOD_NAME}
-          </h2>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-foreground/80 md:text-base">
-            A video can show a posture. A live teacher can see how you are practising and adapt the
-            next step. These seven steps are how a Yog Jivan private practice is set up, taught,
-            reviewed and progressed — from your first enquiry onwards.
-          </p>
-          <ol className="mt-8 grid border-t border-white/10 sm:grid-cols-2">
-            {METHOD.map((s) => (
-              <li key={s.n} className="flex gap-4 border-b border-white/8 py-5 sm:pr-8">
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[color:var(--gold)]/40 text-[0.7rem] text-[color:var(--gold)]">
-                  {s.n}
-                </span>
-                <div>
-                  <div className="font-display text-lg text-foreground">{s.t}</div>
-                  <p className="mt-1 text-sm leading-relaxed text-foreground/75">{s.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-8 max-w-3xl text-sm leading-relaxed text-foreground/75">
-            Curious about the hour itself? We have written a full walkthrough of{" "}
-            <Link
-              to="/blog/$slug"
-              params={{ slug: "what-happens-in-a-private-online-yoga-session" }}
-              className="text-[color:var(--gold)] hover:underline"
-            >
-              what happens in a private online yoga session
-            </Link>
-            , from the first few minutes to how the practice closes.
-          </p>
-        </div>
-      </section>
 
       {/* 9 — TEACHING TEAM + MATCHING FLOW */}
       <section id="meet-your-teacher" className="section-pad-sm relative isolate scroll-mt-24">
@@ -1315,7 +906,9 @@ function PrivateYogaPage() {
                     </p>
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                       <a
-                        href="#private-yoga-enquiry-form"
+                        href="#private-enquiry"
+                        data-cta-location="private_yoga_team"
+                        onClick={(event) => jumpToEnquiry(event)}
                         className="btn-ghost-gold text-xs py-2 px-3 inline-flex items-center"
                       >
                         Ask about teacher availability
@@ -1341,114 +934,537 @@ function PrivateYogaPage() {
               <p className="mt-4 text-sm leading-relaxed text-foreground/85 md:text-base">
                 {TEAM_MODEL.body}
               </p>
-              <EnquiryButton className="btn-ghost-gold mt-7" ctaLocation="private_yoga_team">
+              <a
+                href="#private-enquiry"
+                className="btn-ghost-gold mt-7"
+                data-cta-location="private_yoga_team"
+                onClick={(event) => jumpToEnquiry(event)}
+              >
                 Request a teacher match
-              </EnquiryButton>
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 10 — TEACHER ATTENTION MEDIA (MEDIA SLOT 2) */}
-      <section className="section-pad-sm">
-        <div className="container-luxe">
-          <div className="grid items-center gap-8 lg:grid-cols-2">
-            <figure className="relative isolate overflow-hidden rounded-[1.75rem] border border-[color:var(--gold)]/25 shadow-[0_40px_90px_-50px_rgba(0,0,0,1)]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 rounded-[1.75rem] ring-1 ring-inset ring-white/10"
-              />
-              <img
-                src={liveGuidanceFloor.url}
-                alt="A Yog Jivan teacher guiding a student through a floor posture in the studio"
-                width={1920}
-                height={1440}
-                loading="lazy"
-                className="aspect-video w-full object-cover"
-              />
-              <figcaption className="bg-surface-2 px-4 py-2.5 text-xs text-foreground/70">
-                Photographed in the Yog Jivan studio — not an online session.
-              </figcaption>
-            </figure>
-            <div>
+      {/* 4 — LEVELS */}
+      <LevelSelector />
+
+      <h2 className="container-luxe mb-3 font-display text-3xl">Explore private lessons</h2>
+      <details className="border-b border-border">
+        <summary className="container-luxe cursor-pointer py-5 text-base font-semibold text-foreground hover:underline md:text-lg">
+          Your first session and live feedback
+        </summary>
+        {/* WHAT HAPPENS IN YOUR FIRST SESSION */}
+        <section className="section-pad-sm">
+          <div className="container-luxe">
+            <p className="eyebrow">
+              <span className="h-px w-10 bg-[color:var(--gold)]" />
+              First session walkthrough
+            </p>
+            <h2
+              className="mt-4 font-display leading-[1.15]"
+              style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
+            >
+              What happens in your first session?
+            </h2>
+            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-foreground/85 md:text-base">
+              Your teacher asks about your experience and what you want to work on, checks your
+              camera setup and guides you through a practice that suits your level. You can ask
+              questions during the session.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-4 text-xs">
+              <Link
+                to="/blog/$slug"
+                params={{ slug: "online-yoga-camera-setup" }}
+                className="btn-ghost-gold"
+              >
+                Read Camera Setup Guide &rarr;
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* REAL-TIME FEEDBACK EXAMPLE */}
+        <section className="section-pad-sm border-b border-border/40 bg-card/20">
+          <div className="container-luxe">
+            <div className="grid items-center gap-10 lg:grid-cols-2">
+              <div>
+                <p className="eyebrow">
+                  <span className="h-px w-10 bg-[color:var(--gold)]" />
+                  Real-time guidance in practice
+                </p>
+                <h2 className="mt-3 font-display text-2xl md:text-3xl leading-snug">
+                  How live visual adjustments work
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-foreground/80">
+                  Unlike pre-recorded videos, your teacher actively observes your alignment through
+                  video and offers practical adjustments as you move.
+                </p>
+                <div className="mt-6 space-y-4">
+                  <div className="glass-soft rounded-2xl p-5 border border-white/10">
+                    <span className="text-[0.68rem] uppercase tracking-wider text-[color:var(--gold)] font-semibold">
+                      1. Camera check
+                    </span>
+                    <p className="mt-2 text-sm text-foreground/90 font-medium">
+                      “Angle your camera slightly downward”
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Your teacher ensures both your feet and pelvis are clearly in frame for
+                      standing and floor postures.
+                    </p>
+                  </div>
+                  <div className="glass-soft rounded-2xl p-5 border border-white/10">
+                    <span className="text-[0.68rem] uppercase tracking-wider text-[color:var(--gold)] font-semibold">
+                      2. Movement cue
+                    </span>
+                    <p className="mt-2 text-sm text-foreground/90 font-medium">
+                      “Ease your front knee back over your ankle”
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      If a posture feels tight or unstable, the teacher offers a simpler, safer
+                      variation adapted to your body.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative overflow-hidden rounded-2xl border border-[color:var(--gold)]/30 bg-card/60 shadow-lg p-2">
+                <picture>
+                  <source
+                    media="(min-width: 769px)"
+                    srcSet="/assets/preview/private-live-guided-practice-desktop.webp"
+                    type="image/webp"
+                  />
+                  <source
+                    srcSet="/assets/preview/private-live-guided-practice-mobile.webp"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/assets/preview/private-live-guided-practice-desktop.webp"
+                    alt="Student receiving live posture adjustments during a private online yoga session"
+                    width={1440}
+                    height={960}
+                    loading="lazy"
+                    className="w-full h-auto object-cover aspect-[3/2] rounded-xl"
+                  />
+                </picture>
+              </div>
+            </div>
+          </div>
+        </section>
+      </details>
+
+      <details className="border-b border-border">
+        <summary className="container-luxe cursor-pointer py-5 text-base font-semibold text-foreground hover:underline md:text-lg">
+          Is one-to-one yoga right for me?
+        </summary>
+        {/* 3 — AEO / GEO DIRECT ANSWER */}
+        <section className="section-pad-sm">
+          <div className="container-luxe">
+            <div className="glass-luxe mx-auto max-w-4xl rounded-[2rem] border border-[color:var(--gold)]/25 p-6 md:p-10">
               <p className="eyebrow">
                 <span className="h-px w-10 bg-[color:var(--gold)]" />
-                Teacher attention in practice
+                Direct answer
+              </p>
+              <h2
+                className="mt-4 font-display leading-[1.15]"
+                style={{ fontSize: "clamp(1.5rem, 3vw, 2.3rem)" }}
+              >
+                What is private online yoga at Yog Jivan?
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-foreground/90 md:text-lg">
+                {DIRECT_ANSWER}
+              </p>
+              <p className="mt-4 text-sm text-foreground/70">
+                Yoga supports general wellbeing and does not replace medical care.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* WHY CHOOSE ONE-TO-ONE */}
+        <section className="section-pad-sm">
+          <div className="container-luxe">
+            <div className="glass-luxe rounded-[2rem] border border-[color:var(--gold)]/20 p-6 md:p-10">
+              <p className="eyebrow">
+                <span className="h-px w-10 bg-[color:var(--gold)]" />
+                Personal attention
               </p>
               <h2
                 className="mt-4 font-display leading-[1.15]"
                 style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
               >
-                How Yog Jivan teaches alignment and attention
+                Why choose a one-to-one session?
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-foreground/85 md:text-base">
-                In a private online session your teacher watches your live camera view for the whole
-                hour and gives real-time verbal guidance as you move — where to shift your weight,
-                how to place a hand or a foot, when to ease out of a posture. Guidance is verbal,
-                not hands-on, and the attention is not shared with anyone else.
+              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-foreground/85 md:text-base">
+                Start at a pace that feels manageable. Your teacher can spend time on the movements
+                you want to understand, offer simpler or more challenging options, and help you set
+                up your camera so they can see how you move.
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/70">
-                {ONLINE_CLASS.cameraRequired
-                  ? "Camera on is required so your alignment can actually be seen. "
-                  : ""}
-                Your session is live and private — the hour belongs to you alone.{" "}
-                <Link
-                  to="/blog/$slug"
-                  params={{ slug: "can-an-online-yoga-teacher-correct-your-posture" }}
-                  className="text-[color:var(--gold)] hover:underline"
-                >
-                  How much can a teacher actually see and correct on video?
-                </Link>
+              <p className="mt-3 text-xs text-[color:var(--gold)] font-medium">
+                Every session is led by an experienced, certified Yog Jivan yoga teacher.
               </p>
+            </div>
+          </div>
+        </section>
 
-              {/*
+        {/* 7 — COMPARISON */}
+        <section className="section-pad-sm relative isolate">
+          <div aria-hidden="true" className="liquid-veil" />
+          <div className="container-luxe">
+            <p className="eyebrow">
+              <span className="h-px w-10 bg-[color:var(--gold)]" />
+              Choosing a format
+            </p>
+            <h2
+              className="mt-4 font-display leading-[1.15]"
+              style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
+            >
+              Private, small group or recorded — which fits you?
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-foreground/75">
+              If you are still weighing up teachers rather than formats, our guide to{" "}
+              <Link
+                to="/blog/$slug"
+                params={{ slug: "how-to-choose-a-private-online-yoga-teacher" }}
+                className="text-[color:var(--gold)] hover:underline"
+              >
+                choosing a private online yoga teacher
+              </Link>{" "}
+              sets out what to ask before you commit.
+            </p>
+
+            <div className="mt-6 grid gap-px overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/8 md:grid-cols-3">
+              {COMPARISON.map((c) => (
+                <div
+                  key={c.t}
+                  className={`p-6 ${c.highlight ? "bg-[color-mix(in_oklab,var(--gold)_8%,var(--onyx))]" : "bg-[color:var(--onyx)]"}`}
+                >
+                  <div className="font-display text-lg text-foreground">{c.t}</div>
+                  <ul className="mt-3 grid gap-2">
+                    {c.rows.map((r) => (
+                      <li key={r} className="text-sm leading-relaxed text-foreground/80">
+                        — {r}
+                      </li>
+                    ))}
+                  </ul>
+                  {c.link && (
+                    <Link
+                      to={c.link.to}
+                      className="mt-4 inline-block text-[0.68rem] uppercase tracking-[0.24em] text-[color:var(--gold)] hover:underline"
+                    >
+                      {c.link.label}
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </details>
+
+      <details className="border-b border-border">
+        <summary className="container-luxe cursor-pointer py-5 text-base font-semibold text-foreground hover:underline md:text-lg">
+          How the practice changes with your goals
+        </summary>
+        {/* 5 — CONTINUITY: editorial, asymmetric */}
+        <section className="section-pad-sm relative isolate">
+          <div aria-hidden="true" className="liquid-veil-alt" />
+          <div className="container-luxe">
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+              <div>
+                <p className="eyebrow">
+                  <span className="h-px w-10 bg-[color:var(--gold)]" />
+                  Dedicated teacher continuity
+                </p>
+                <h2
+                  className="mt-4 font-display leading-[1.15]"
+                  style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
+                >
+                  Why continuity with the same matched teacher matters
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-foreground/80 md:text-base">
+                  {TEAM_MODEL.continuityShort} It is the difference between being taught and being
+                  known.
+                </p>
+              </div>
+              <ol className="grid gap-0 divide-y divide-white/8 border-y border-white/8">
+                {CONTINUITY.map((c) => (
+                  <li
+                    key={c.t}
+                    className="grid gap-1 py-5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-6"
+                  >
+                    <div className="font-display text-lg text-foreground">{c.t}</div>
+                    <p className="text-sm leading-relaxed text-foreground/75">{c.d}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* 6 — FOCUS CLUSTERS */}
+        <section className="section-pad-sm">
+          <div className="container-luxe">
+            <p className="eyebrow">
+              <span className="h-px w-10 bg-[color:var(--gold)]" />
+              Personalized online yoga classes
+            </p>
+            <h2
+              className="mt-4 font-display leading-[1.15]"
+              style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
+            >
+              What can your private practice focus on?
+            </h2>
+            <div className="mt-8 grid gap-8 md:grid-cols-3">
+              {FOCUS_CLUSTERS.map((c) => (
+                <div key={c.t}>
+                  <h3 className="font-display text-xl text-[color:var(--gold)]">{c.t}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-foreground/75">{c.d}</p>
+                  <ul className="mt-4 grid gap-2 border-t border-white/8 pt-4">
+                    {c.rows.map((r) => (
+                      <li key={r} className="text-sm leading-relaxed text-foreground/85">
+                        — {r}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 max-w-3xl text-sm leading-relaxed text-foreground/80">
+              Many students arrive with a specific focus — a spine that aches after desk work, or
+              weeks that feel relentless. Our guides on{" "}
+              <Link to="/yoga-for-back-pain" className="text-[color:var(--gold)] hover:underline">
+                yoga for back pain
+              </Link>{" "}
+              and{" "}
+              <Link to="/yoga-for-stress" className="text-[color:var(--gold)] hover:underline">
+                yoga for stress support
+              </Link>{" "}
+              explain how those sessions are usually shaped.
+            </p>
+            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-foreground/70">
+              Yoga at Yog Jivan supports movement, breathing, relaxation and general wellbeing
+              alongside medical care where relevant. It is not medical treatment and does not
+              replace advice from your doctor.
+            </p>
+          </div>
+        </section>
+      </details>
+
+      <details className="border-b border-border">
+        <summary className="container-luxe cursor-pointer py-5 text-base font-semibold text-foreground hover:underline md:text-lg">
+          Scheduling, equipment and session details
+        </summary>
+        {/* 3b — QUICK ANSWERS (AEO/GEO) */}
+        <section className="section-pad-sm">
+          <div className="container-luxe">
+            <p className="eyebrow">
+              <span className="h-px w-10 bg-[color:var(--gold)]" />
+              Quick answers
+            </p>
+            <h2
+              className="mt-4 font-display leading-[1.15]"
+              style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
+            >
+              Private online yoga, answered simply
+            </h2>
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              {QUICK_ANSWERS.map(({ q, a }) => (
+                <article
+                  key={q}
+                  className="rounded-[1.5rem] border border-white/10 bg-white/[0.02] p-6"
+                >
+                  <h3 className="font-display text-lg leading-snug">{q}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-foreground/75">{a}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 8 — HOW IT WORKS: connected timeline */}
+        <section className="section-pad-sm">
+          <div className="container-luxe">
+            <p className="eyebrow">
+              <span className="h-px w-10 bg-[color:var(--gold)]" />
+              How private 1-on-1 works
+            </p>
+            <h2
+              className="mt-4 font-display leading-[1.15]"
+              style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
+            >
+              The {METHOD_NAME}
+            </h2>
+            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-foreground/80 md:text-base">
+              A video can show a posture. A live teacher can see how you are practising and adapt
+              the next step. These seven steps are how a Yog Jivan private practice is set up,
+              taught, reviewed and progressed — from your first enquiry onwards.
+            </p>
+            <ol className="mt-8 grid border-t border-white/10 sm:grid-cols-2">
+              {METHOD.map((s) => (
+                <li key={s.n} className="flex gap-4 border-b border-white/8 py-5 sm:pr-8">
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[color:var(--gold)]/40 text-[0.7rem] text-[color:var(--gold)]">
+                    {s.n}
+                  </span>
+                  <div>
+                    <div className="font-display text-lg text-foreground">{s.t}</div>
+                    <p className="mt-1 text-sm leading-relaxed text-foreground/75">{s.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-8 max-w-3xl text-sm leading-relaxed text-foreground/75">
+              Curious about the hour itself? We have written a full walkthrough of{" "}
+              <Link
+                to="/blog/$slug"
+                params={{ slug: "what-happens-in-a-private-online-yoga-session" }}
+                className="text-[color:var(--gold)] hover:underline"
+              >
+                what happens in a private online yoga session
+              </Link>
+              , from the first few minutes to how the practice closes.
+            </p>
+          </div>
+        </section>
+
+        {/* 10 — TEACHER ATTENTION MEDIA (MEDIA SLOT 2) */}
+        <section className="section-pad-sm">
+          <div className="container-luxe">
+            <div className="grid items-center gap-8 lg:grid-cols-2">
+              <figure className="relative isolate overflow-hidden rounded-[1.75rem] border border-[color:var(--gold)]/25 shadow-[0_40px_90px_-50px_rgba(0,0,0,1)]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 rounded-[1.75rem] ring-1 ring-inset ring-white/10"
+                />
+                <img
+                  src={liveGuidanceFloor.url}
+                  alt="A Yog Jivan teacher guiding a student through a floor posture in the studio"
+                  width={1920}
+                  height={1440}
+                  loading="lazy"
+                  className="aspect-video w-full object-cover"
+                />
+                <figcaption className="bg-surface-2 px-4 py-2.5 text-xs text-foreground/70">
+                  Photographed in the Yog Jivan studio — not an online session.
+                </figcaption>
+              </figure>
+              <div>
+                <p className="eyebrow">
+                  <span className="h-px w-10 bg-[color:var(--gold)]" />
+                  Teacher attention in practice
+                </p>
+                <h2
+                  className="mt-4 font-display leading-[1.15]"
+                  style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
+                >
+                  How Yog Jivan teaches alignment and attention
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-foreground/85 md:text-base">
+                  In a private online session your teacher watches your live camera view for the
+                  whole hour and gives real-time verbal guidance as you move — where to shift your
+                  weight, how to place a hand or a foot, when to ease out of a posture. Guidance is
+                  verbal, not hands-on, and the attention is not shared with anyone else.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-foreground/70">
+                  {ONLINE_CLASS.cameraRequired
+                    ? "Camera on is required so your alignment can actually be seen. "
+                    : ""}
+                  Your session is live and private — the hour belongs to you alone.{" "}
+                  <Link
+                    to="/blog/$slug"
+                    params={{ slug: "can-an-online-yoga-teacher-correct-your-posture" }}
+                    className="text-[color:var(--gold)] hover:underline"
+                  >
+                    How much can a teacher actually see and correct on video?
+                  </Link>
+                </p>
+
+                {/*
                 MEDIA SLOT 2 — replacement target: a real private ONLINE session
                 clip, 16:9 1920x1080, 30-60s MP4/WebM + 1600x900 WebP poster,
                 click-to-play only (no autoplay background video). No AI or stock
                 people, no fabricated video-call screenshots.
               */}
 
-              <img
-                src={teachingAdjustment.url}
-                alt="A Yog Jivan teacher adjusting a student's alignment during a studio class"
-                width={1440}
-                height={1920}
-                loading="lazy"
-                className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover opacity-90"
-              />
+                <img
+                  src={teachingAdjustment.url}
+                  alt="A Yog Jivan teacher adjusting a student's alignment during a studio class"
+                  width={1440}
+                  height={1920}
+                  loading="lazy"
+                  className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover opacity-90"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 11 — SESSION DETAILS: dense spec list */}
+        <section className="section-pad-sm">
+          <div className="container-luxe">
+            <p className="eyebrow">
+              <span className="h-px w-10 bg-[color:var(--gold)]" />
+              Private session details
+            </p>
+            <h2
+              className="mt-4 font-display leading-[1.15]"
+              style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
+            >
+              Everything confirmed, in one place
+            </h2>
+            <dl className="mt-6 grid gap-x-12 border-t border-white/10 md:grid-cols-2">
+              {SESSION_DETAILS.map((d) => (
+                <div
+                  key={d.t}
+                  className="grid gap-1 border-b border-white/8 py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4"
+                >
+                  <dt className="text-[0.68rem] uppercase tracking-[0.22em] text-[color:var(--gold)]">
+                    {d.t}
+                  </dt>
+                  <dd className="text-sm leading-relaxed text-foreground/80">{d.d}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      </details>
+
+      {/* SHARED SESSIONS COMPARISON BANNER */}
+      <section className="section-pad-sm">
+        <div className="container-luxe">
+          <div className="glass-luxe rounded-2xl p-6 md:p-8 border border-border/60">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div>
+                <p className="eyebrow">
+                  <span className="h-px w-10 bg-[color:var(--gold)]" />
+                  Practise Together
+                </p>
+                <h3 className="mt-2 text-xl font-bold text-foreground md:text-2xl">
+                  Looking for shared private sessions?
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
+                  If you prefer to practise alongside a partner or household members, we offer
+                  dedicated live online sessions for couples and families.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                <Link to="/online-couples-yoga" className="btn-ghost-gold text-xs">
+                  Couples Yoga (2 Adults) &rarr;
+                </Link>
+                <Link to="/online-family-yoga" className="btn-ghost-gold text-xs">
+                  Family Yoga (Up to 4) &rarr;
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 11 — SESSION DETAILS: dense spec list */}
-      <section className="section-pad-sm">
-        <div className="container-luxe">
-          <p className="eyebrow">
-            <span className="h-px w-10 bg-[color:var(--gold)]" />
-            Private session details
-          </p>
-          <h2
-            className="mt-4 font-display leading-[1.15]"
-            style={{ fontSize: "clamp(1.4rem, 2.6vw, 2rem)" }}
-          >
-            Everything confirmed, in one place
-          </h2>
-          <dl className="mt-6 grid gap-x-12 border-t border-white/10 md:grid-cols-2">
-            {SESSION_DETAILS.map((d) => (
-              <div
-                key={d.t}
-                className="grid gap-1 border-b border-white/8 py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4"
-              >
-                <dt className="text-[0.68rem] uppercase tracking-[0.22em] text-[color:var(--gold)]">
-                  {d.t}
-                </dt>
-                <dd className="text-sm leading-relaxed text-foreground/80">{d.d}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      <div className="container-luxe">
+        <hr className="rule-glow" />
+      </div>
 
       {/* 12 — FAQ */}
       <section className="section-pad-sm">
@@ -1507,9 +1523,14 @@ function PrivateYogaPage() {
               plan. No payment is requested on this page.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-              <EnquiryButton ctaLocation="private_yoga_closing">
+              <a
+                href="#private-enquiry"
+                className="btn-gold"
+                data-cta-location="private_yoga_closing"
+                onClick={(event) => jumpToEnquiry(event)}
+              >
                 Enquire About Private 1-on-1 Yoga
-              </EnquiryButton>
+              </a>
               <Link
                 to="/online-yoga-classes"
                 className="text-sm text-[color:var(--gold)] hover:underline"

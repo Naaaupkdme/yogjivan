@@ -78,7 +78,7 @@ export function createLeadSubmissionCoordinator() {
 
       // 2. Outcome-gated conversion: fire analytics ONLY on accepted result
       if (result.outcome === "accepted") {
-        trackGenerateLead(category, formId, leadEventId);
+        trackGenerateLead(category, formId, leadEventId, payload.meta?.funnel);
       }
 
       // 3. Complete handled result (accepted, duplicate, received)
