@@ -30,7 +30,7 @@ const Lazy = ({ children }: { children: React.ReactNode }) => (
 
 const HOME_TITLE = "Live Online Yoga | Private & Group Classes | Yog Jivan";
 const HOME_DESC =
-  "Join live online yoga with a teacher who guides you in real time. Choose small-group, private, couples or family classes. Request a free private demo.";
+  "Try a free live online yoga class in a group of up to eight or request a private demo. Compare class times, one-to-one, couples and family yoga at Yog Jivan.";
 
 export const Route = createFileRoute("/")({
   head: () => ({

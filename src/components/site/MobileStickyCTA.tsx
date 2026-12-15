@@ -13,9 +13,9 @@ import {
 import { waHref, waIntentForPath } from "@/lib/wa";
 
 const BTN =
-  "inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-center text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.18em] text-white max-[360px]:px-2 max-[360px]:text-[0.64rem] max-[360px]:tracking-[0.08em]";
+  "inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-center text-sm font-bold leading-tight text-white max-[360px]:px-2 max-[360px]:text-[0.8125rem]";
 const BTN_GHOST =
-  "inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-center text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.18em] text-foreground max-[360px]:px-2 max-[360px]:text-[0.64rem] max-[360px]:tracking-[0.08em]";
+  "inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-center text-sm font-bold leading-tight text-foreground max-[360px]:px-2 max-[360px]:text-[0.8125rem]";
 
 const SHELL =
   "mx-3 mb-3 grid grid-cols-2 gap-2 rounded-2xl border border-[color:var(--gold)]/30 bg-card p-2 backdrop-blur-xl shadow-[0_18px_50px_-12px_rgba(0,0,0,0.6),0_0_24px_-8px_color-mix(in_oklab,var(--gold)_55%,transparent)]";

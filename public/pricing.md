@@ -9,7 +9,7 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 - Silver — 16 classes for US$29 every 4 weeks. Four days per week.
 - Gold — 48 classes in 12 teaching weeks for US$80 total.
 - Platinum — 96 classes in 6 months (24 teaching weeks) for US$150 total.
-- Prices per person. Renew by choice. No automatic charge. If you miss a class, ask for another suitable group within your four-week block, subject to seat availability and confirmation.
+- Prices per person. Renew by choice. No automatic charge. For a missed live group class, ask us to confirm a place in another suitable group in the same four-week block. A switch depends on space and uses the original class credit. The sequence may differ.
 - Compare local dates and request availability at https://www.yogjivan.com/online-yoga-classes#schedule
 - Includes: Live, small-batch online classes (max 8 students) led by a Yog Jivan teacher; teacher-led sequencing; real-time verbal alignment correction
 - Class length: 60 minutes · Camera on required for correction · Language for this group schedule: English. New students may request one free group class (60 minutes, one day).
@@ -65,8 +65,7 @@ Contact: hello@yogjivan.com · WhatsApp +84 782 046 066 · https://www.yogjivan.
 
 ## Notes & Policies
 - Teaching team: Live small-group online classes are led by a Yog Jivan teacher. Private, corporate, and school sessions are guided by experienced, certified teachers from the Yog Jivan teaching team under Master Anil's standards.
-- Missed classes: Members receive a 48-hour catch-up recording for small-group classes. Live attendance is strongly encouraged for real-time feedback.
 - Refunds: Memberships and session packages are generally non-refundable once activated or after the first session has been used. Exceptions apply for duplicate billing, non-delivery by Yog Jivan, material service failures, or statutory consumer protection rights. Contact hello@yogjivan.com.
 - Health disclaimer: Yoga complements but does not replace medical diagnosis, consultation, or treatment.
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15

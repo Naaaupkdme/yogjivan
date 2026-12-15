@@ -39,7 +39,7 @@ import liveGuidanceFloor from "@/assets/paid/live-guidance-floor.webp.asset.json
 
 const PT_TITLE = "Private Online Yoga Classes, 1-to-1 | Yog Jivan";
 const PT_DESC =
-  "Practise live one-to-one with a Yog Jivan teacher. Get real-time feedback and a plan for your level. Request a free 60-minute private yoga demo.";
+  "Explore private online yoga classes with a teacher who adapts each pose to your level. Request a free 60-minute one-to-one demo with Yog Jivan.";
 const PT_URL = "https://www.yogjivan.com/private-online-yoga";
 
 /** AEO/GEO direct-answer capsule. Fact-first and chunkable. */
@@ -487,7 +487,7 @@ function PrivateYogaPage() {
     <>
       {/* 1 — HERO */}
       <PageHero
-        eyebrow="Private Online Yoga · 1-on-1 Sessions"
+        eyebrow="60 minutes · Live online"
         title="Private Online Yoga Classes, One-to-One"
         sub="Practise live for 60 minutes with a Yog Jivan teacher. Get real-time feedback and movement options matched to your level and goals."
         image768="/assets/hero/private-online-yoga-live-1to1-768.webp"

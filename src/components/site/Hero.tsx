@@ -22,7 +22,7 @@ export function Hero() {
       <div className="yj-layout">
         <div className="yj-intro">
           <div className="yj-eyebrow">
-            <Sunrise aria-hidden="true" size={23} /> Small groups &amp; private classes
+            <Sunrise aria-hidden="true" size={23} /> Private &amp; small group classes
           </div>
           <h1 id="studio-heading">
             Live online yoga.
@@ -30,8 +30,8 @@ export function Hero() {
             <em>Guided at home.</em>
           </h1>
           <p>
-            Practise one-to-one or in a group of up to eight. Your teacher guides each pose and
-            adjusts the pace for you.
+            Practise one-to-one or in a group of up to eight. Your teacher can see each pose and
+            suggest a change as you move.
           </p>
           <div className="yj-actions">
             <Link

@@ -28,7 +28,7 @@ export function FloatingConsultationCTA() {
   if (isViPath(clean)) return null;
 
   const cls =
-    "fixed right-4 z-40 hidden md:inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/40 bg-primary px-5 py-3 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-white shadow-[0_22px_60px_-18px_color-mix(in_oklab,var(--gold)_70%,transparent)] transition-transform hover:scale-[1.04] sm:right-5";
+    "fixed right-4 z-40 hidden md:inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/40 bg-primary px-5 py-3 text-sm font-bold text-white shadow-[0_22px_60px_-18px_color-mix(in_oklab,var(--gold)_70%,transparent)] transition-transform hover:scale-[1.04] sm:right-5";
   const style = { bottom: "calc(env(safe-area-inset-bottom,0px) + 20px)" } as const;
 
   // On the private yoga page the CTA scrolls to the inline enquiry form (no URL

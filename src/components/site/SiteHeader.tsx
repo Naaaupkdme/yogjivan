@@ -6,7 +6,11 @@ import optimizedLogo from "@/assets/yog_jivan_logo_gold_112.webp.asset.json";
 import { isViPath, LANG_STORAGE_KEY, languageSwitchTarget } from "@/lib/locale-routes";
 
 function saveLangPreference(code: "EN" | "VI") {
-  try { localStorage.setItem(LANG_STORAGE_KEY, code); } catch {}
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, code);
+  } catch {
+    // Storage may be unavailable. The selected language stays in the URL.
+  }
 }
 import { SOCIAL } from "@/lib/social";
 import { CONTACT } from "@/lib/facts/contact";
@@ -273,7 +277,7 @@ export function SiteHeader() {
         <nav aria-label={isVi ? "Điều hướng chính" : "Main navigation"} className="hidden lg:flex min-w-0 items-center gap-3 xl:gap-5">
           {navItems.map((item) => (
             <a key={item.href} href={item.href}
-              className="whitespace-nowrap text-[0.6rem] xl:text-[0.64rem] uppercase tracking-[0.14em] xl:tracking-[0.18em] text-muted-foreground transition-colors duration-300 hover:text-[color:var(--gold)]">
+              className="whitespace-nowrap transition-colors duration-200">
               {item.label}
             </a>
           ))}

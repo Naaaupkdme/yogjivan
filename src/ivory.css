@@ -155,14 +155,27 @@ html .yj-plan::after {
   opacity: 0.18;
 }
 html #quick-enquiry label {
-  font-size: 0.73rem;
-  letter-spacing: 0.12em;
+  font-size: 0.875rem;
+  font-weight: var(--label-weight);
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
-@media (min-width: 1250px) {
-  html header nav a {
-    font-size: 0.74rem !important;
-    letter-spacing: 0.09em !important;
-  }
+[data-yj-header] nav a {
+  font-size: clamp(0.8125rem, 1vw, 0.9375rem);
+  font-weight: var(--label-weight);
+  padding-block: 0.75rem;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+[data-yj-header] nav a:hover {
+  color: var(--brass);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+[data-yj-header] a[hreflang] {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 html [data-yj-header] {
   background: rgba(255, 252, 243, 0.965) !important;
@@ -193,7 +206,7 @@ html .yj-sunrise.container-luxe {
   position: relative;
 }
 .yj-eyebrow {
-  font-size: 0.71rem;
+  font-size: 0.8125rem;
   color: #885316;
   display: flex;
   align-items: center;
@@ -205,16 +218,16 @@ html .yj-sunrise.container-luxe {
 .yj-copy h1 {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-size: clamp(51px, 5.25vw, 82px);
-  font-weight: 500;
+  font-weight: var(--heading-weight);
   line-height: 1;
-  letter-spacing: -0.044em;
+  letter-spacing: -0.032em;
   margin: 18px 0 20px;
   color: #083d34;
 }
 .yj-copy h1 em {
   display: block;
   color: #8e5920;
-  font-weight: 500;
+  font-weight: var(--heading-weight);
   font-style: italic;
 }
 .yj-copy > p {
@@ -307,7 +320,7 @@ html .yj-group #schedule h2,
 html .yj-atlas h2 {
   margin: 6px 0 9px;
   font-size: clamp(34px, 3.4vw, 52px);
-  font-weight: 530;
+  font-weight: var(--heading-weight);
   letter-spacing: -0.03em;
   line-height: 1.12;
 }
@@ -457,7 +470,7 @@ html #plan-summary {
     max-width: 96%;
     margin: auto;
     line-height: 1.5;
-    font-size: 15px;
+    font-size: 1rem;
   }
   .yj-copy p.yj-free {
     font-size: 12px;
@@ -476,7 +489,7 @@ html #plan-summary {
     gap: 4px;
   }
   .yj-copy .yj-eyebrow {
-    font-size: 10px;
+    font-size: 0.75rem;
     letter-spacing: 0.14em;
   }
   .yj-actions {
@@ -737,7 +750,7 @@ html :is([id="pricing"], [id="schedule"], [id="online-formats"]) {
 .yj-invite p {
   margin: 17px auto 22px;
   max-width: 35ch;
-  font-size: 15px;
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--sub);
 }
@@ -784,15 +797,16 @@ html :is([id="pricing"], [id="schedule"], [id="online-formats"]) {
   padding: calc(var(--hdr-h, 80px) + clamp(38px, 4vw, 70px)) 0 clamp(40px, 4vw, 72px);
 }
 .yj-intro h1 {
-  font: 500 clamp(45px, 5.1vw, 76px)/1.01 var(--font-display);
-  letter-spacing: -0.044em;
+  font: var(--heading-weight) clamp(45px, 5.1vw, 76px)/1.06 var(--font-display);
+  letter-spacing: -0.032em;
   margin: 20px 0;
 }
 .yj-intro em {
   color: var(--brass);
 }
 .yj-intro > p {
-  font-size: clamp(16px, 1.22vw, 19px);
+  font-size: clamp(1rem, 1.25vw, 1.1875rem);
+  font-weight: var(--reading-weight);
   line-height: 1.7;
   color: var(--sub);
   max-width: 45ch;
@@ -947,7 +961,7 @@ html :is([id="pricing"], [id="schedule"], [id="online-formats"]) {
 }
 .yj-seats small {
   display: block;
-  font-weight: 500;
+  font-weight: var(--heading-weight);
   color: var(--sub);
 }
 @media (max-width: 960px) {
@@ -968,7 +982,7 @@ html :is([id="pricing"], [id="schedule"], [id="online-formats"]) {
   .yj-intro > p {
     margin: auto;
     max-width: 92%;
-    font-size: 15px;
+    font-size: 1rem;
     line-height: 1.5;
   }
   .yj-intro .yj-actions {
@@ -1006,10 +1020,10 @@ html :is([id="pricing"], [id="schedule"], [id="online-formats"]) {
     width: 86%;
   }
   .yj-intro .yj-eyebrow {
-    font-size: 10px;
+    font-size: 0.75rem;
   }
   .yj-utility {
-    font-size: 12px;
+    font-size: 0.8125rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1219,8 +1233,8 @@ html [data-yj-header] picture {
   }
   html .yj-intro .yj-actions a {
     width: auto;
-    font-size: 13px;
-    padding: 11px 12px;
+    font-size: 0.875rem;
+    padding: 11px 10px;
     gap: 6px;
   }
 }
@@ -1232,6 +1246,65 @@ html [data-yj-header] picture {
     width: 92%;
   }
   .yj-intro .yj-eyebrow {
-    font-size: 10px;
+    font-size: 0.75rem;
+  }
+}
+
+/* Reading text and form controls share the same hierarchy on both locales. */
+:where(main, [data-yj-footer], dialog) p.text-sm,
+:where(main, [data-yj-footer]) li.text-sm {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+:where(main, dialog) label:not([class*="sr-only"]) {
+  font-weight: var(--label-weight);
+}
+:where(main, dialog)
+  :is(
+    textarea,
+    select,
+    input:not([type="radio"], [type="checkbox"], [type="hidden"], [type="file"])
+  ) {
+  font-size: 1rem;
+  font-weight: var(--reading-weight);
+}
+[data-yj-footer] :is(a, p).text-xs {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.yj-intro .yj-eyebrow {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.9375rem;
+  color: var(--brass);
+}
+.yj-intro .yj-actions a {
+  font-weight: 700;
+}
+.yj-intro .yj-utility {
+  font-weight: var(--label-weight);
+}
+@media (max-width: 374px) {
+  .yj-intro .yj-utility {
+    gap: 0 10px;
+  }
+  .yj-intro .yj-eyebrow {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Header chat remains available when the fixed shortcut would cover copy. */
+@media (max-width: 1439px) {
+  a[data-cta-location="floating_whatsapp"],
+  a[data-cta-location="floating_zalo"] {
+    display: none;
+  }
+}
+@media (min-width: 1440px) {
+  a[data-cta-location="floating_whatsapp"],
+  a[data-cta-location="floating_zalo"] {
+    width: 44px;
+    height: 44px;
+    left: 8px;
   }
 }
