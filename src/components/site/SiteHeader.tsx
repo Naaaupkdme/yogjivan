@@ -97,6 +97,23 @@ const MENU_ID = "yj-full-menu";
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [fullOpen, setFullOpen] = useState(false);
+  const [stillLogo, setStillLogo] = useState(false);
+  useEffect(() => {
+    try {
+      setStillLogo(localStorage.getItem("yj:still-logo") === "1");
+    } catch {
+      // The motion control also works without browser storage.
+    }
+  }, []);
+  function toggleLogoMotion() {
+    setStillLogo(!stillLogo);
+    try {
+      if (stillLogo) localStorage.removeItem("yj:still-logo");
+      else localStorage.setItem("yj:still-logo", "1");
+    } catch {
+      // Keep the choice in memory for this visit.
+    }
+  }
   const [browserHash, setBrowserHash] = useState<string>(() =>
     typeof window !== "undefined" ? window.location.hash || "" : "",
   );
@@ -259,6 +276,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 2xl:px-12">
         <a
           href={isVi ? "/vi" : "/"}
+          data-still={stillLogo || undefined}
           className="yj-home-link flex min-w-0 items-center gap-3 group"
           aria-label={isVi ? "Yog Jivan — trang chủ tiếng Việt" : "Yog Jivan Sanctuary home"}
         >
@@ -499,6 +517,19 @@ export function SiteHeader() {
                     ))}
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={toggleLogoMotion}
+                  className="min-h-11 text-sm underline underline-offset-4 motion-reduce:hidden"
+                >
+                  {isVi
+                    ? stillLogo
+                      ? "Bật chuyển động logo"
+                      : "Dừng chuyển động logo"
+                    : stillLogo
+                      ? "Resume logo animation"
+                      : "Pause logo animation"}
+                </button>
                 <div className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-1">
                   {menuGroups.map((group) => (
                     <div key={group.group}>
