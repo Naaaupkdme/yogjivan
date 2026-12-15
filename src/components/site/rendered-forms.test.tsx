@@ -12,10 +12,11 @@ import { submitLead } from "@/lib/leads";
 MotionGlobalConfig.skipAnimations = true;
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<any>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
-    Link: ({ children, to, ...props }: any) => (
+    Link: ({ children, to, ...props }: React.ComponentProps<"a"> & { to?: string }) => (
       <a href={to} {...props}>
         {children}
       </a>
@@ -36,16 +37,15 @@ vi.mock("@/lib/leads", async () => {
 });
 
 describe("Rendered forms — actual component validation, submission wiring, outcome gating, retry & mutex", () => {
-  let mockGtag: any;
-  let mockFbq: any;
+  let mockGtag: ReturnType<typeof vi.fn>;
+  let mockFbq: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockGtag = vi.fn();
     mockFbq = vi.fn();
-    (window as any).gtag = mockGtag;
-    (window as any).fbq = mockFbq;
-    (window as any).location.hostname = "www.yogjivan.com";
+    Object.assign(window, { gtag: mockGtag, fbq: mockFbq });
+    window.location.hostname = "www.yogjivan.com";
     window.localStorage.setItem(
       "yj_cookie_consent_v2",
       JSON.stringify({ analytics: true, marketing: true }),
@@ -164,7 +164,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
     });
 
     it("two immediate submissions while pending: produce exactly one intake request", async () => {
-      let resolvePromise: (v: any) => void;
+      let resolvePromise: (v: unknown) => void;
       const delayed = new Promise((resolve) => {
         resolvePromise = resolve;
       });
@@ -216,6 +216,21 @@ describe("Rendered forms — actual component validation, submission wiring, out
 
   /* ---------------------------------------------------------------- PrivateYogaEnquiryForm */
   describe("2. PrivateYogaEnquiryForm (/private-online-yoga)", () => {
+    it("keeps optional fields collapsed and reopens them for an invalid email", () => {
+      const { container } = render(<PrivateYogaEnquiryForm selectedIntent="demo" />);
+      const extras = container.querySelector("details.yj-demo-extras") as HTMLDetailsElement;
+      expect(extras.open).toBe(false);
+      expect(extras.querySelectorAll("select, input")).toHaveLength(4);
+      extras.open = true;
+      const email = extras.querySelector("#pv-email") as HTMLInputElement;
+      fireEvent.change(email, { target: { value: "invalid" } });
+      extras.open = false;
+      fireEvent.click(screen.getByRole("button", { name: "Request free demo" }));
+      expect(extras.open).toBe(true);
+      expect(email.getAttribute("aria-invalid")).toBe("true");
+      expect(submitLead).not.toHaveBeenCalled();
+    });
+
     it("switches to a package and back without sending or clearing the name", () => {
       const { container } = render(<PrivateYogaEnquiryForm selectedIntent="demo" />);
       const name = screen.getByPlaceholderText("Your full name") as HTMLInputElement;
@@ -230,14 +245,18 @@ describe("Rendered forms — actual component validation, submission wiring, out
 
     it("demo uses the existing mocked intake with distinct intent and no paid plan", async () => {
       vi.mocked(submitLead).mockResolvedValueOnce({ outcome: "accepted" });
-      const { container } = render(<PrivateYogaEnquiryForm selectedIntent="demo" selectedPlan="12-Session Plan" />);
-      fireEvent.change(screen.getByPlaceholderText("Your full name"), { target: { value: "Demo Test" } });
+      const { container } = render(
+        <PrivateYogaEnquiryForm selectedIntent="demo" selectedPlan="12-Session Plan" />,
+      );
+      fireEvent.change(screen.getByPlaceholderText("Your full name"), {
+        target: { value: "Demo Test" },
+      });
       const phone = container.querySelector('input[type="tel"]');
       const level = container.querySelector('select[name="pv-level"]');
       if (!phone || !level) throw new Error("Missing required controls");
       fireEvent.change(phone, { target: { value: "12025550123" } });
       fireEvent.change(level, { target: { value: "Complete Beginner" } });
-      fireEvent.click(screen.getByRole("button", { name: "Request a free 60-minute private yoga demo" }));
+      fireEvent.click(screen.getByRole("button", { name: "Request free demo" }));
       await waitFor(() => expect(submitLead).toHaveBeenCalledTimes(1));
       const payload = vi.mocked(submitLead).mock.calls[0]?.[0];
       expect(payload?.meta?.["funnel"]).toBe("private_yoga_demo");
@@ -348,7 +367,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
     });
 
     it("two immediate submissions while pending: produce exactly one intake request", async () => {
-      let resolvePromise: (v: any) => void;
+      let resolvePromise: (v: unknown) => void;
       const delayed = new Promise((resolve) => {
         resolvePromise = resolve;
       });
@@ -498,8 +517,17 @@ describe("Rendered forms — actual component validation, submission wiring, out
       const PRIVATE_PLANS = privatePlansFor("regular");
       expect(BASE.map((p) => p.planValue)).toEqual(PRIVATE_PLANS.map((p) => p.planValue));
       const DEC = privatePlansFor("december2026");
-      expect(DEC.map((p) => p.pricing)).toEqual(["US$99 total", "US$159 total", "US$185 total", "Request a custom plan"]);
-      expect(DEC.map((p) => p.effective).slice(0, 3)).toEqual(["US$8.25 / session", "US$7.95 / session", "US$7.71 / session"]);
+      expect(DEC.map((p) => p.pricing)).toEqual([
+        "US$99 total",
+        "US$159 total",
+        "US$185 total",
+        "Request a custom plan",
+      ]);
+      expect(DEC.map((p) => p.effective).slice(0, 3)).toEqual([
+        "US$8.25 / session",
+        "US$7.95 / session",
+        "US$7.71 / session",
+      ]);
       expect(JSON.stringify(DEC.slice(0, 3))).not.toMatch(/save|Compared/i);
       expect(PRIVATE_PLANS.length).toBe(4);
       const sessionCounts = PRIVATE_PLANS.map((p) => p.sessions);
@@ -650,7 +678,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
     });
 
     it("two immediate submissions while pending: produce exactly one intake request", async () => {
-      let resolvePromise: (v: any) => void;
+      let resolvePromise: (v: unknown) => void;
       const delayed = new Promise((resolve) => {
         resolvePromise = resolve;
       });
@@ -798,7 +826,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
     });
 
     it("two immediate submissions while pending: produce exactly one intake request", async () => {
-      let resolvePromise: (v: any) => void;
+      let resolvePromise: (v: unknown) => void;
       const delayed = new Promise((resolve) => {
         resolvePromise = resolve;
       });
