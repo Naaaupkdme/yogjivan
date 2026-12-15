@@ -1096,7 +1096,7 @@ function PrivateYogaPage() {
                 loading="lazy"
                 className="aspect-video w-full object-cover"
               />
-              <figcaption className="bg-black/40 px-4 py-2.5 text-xs text-foreground/70">
+              <figcaption className="bg-surface-2 px-4 py-2.5 text-xs text-foreground/70">
                 Photographed in the Yog Jivan studio — not an online session.
               </figcaption>
             </figure>

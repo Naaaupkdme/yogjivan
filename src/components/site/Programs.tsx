@@ -54,7 +54,7 @@ export function Programs() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.8 }}
-            className="relative overflow-hidden rounded-[2rem] border border-white/8 bg-[linear-gradient(180deg,oklch(0.18_0.005_60/0.6),oklch(0.13_0.005_60/0.7))] p-10"
+            className="relative overflow-hidden rounded-[2rem] border border-white/8 bg-card p-10"
           >
             <p className="eyebrow">{STUDIO.tag}</p>
             <h3 className="mt-3 font-display text-3xl md:text-4xl">{STUDIO.name}</h3>
@@ -85,7 +85,7 @@ export function Programs() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.8, delay: 0.1 }}
-            className="relative overflow-hidden rounded-[2rem] border border-[color:var(--gold)]/40 bg-[linear-gradient(180deg,oklch(0.20_0.01_70/0.6),oklch(0.12_0.005_60))] p-10 shadow-[var(--shadow-gold)]"
+            className="relative overflow-hidden rounded-[2rem] border border-[color:var(--gold)]/40 bg-card p-10 shadow-[var(--shadow-gold)]"
           >
             <p className="eyebrow">Private 1-on-1 Yoga</p>
             <h3 className="mt-3 font-display text-3xl md:text-4xl">Personal Training</h3>

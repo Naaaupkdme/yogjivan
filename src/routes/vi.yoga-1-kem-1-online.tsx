@@ -276,7 +276,7 @@ function ViPrivate() {
                   onClick={(e) => openTuVan(e, "package", `${card.sessions}-Session Plan`)}
                   className={
                     card.featured
-                      ? "mt-4 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-3 py-2 text-xs font-semibold text-black"
+                      ? "mt-4 inline-flex items-center justify-center rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white"
                       : "mt-4 inline-flex items-center justify-center rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-foreground hover:bg-white/20"
                   }
                 >

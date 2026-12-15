@@ -142,7 +142,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
     faqs: [
       { q: "Is online guidance the same as in-person teaching?", a: "No. A live teacher can observe a lot on screen, but an online view has limits and cannot replace hands-on or clinical assessment." },
       { q: "Does the teacher watch me the whole class?", a: "A private teacher can focus on you and give individual cues throughout your session. Group classes are capped at eight students so the teacher can give individual feedback as the class moves." },
-      { q: "What if my internet drops?", a: "Tell us and we will arrange how to continue. Recordings of missed live group classes are available to members for 48 hours." },
+      { q: "What if my internet drops?", a: "Tell us and we will arrange how to continue." },
     ],
     cta: PRIVATE_CTA,
   },

@@ -94,7 +94,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What if I miss a class?",
-    a: ONLINE_CLASS.recordings.note,
+    a: ONLINE_CLASS.makeup,
   },
   {
     q: "What do I need at home?",

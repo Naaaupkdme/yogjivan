@@ -51,18 +51,18 @@ export function GroupCityPicker({
           search.current?.focus();
           dialog.current?.querySelector("[data-results]")?.scrollTo(0, 0);
         }}
-        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-[#87745a] bg-[#211b16] p-3 text-left text-[#fff6e4]"
+        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-[#87745a] bg-card p-3 text-left text-foreground"
       >
         <span>
           {city || "Other city"}
-          {city && <span className="text-[#d9c7ad]"> · {countries[cities[city]]}</span>}
+          {city && <span className="text-muted-foreground"> · {countries[cities[city]]}</span>}
         </span>
         <ChevronDown size={18} aria-hidden />
       </button>
       <dialog
         ref={dialog}
         aria-labelledby="city-title"
-        className="fixed inset-0 m-auto max-h-[85dvh] w-[min(92vw,28rem)] overflow-hidden rounded-2xl border border-[#786448] bg-[#1c1612] p-0 text-[#fff6e4] shadow-2xl backdrop:bg-black/75"
+        className="fixed inset-0 m-auto max-h-[85dvh] w-[min(92vw,28rem)] overflow-hidden rounded-2xl border border-[#786448] bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/75"
       >
         <div className="flex max-h-[84dvh] flex-col">
           <div className="flex items-center justify-between px-4 pt-2">
@@ -78,12 +78,12 @@ export function GroupCityPicker({
               <X size={20} aria-hidden />
             </button>
           </div>
-          <div className="mx-4 my-2 flex items-center gap-2 rounded-xl border border-[#9a835f] bg-[#110e0b] px-3 focus-within:ring-2 focus-within:ring-[#e7c387]">
+          <div className="mx-4 my-2 flex items-center gap-2 rounded-xl border border-[#9a835f] bg-card px-3 focus-within:ring-2 focus-within:ring-[#e7c387]">
             <Search size={18} aria-hidden />
             <input
               autoComplete="off"
               type="search"
-              className="min-h-12 w-full min-w-0 bg-transparent text-base text-[#fff6e4] outline-none placeholder:text-[#c9b9a7]"
+              className="min-h-12 w-full min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
               ref={search}
               aria-label="Search by city or country"
               placeholder="Try Toronto, UK or Australia"
@@ -105,7 +105,7 @@ export function GroupCityPicker({
               }}
             />
           </div>
-          <p className="px-5 pb-2 text-sm text-[#d9c7ad]" role="status">
+          <p className="px-5 pb-2 text-sm text-muted-foreground" role="status">
             {list.length === 0
               ? "No match. Choose Other city below."
               : list.length + " " + (list.length === 1 ? "city" : "cities")}
@@ -117,11 +117,11 @@ export function GroupCityPicker({
                 type="button"
                 aria-pressed={c === city}
                 onClick={() => select(c)}
-                className="flex min-h-14 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[#fff6e4] hover:bg-[#382c20] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#edcf94] aria-pressed:bg-[#44341f]"
+                className="flex min-h-14 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-foreground hover:bg-surface-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#edcf94] aria-pressed:bg-surface-3"
               >
                 <span>
                   {c}
-                  <span className="block text-sm text-[#deccb4]">{countries[cities[c]]}</span>
+                  <span className="block text-sm text-muted-foreground">{countries[cities[c]]}</span>
                 </span>
                 {c === city && <Check size={19} aria-hidden />}
               </button>
@@ -129,7 +129,7 @@ export function GroupCityPicker({
           </div>
           <button
             type="button"
-            className="min-h-14 border-t border-[#705c40] px-5 text-left text-[#efd09c]"
+            className="min-h-14 border-t border-[#705c40] px-5 text-left text-gold"
             onClick={() => select("")}
           >
             Other city · choose time zone

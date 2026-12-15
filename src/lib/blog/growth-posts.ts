@@ -1,3 +1,4 @@
+import { ONLINE_CLASS } from "@/lib/facts/online-class";
 // High-intent articles supporting the local, online, comparison and desk-work clusters.
 import { PRIVATE_ONLINE_SINGLE_SUMMARY } from "@/lib/facts/pricing";
 import type { BlogPost } from "@/lib/blog/types";
@@ -147,7 +148,7 @@ export const GROWTH_POSTS: BlogPost[] = [
     keyTakeaways: [
       "A short 15-minute onboarding and practice-safety conversation comes first.",
       "Classes are 60 minutes with a maximum of eight students and real-time verbal guidance.",
-      "Members can catch up on a missed class recording for 48 hours.",
+      ONLINE_CLASS.makeup,
     ],
     updated: "2026-12-14",
     body: [
@@ -172,7 +173,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       { type: "h2", text: "Step 5 — questions and modifications" },
       { type: "p", text: "You can ask questions. If a posture does not suit your body on the day, say so and you will be given an alternative. Nothing in a Yog Jivan class requires you to push into pain." },
       { type: "h2", text: "If you miss a class" },
-      { type: "p", text: "Members can access a recording of a missed class for 48 hours, so an unexpected work meeting does not break the week. Recordings are a catch-up option, not a replacement for live correction." },
+      { type: "p", text: ONLINE_CLASS.makeup },
       { type: "h2", text: "The introductory offer" },
       { type: "p", text: "New students can start with one free 60-minute live group class in English. No card is required, and there is one introductory offer per new student. The onboarding conversation happens before your first live class." },
     ],
@@ -184,7 +185,7 @@ export const GROWTH_POSTS: BlogPost[] = [
     ],
     faqs: [
       { q: "Do I have to keep my camera on?", a: "Camera on is expected in live classes, because it is what makes real-time posture correction possible. We explain framing and privacy during onboarding." },
-      { q: "What if I miss a class?", a: "Members can watch the recording of a missed class for 48 hours." },
+      { q: "What if I miss a class?", a: ONLINE_CLASS.makeup },
       { q: "Which languages are classes taught in?", a: "English." },
     ],
     cta: {

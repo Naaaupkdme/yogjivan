@@ -13,12 +13,12 @@ import {
 import { waHref, waIntentForPath } from "@/lib/wa";
 
 const BTN =
-  "inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-3 py-3 text-center text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.18em] text-black max-[360px]:px-2 max-[360px]:text-[0.64rem] max-[360px]:tracking-[0.08em]";
+  "inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-center text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.18em] text-white max-[360px]:px-2 max-[360px]:text-[0.64rem] max-[360px]:tracking-[0.08em]";
 const BTN_GHOST =
   "inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-center text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.18em] text-foreground max-[360px]:px-2 max-[360px]:text-[0.64rem] max-[360px]:tracking-[0.08em]";
 
 const SHELL =
-  "mx-3 mb-3 grid grid-cols-2 gap-2 rounded-2xl border border-[color:var(--gold)]/30 bg-black/55 p-2 backdrop-blur-xl shadow-[0_18px_50px_-12px_rgba(0,0,0,0.6),0_0_24px_-8px_color-mix(in_oklab,var(--gold)_55%,transparent)]";
+  "mx-3 mb-3 grid grid-cols-2 gap-2 rounded-2xl border border-[color:var(--gold)]/30 bg-card p-2 backdrop-blur-xl shadow-[0_18px_50px_-12px_rgba(0,0,0,0.6),0_0_24px_-8px_color-mix(in_oklab,var(--gold)_55%,transparent)]";
 
 /** Vietnamese secondary action, contextual to the current VI route. */
 function viSecondary(clean: string) {
@@ -64,12 +64,12 @@ export function MobileStickyCTA() {
     const sec = viSecondary(clean);
     return (
       <div
-        className="fixed inset-x-0 bottom-0 z-40 md:hidden"
+        role="navigation" className="fixed inset-x-0 bottom-0 z-40 md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom,0px)" }}
         data-floating-cta
         aria-label="Liên hệ nhanh"
       >
-        <div className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-black/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-background to-transparent" />
         <div className={SHELL}>
           <a
             href={CONTACT.zalo}
@@ -102,12 +102,12 @@ export function MobileStickyCTA() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 md:hidden"
+      role="navigation" className="fixed inset-x-0 bottom-0 z-40 md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom,0px)" }}
       data-floating-cta
       aria-label="Quick booking"
     >
-      <div className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-black/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-background to-transparent" />
       <div className={SHELL}>
         {PAGE_PRIMARY_CTA[clean] ? (
           <button

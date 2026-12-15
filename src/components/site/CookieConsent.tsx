@@ -97,7 +97,7 @@ export function CookieConsent() {
               <span className="sm:hidden">
                 We use essential cookies. Analytics and marketing cookies only with your permission. See our{" "}
               </span>
-              <Link to="/privacy" className="text-[color:var(--gold)] underline-offset-4 hover:underline">Privacy Policy</Link>.
+              <Link to="/privacy" className="text-[color:var(--gold)] underline-offset-4 underline">Privacy Policy</Link>.
             </p>
           </div>
           <div className="grid flex-shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap">

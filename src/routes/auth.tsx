@@ -90,7 +90,7 @@ function AuthPage() {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-full bg-[color:var(--gold)] px-6 py-3 text-sm font-medium text-black disabled:opacity-60"
+          className="w-full rounded-full bg-[color:var(--gold)] px-6 py-3 text-sm font-medium text-white disabled:opacity-60"
         >
           {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Sign up"}
         </button>

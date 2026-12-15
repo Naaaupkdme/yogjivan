@@ -65,14 +65,14 @@ export function VideoTestimonials() {
                   type="button"
                   onClick={() => setPlaying(true)}
                   className="group absolute inset-0 grid place-items-center bg-cover bg-center"
-                  style={{
-                    backgroundImage: `url(https://img.youtube.com/vi/${current.youtubeId}/maxresdefault.jpg)`,
-                  }}
                   aria-label={`Play testimonial from ${current.name}`}
                 >
+                  <img alt="" width={1280} height={720} loading="lazy" decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    src={`https://img.youtube.com/vi/${current.youtubeId}/maxresdefault.jpg`} />
                   <div className="absolute inset-0 bg-black/40 transition-colors group-hover:bg-black/25" />
                   <div className="relative grid h-20 w-20 place-items-center rounded-full border border-[color:var(--gold)]/60 bg-black/60 backdrop-blur transition-transform group-hover:scale-105">
-                    <Play className="h-8 w-8 fill-[color:var(--gold)] text-[color:var(--gold)]" />
+                    <Play className="h-8 w-8 fill-white text-white" />
                   </div>
                 </button>
               )}

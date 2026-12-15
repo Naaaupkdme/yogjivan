@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Yog Jivan" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#151210" },
+      { name: "theme-color", content: "#fffaf0" },
       { property: "og:title", content: ROOT_TITLE },
       { name: "twitter:title", content: ROOT_TITLE },
       { property: "og:description", content: ROOT_DESC },
@@ -277,7 +277,7 @@ function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
   return (
-    <html lang={isViPath(pathname) ? "vi" : "en"}>
+    <html data-theme="ivory" lang={isViPath(pathname) ? "vi" : "en"}>
       <head>
         {/* Google Tag Manager — container infrastructure only. */}
         {!isRecruitment && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
@@ -513,7 +513,7 @@ function RootComponent() {
           ) : (
             <>
               <FloatingWhatsApp />
-              <FloatingConsultationCTA />
+              <nav aria-label={isViPath(pathname) ? "Tư vấn" : "Consultation"}><FloatingConsultationCTA /></nav>
               <LanguageSuggestionBanner />
               <ExitIntentModal />
               <MobileStickyCTA />

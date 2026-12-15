@@ -239,7 +239,7 @@ export function SiteHeader() {
   }, [fullOpen]);
 
   return (
-    <header
+    <header data-yj-header=""
       className={`fixed inset-x-0 top-0 z-50 w-full transition-[background,border,box-shadow] duration-500 ${
         scrolled || fullOpen
           ? "bg-[color-mix(in_oklab,var(--onyx)_88%,transparent)] backdrop-blur-2xl border-b border-[color-mix(in_oklab,var(--gold)_18%,transparent)] shadow-[0_18px_50px_-30px_color-mix(in_oklab,var(--gold)_45%,transparent)]"
@@ -273,7 +273,7 @@ export function SiteHeader() {
           </div>
         </a>
 
-        <nav className="hidden lg:flex min-w-0 items-center gap-3 xl:gap-5">
+        <nav aria-label={isVi ? "Điều hướng chính" : "Main navigation"} className="hidden lg:flex min-w-0 items-center gap-3 xl:gap-5">
           {navItems.map((item) => (
             <a key={item.href} href={item.href}
               className="whitespace-nowrap text-[0.6rem] xl:text-[0.64rem] uppercase tracking-[0.14em] xl:tracking-[0.18em] text-muted-foreground transition-colors duration-300 hover:text-[color:var(--gold)]">

@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TherapeuticLanding, SHARED_CREDENTIAL_ICONS, type QA } from "@/components/site/TherapeuticLanding";
 import { masterImages, socialImageMeta } from "@/lib/images";
 
+import { ONLINE_CLASS } from "@/lib/facts/online-class";
+
 const CANONICAL = "https://www.yogjivan.com/yoga-for-expats-in-vietnam";
 
 const ANSWER_CAPSULE =
@@ -52,7 +54,7 @@ const QUESTIONS: QA[] = [
       "Travel-friendly: continue live from hotels, Airbnbs, extended trips.",
       "Relocation-friendly: your practice moves with you to the next country.",
       
-      "Members receive a 48-hour catch-up recording if a live class is missed.",
+      ONLINE_CLASS.makeup,
     ],
   },
   {

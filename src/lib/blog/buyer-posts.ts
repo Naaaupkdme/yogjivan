@@ -38,7 +38,7 @@ export const BUYER_POSTS: BlogPost[] = [
         `Live ${ONLINE_CLASS.durationMinutes}-minute classes on ${ONLINE_CLASS.platform}.`,
         "A maximum of eight students per class, so the teacher can see and correct each person.",
         "Live group teaching in English.",
-        "A catch-up recording available to members for 48 hours if you miss a class.",
+        ONLINE_CLASS.makeup,
         "A short 15-minute onboarding and practice-safety conversation before your first class.",
       ]},
       { type: "h2", text: "What does a private online session cost?" },

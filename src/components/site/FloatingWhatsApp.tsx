@@ -10,6 +10,7 @@ export function FloatingWhatsApp() {
   const chat = useChatChannel();
 
   return (
+    <nav aria-label={chat.ariaLabel}>
     <a
       href={chat.href}
       target="_blank"
@@ -34,5 +35,6 @@ export function FloatingWhatsApp() {
       />
       {chat.isVi ? <ZaloIcon className="relative h-6 w-6" /> : <MessageCircle className="relative h-6 w-6" />}
     </a>
+    </nav>
   );
 }

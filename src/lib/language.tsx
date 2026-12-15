@@ -1,5 +1,5 @@
 import { PUBLIC_TRUST } from "@/lib/facts/trust";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { LANG_STORAGE_KEY, langForPath, preferredLocaleRedirect } from "@/lib/locale-routes";
 
@@ -192,7 +192,7 @@ type ContextValue = {
 const Ctx = createContext<ContextValue>({
   lang: "EN",
   setLang: () => {},
-  theme: "midnight",
+  theme: "ivory",
   setTheme: () => {},
   t: copy.EN,
 });
@@ -202,15 +202,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const location = useRouterState({ select: (s) => s.location });
   // The URL owns the rendered language: English URLs always render English copy.
   const lang = langForPath(location.pathname);
-  const [theme, setThemeState] = useState<ThemeName>("midnight");
   const checkedPreference = useRef(false);
-
-  useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem("yj_theme") as ThemeName | null;
-      if (savedTheme === "midnight" || savedTheme === "earth" || savedTheme === "ivory") setThemeState(savedTheme);
-    } catch {}
-  }, []);
 
   // Initial client mount only: honour a saved "VI" preference on an English
   // route that has a true Vietnamese counterpart. No server/IP/header redirects.
@@ -228,14 +220,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [router]);
 
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      // NOTE: <html lang> is owned by the URL (see src/lib/locale-routes.ts).
-      document.documentElement.dataset.theme = theme;
-    }
-    try { localStorage.setItem("yj_theme", theme); } catch {}
-  }, [theme]);
-
   /** Saves the preference only; navigation is done by the EN/VI links. */
   const setLang = useCallback((next: Lang) => {
     try { localStorage.setItem(LANG_STORAGE_KEY, next); } catch {}
@@ -244,10 +228,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ContextValue>(() => ({
     lang,
     setLang,
-    theme,
-    setTheme: setThemeState,
+    theme: "ivory",
+    setTheme: () => {},
     t: copy[lang],
-  }), [lang, setLang, theme]);
+  }), [lang, setLang]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

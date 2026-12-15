@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, User, Users, MapPin, Heart, Home, Briefcase, Baby } from "lucide-react";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
-import { TEACHER } from "@/lib/facts/teacher";
 import { STUDIO_HOURS } from "@/lib/facts/locations";
 
 /**
@@ -48,7 +47,7 @@ export function PrimaryPaths() {
             <Users className="h-5 w-5 text-[color:var(--gold)]" />
             <h3 className="mt-4 font-display text-xl leading-tight">Live Online Group Yoga</h3>
             <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-              {ONLINE_CLASS.durationMinutes}-minute video classes with {TEACHER.name}, with up to {ONLINE_CLASS.maxGroupSize} students and live feedback.
+              {ONLINE_CLASS.durationMinutes} minutes in English, up to {ONLINE_CLASS.maxGroupSize} students and live feedback. Try one class free, then choose two or four days a week.
             </p>
             <span className={more}>See group classes <ArrowRight className="h-3.5 w-3.5" /></span>
           </Link>

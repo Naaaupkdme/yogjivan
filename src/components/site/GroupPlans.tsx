@@ -39,6 +39,20 @@ export function GroupPlans({ selected, onSelect, vi }: Props) {
                 <ArrowUpRight aria-hidden size={17} />
               )}
             </span>
+            {onSelect && (
+              <span className="plan-intent">
+                {
+                  (
+                    {
+                      essential8: "Busy weeks",
+                      complete16: "Regular practice",
+                      complete48: "Save US$7",
+                      complete96: "Save US$24",
+                    } as const
+                  )[p.id]
+                }
+              </span>
+            )}
             <span className="yj-plan-price">
               <span>US$</span>
               {p.priceUSD}

@@ -5,15 +5,10 @@ export const ONLINE_CLASS = {
   maxGroupSize: 8,
   cameraRequired: true,
   cameraNote:
-    "Camera on is required so your teacher can see your alignment and correct you in real time. Members who miss a class can use the 48-hour catch-up recording.",
+    "Camera on is required so your teacher can see your alignment and correct you in real time.",
   languages: ["English", "Vietnamese", "Hindi"] as const,
   platform: "Zoom / Google Meet",
-  recordings: {
-    available: true,
-    windowHours: 48,
-    note:
-      "Members can catch up on a missed class with a recording available for 48 hours. Live attendance is encouraged — a recording cannot correct your posture.",
-  },
+  makeup: "For a missed live group class, ask us to confirm a place in another suitable group in the same four-week block. A switch depends on space and uses the original class credit. The sequence may differ.",
   onboarding: {
     minutes: 15,
     label: "Onboarding & practice-safety conversation",

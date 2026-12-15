@@ -30,6 +30,8 @@ export const WORKDAY_POSTS: BlogPost[] = [
         type: "p",
         text: "Start with your first commitment. For a 09:00 office start, take away 35 minutes of travel and 30 minutes to shower and eat. You need to finish by 07:55. A 06:30–07:30 session leaves 25 minutes to spare. A 07:00 start works better when the commute disappears.",
       },
+      { type:"h2", text:"Which class fits a 9-to-5 desk job?" },
+      { type:"p", text:"In January 2027, a 06:30 online yoga class in Toronto or New York finishes at 07:30. In London, the 07:00 class finishes at 08:00. If your commute takes an hour, consider the 19:30 London group instead. In Sydney and Melbourne, the 18:00 group suits days you work from home. [Compare local morning and evening times](/online-yoga-classes#local-guide)." },
       { type: "h2", text: "Can an evening class survive a late meeting?" },
       {
         type: "p",
@@ -156,12 +158,12 @@ export const WORKDAY_POSTS: BlogPost[] = [
       { type: "h2", text: "What time is the same live class across Canada?" },
       {
         type: "p",
-        text: "One January example starts at 19:00 in Toronto, Ottawa and Montréal. That is 18:00 in Winnipeg and 17:00 in Calgary and Edmonton. The same hour can feel very different across offices. These are examples for winter. Check the [current timetable](/online-yoga-classes#schedule) for availability in English.",
+        text: "In January 2027, the same live online yoga class starts at 19:00 in Toronto, Ottawa, Montréal and Winnipeg, 18:00 in Calgary and Edmonton, and 17:00 in Vancouver. The same hour can feel very different across offices. These are examples for winter. Check the [current timetable](/online-yoga-classes#schedule) for availability in English.",
       },
       { type: "h2", text: "How much room is there after work?" },
       {
         type: "p",
-        text: "Imagine leaving the office at 16:00, spending 45 minutes on the way home and taking 15 minutes to get ready. In Edmonton that leaves no margin for a late bus. In Winnipeg it leaves an hour. If your office days are unpredictable, suggest a later start and include the days you work remotely.",
+        text: "Imagine leaving the office at 16:00, spending 45 minutes on the way home and taking 15 minutes to get ready. In Vancouver that leaves no margin for a late bus. Edmonton gives you one hour and Winnipeg gives you two. If your office days are unpredictable, suggest a later start and include the days you work remotely.",
       },
       { type: "h2", text: "How do I set up a shared room on a dark evening?" },
       {

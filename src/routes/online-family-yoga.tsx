@@ -488,7 +488,7 @@ function FamilyYogaPage() {
               onClick={() => setSelectedPax(3)}
               className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
                 selectedPax === 3
-                  ? "bg-[color:var(--gold)] text-black shadow-sm"
+                  ? "bg-[color:var(--gold)] text-white shadow-sm"
                   : "border border-white/20 bg-white/5 text-foreground hover:bg-white/10"
               }`}
             >
@@ -499,7 +499,7 @@ function FamilyYogaPage() {
               onClick={() => setSelectedPax(4)}
               className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
                 selectedPax === 4
-                  ? "bg-[color:var(--gold)] text-black shadow-sm"
+                  ? "bg-[color:var(--gold)] text-white shadow-sm"
                   : "border border-white/20 bg-white/5 text-foreground hover:bg-white/10"
               }`}
             >
@@ -598,7 +598,7 @@ function FamilyYogaPage() {
             </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 text-xs">
               {(["family3", "family4"] as const).map((kind) => (
-                <div key={kind} className="rounded-xl border border-white/10 bg-black/20 p-4">
+                <div key={kind} className="rounded-xl border border-white/10 bg-surface-2 p-4">
                   <p className="font-semibold text-foreground text-sm">
                     {SHARED_PRICING_TABLE[kind].pax} Participants (Single: US${SHARED_PRICING_TABLE[kind].singleUSD} total)
                   </p>

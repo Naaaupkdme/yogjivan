@@ -1,3 +1,4 @@
+import { ArrowRight, Clock3, ChevronDown, UsersRound, Sunrise } from "lucide-react";
 import { hreflangLinks, PAIR_ONLINE_GROUP } from "@/lib/locale-routes";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FurtherReading } from "@/components/site/FurtherReading";
@@ -10,10 +11,18 @@ import {
 import { masterImages, socialImageMeta } from "@/lib/images";
 import { GroupSchedule } from "@/components/site/GroupSchedule";
 const CANONICAL = "https://www.yogjivan.com/online-yoga-classes";
-const ONLINE_TITLE = "Live Online Yoga Classes Before & After Work | Yog Jivan";
+const ONLINE_TITLE = "Live Online Yoga Classes Before or After Work | Yog Jivan";
 const ONLINE_DESC =
-  "Try a free 60-minute online group yoga class in English. Up to eight students, live feedback and local times. Choose 8 classes for US$19 or 16 for US$29.";
+  "Try a free 60-minute live online yoga class before or after work. Find local times for small groups of up to eight. Get 8 classes for US$19 or 16 for US$29.";
 const FAQS = [
+  {
+    q: "How do small group yoga classes work for office workers?",
+    a: "Pick an hour that fits your commute. In January 2027, Toronto and New York have 06:30 and 19:00 starts. London has 07:00 and 19:30 starts. Sydney and Melbourne have 06:30 and 18:00 starts. The timetable shows the date in your city.",
+  },
+  {
+    q: "What can beginners practise after a day at a desk?",
+    a: "Try a supported balance, gentle hip and shoulder mobility, or a short breathing practice. Your teacher can offer a seated variation or a slower transition. Open a lesson in the weekly plan to see its focus.",
+  },
   {
     q: "How does the free trial work?",
     a:
@@ -34,7 +43,7 @@ const FAQS = [
   },
   {
     q: "Can I take an evening class if I miss my morning group?",
-    a: "Yes, when a suitable group has a spare place in the same four-week block. Ask us to confirm the switch before joining. The sequence may differ. A confirmed make-up uses the original class credit.",
+    a: ONLINE_CLASS.makeup,
   },
   {
     q: "How do I renew or change plans?",
@@ -63,7 +72,7 @@ export const Route = createFileRoute("/online-yoga-classes")({
       { name: "twitter:title", content: ONLINE_TITLE },
       { name: "twitter:description", content: ONLINE_DESC },
     ],
-    links: [{ rel: "canonical", href: CANONICAL }, ...hreflangLinks(PAIR_ONLINE_GROUP)],
+    links: [{ rel: "preload", as: "image", href: "/morning.svg" }, { rel: "canonical", href: CANONICAL }, ...hreflangLinks(PAIR_ONLINE_GROUP)],
     scripts: [
       {
         type: "application/ld+json",
@@ -134,24 +143,42 @@ export const Route = createFileRoute("/online-yoga-classes")({
 function OnlineYogaClassesPage() {
   return (
     <>
-      <header className="container-luxe max-w-5xl pb-8 pt-28 sm:pt-36">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#edcc90]">
-          Live in English · 60 min · Max 8
-        </p>
-        <h1 className="max-w-4xl font-display text-4xl leading-[1.06] sm:text-6xl">
-          Live online yoga classes <span className="text-[#edcc90]">before or after work</span>
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
-          Practise at home with live teacher feedback. Start with one free group class. Plans from
-          US$19 every 4 weeks.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center gap-4">
-          <a className="btn-gold" href="#schedule" data-cta-location="online_group_hero_enquiry">
-            Pick a free trial time ↓
-          </a>
-          <a className="py-2 underline underline-offset-4" href="#pricing">
-            Compare plans
-          </a>
+      <header className="container-luxe yj-sunrise">
+        <div className="yj-landscape" aria-hidden="true"></div>
+        <div className="yj-copy">
+          <div className="yj-eyebrow">
+            <Sunrise aria-hidden="true" size={22} />
+            Small groups · Live in English
+          </div>
+          <h1>
+            Live online yoga <em>before or after work</em>
+          </h1>
+          <p>
+            Practise at home with a teacher who can see you, guide you and adapt each pose.
+            Beginners are welcome.
+          </p>
+          <ul>
+            <li>
+              <Clock3 />
+              60 minutes
+            </li>
+            <li>
+              <UsersRound />
+              Up to 8 people
+            </li>
+            <li>
+              From <strong>US$19</strong> / 4 weeks
+            </li>
+          </ul>
+          <div className="yj-actions">
+            <a className="btn-gold" href="#schedule" data-cta-location="online_group_hero_enquiry">
+              Find a free trial <ArrowRight size={17} />
+            </a>
+            <a href="#pricing">
+              Compare plans <ChevronDown size={16} />
+            </a>
+          </div>
+          <p className="yj-free">One free class per new student. No card needed.</p>
         </div>
       </header>
       <GroupSchedule />

@@ -72,9 +72,16 @@ export function slotEnd(id: Slot) {
   return starts[id].at + (21 + starts[id].days[3]) * dayMs + 3600000;
 }
 export const cycleEnd = Math.max(...slots.map(slotEnd));
+// Jan–Feb 2027 timetable. Older Intl databases differ across clients and servers.
+// Keep the original IANA zone on the request. These display offsets apply only to this cohort.
+const jan27:Record<string,string> = {
+  "America/Winnipeg":"Etc/GMT+5",
+  "America/Edmonton":"Etc/GMT+6",
+  "America/Vancouver":"Etc/GMT+7",
+};
 export function lessons(id: Slot, plan: Plan, timeZone: string) {
   const fmt = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("en-GB", { timeZone, ...options });
+    new Intl.DateTimeFormat("en-GB", { timeZone: jan27[timeZone] ?? timeZone, ...options });
   const weekday = fmt({ weekday: "short" }),
     date = fmt({ day: "numeric", month: "short" }),
     clock = fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

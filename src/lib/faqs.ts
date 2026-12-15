@@ -32,7 +32,7 @@ export const FAQS = [
   },
   {
     q: "What if I miss a live class?",
-    a: ONLINE_CLASS.recordings.note,
+    a: ONLINE_CLASS.makeup,
   },
   {
     q: "What languages are classes taught in?",

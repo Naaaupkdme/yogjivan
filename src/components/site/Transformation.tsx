@@ -61,7 +61,7 @@ export function Transformation() {
               className="w-full object-cover"
             />
             {/* Labels */}
-            <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-border/60 bg-black/55 px-3 py-1 text-[0.55rem] uppercase tracking-[0.24em] text-foreground/85 backdrop-blur-sm">
+            <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-border/60 bg-card px-3 py-1 text-[0.55rem] uppercase tracking-[0.24em] text-foreground/85 backdrop-blur-sm">
               Before
             </div>
             <div className="pointer-events-none absolute right-3 top-3 rounded-full border border-[color:var(--gold)]/45 bg-[color:var(--gold)]/15 px-3 py-1 text-[0.55rem] uppercase tracking-[0.24em] text-[color:var(--gold)] backdrop-blur-sm">

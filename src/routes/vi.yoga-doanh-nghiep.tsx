@@ -442,7 +442,7 @@ function ViCorporatePage() {
                 Yoga 1 Kèm 1 Online
               </Link>
               <span> hoặc trao đổi với phòng tập qua </span>
-              <Link to="/contact" className="text-[color:var(--gold)] hover:underline">
+              <Link to="/contact" className="text-[color:var(--gold)] underline">
                 Thông tin liên hệ & Phòng tập
               </Link>
               .

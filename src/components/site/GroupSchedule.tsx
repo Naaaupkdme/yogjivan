@@ -34,7 +34,7 @@ const course = [
     "Desk reset & Yoga Nidra",
     "Link side bends and gentle turns, then settle into a guided body scan.",
   ],
-  ["Restorative evening flow", "Explore simple supported poses and a quiet breathing pause."],
+  ["Restorative flow", "Explore simple supported poses and a quiet breathing pause."],
   ["Balance in motion", "Move between standing shapes using a wall when useful."],
   ["Slow flow", "Repeat a short sequence at two speeds and choose where to pause."],
   ["Yin & attention", "Use supported stretches and bring attention back to sound or breath."],
@@ -63,12 +63,12 @@ const phases = [
   ["Independent practice", "Choose variations and build a short routine for busy workdays."],
 ];
 const card =
-  "yj-choice min-w-0 rounded-2xl border p-3 text-left sm:p-5 border-[#80766a] bg-[#1b1612]";
+  "yj-choice min-w-0 rounded-2xl border p-3 text-left sm:p-5 border-[#80766a] bg-card";
 const accent = "yj-accent";
 const h = "mb-4 font-display text-3xl leading-tight sm:text-4xl";
-const muted = "text-sm leading-relaxed text-[#d4c7b7]";
+const muted = "text-sm leading-relaxed text-muted-foreground";
 const field =
-  "block mt-2 min-h-12 w-full min-w-0 rounded-xl border border-[#907954] bg-[#211b16] px-3 text-base text-[#fff5e3] [color-scheme:dark]";
+  "block mt-2 min-h-12 w-full min-w-0 rounded-xl border border-[#907954] bg-card px-3 text-base text-foreground [color-scheme:light]";
 const cost = (p: Plan) => "US$" + p.priceUSD;
 const benefits: Record<Plan["id"], string> = {
   essential8:
@@ -93,6 +93,35 @@ const classSteps = [
     "Rest, then pick a movement or breathing cue to revisit next time.",
   ],
 ];
+const markets = [
+  ["Canada", ["Toronto", "Montréal", "Ottawa", "Winnipeg", "Calgary", "Edmonton", "Vancouver"]],
+  [
+    "United States",
+    [
+      "New York",
+      "Philadelphia",
+      "Boston",
+      "Buffalo",
+      "Minneapolis",
+      "Chicago",
+      "Denver",
+      "Los Angeles",
+    ],
+  ],
+  ["United Kingdom", ["London", "Birmingham", "Manchester"]],
+  ["Australia", ["Sydney", "Melbourne", "Brisbane", "Perth"]],
+  ["United Arab Emirates, Qatar & Saudi Arabia", ["Dubai", "Abu Dhabi", "Doha", "Riyadh"]],
+  ["India & Vietnam", ["Delhi", "Bengaluru", "Mumbai", "Hanoi"]],
+] as [string, string[]][];
+const workTimes = Object.fromEntries(
+  [...new Set(Object.values(cities))].map((zone) => [
+    zone,
+    slots
+      .map((id) => ({ id, time: calendar(id, ONLINE_PLANS[1], zone).time }))
+      .filter(({ time: t }) => (t >= "06:00" && t <= "08:00") || (t >= "17:00" && t <= "20:30"))
+      .sort((a, b) => a.time.localeCompare(b.time)),
+  ]),
+);
 export function GroupSchedule() {
   const [city, setCity] = useState("Toronto");
   const [other, setOther] = useState("");
@@ -114,6 +143,20 @@ export function GroupSchedule() {
   const name = city || other.trim();
   const table = open.map((id) => ({ id, ...calendar(id, plan, chosenZone) }));
   const choice = table.find((x) => x.id === slot);
+  // Rank by the displayed local time. Preserve explicitly linked choices.
+  const rank = (time: string) => {
+    const mins = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+    if (mins >= 360 && mins <= 480) return 0;
+    if (mins >= 1020 && mins <= 1230) return 1;
+    return 2;
+  };
+  const sorted = [...table].sort(
+    (a, b) => rank(a.time) - rank(b.time) || a.time.localeCompare(b.time),
+  );
+  const primary = sorted.filter((r) => rank(r.time) < 2 || r.id === slot);
+  const [more, setMore] = useState(false);
+  const showAll = more || primary.length === 0 || primary.length === sorted.length;
+  const visible = showAll ? sorted : primary;
   const request: GroupChoice = {
     group_cycle: choice ? "2027-01" : "future",
     group_city: name,
@@ -138,16 +181,30 @@ export function GroupSchedule() {
     setZone(local);
     const params = new URLSearchParams(location.search);
     const key = params.get("city") || "";
-    const target = Object.hasOwn(cities, key) ? key : "Toronto";
+    const target = Object.hasOwn(cities, key)
+      ? key
+      : Object.keys(cities).find((c) => cities[c] === local) || "Toronto";
     setCity(target);
     const batch = params.get("batch");
     const match = slots.find((id) => id === batch);
-    setSlot(match ?? (batch === "E" ? "D" : recommended(target)[0]) ?? "A");
+    setSlot(
+      batch === "custom"
+        ? "custom"
+        : (match ??
+            (batch === "E" ? "D" : (workTimes[cities[target]][0]?.id ?? recommended(target)[0])) ??
+            "A"),
+    );
     setPlan(ONLINE_PLANS.find((p) => p.id === params.get("plan")) ?? ONLINE_PLANS[1]);
   }, []);
   function changeCity(v: string) {
     setCity(v);
-    setSlot(recommended(v).find((id) => open.includes(id)) ?? open[0] ?? "custom");
+    setMore(false);
+    setSlot(
+      workTimes[cities[v]]?.find((x) => open.includes(x.id))?.id ??
+        recommended(v).find((id) => open.includes(id)) ??
+        open[0] ??
+        "custom",
+    );
     setTime("");
     setWanted([]);
   }
@@ -160,11 +217,13 @@ export function GroupSchedule() {
     >
       <div className="container-luxe max-w-5xl">
         <div id="pricing" className="scroll-mt-24">
+          <div className="yj-eyebrow">Memberships</div>
           <h2 id="group-heading" className={h}>
-            Choose your plan
+            Pick your plan
           </h2>
           <p className={"mb-4 " + muted}>
-            Pick two or four days a week. You can try a class before committing.
+            Practise two or four days a week. Gold and Platinum savings are based on the same number
+            of Silver classes.
           </p>
           <GroupPlans selected={plan} onSelect={setPlan} />
           <div id="plan-summary" className="yj-tier-panel mt-4 p-4 sm:p-5">
@@ -179,7 +238,9 @@ export function GroupSchedule() {
                 {plan.months ? " · 24 teaching weeks" : ""}
               </p>
             </div>
-            <p className={"yj-tier-muted " + muted}>Renew by choice. No automatic charge.</p>
+            <p className={"yj-tier-muted " + muted}>
+              No automatic renewal. No card needed for the trial.
+            </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-5">
               <a className="btn-gold" href="#schedule">
                 See local times ↓
@@ -191,11 +252,11 @@ export function GroupSchedule() {
           </div>
         </div>
         <div id="schedule" className="mt-8 scroll-mt-24 border-t border-white/15 pt-6">
-          <h2 className={h}>Find a class in your time zone</h2>
+          <h2 className={h}>Choose your local time</h2>
           <div className="grid items-center gap-3 sm:grid-cols-2">
             <GroupCityPicker city={city} onChange={changeCity} />
             <p className={muted}>
-              Search by city or country. Choose one batch below or suggest another time.
+              Search by city or country. Dates and times below are local to your selection.
             </p>
           </div>
           {!city && (
@@ -215,7 +276,7 @@ export function GroupSchedule() {
                 Time zone
                 <select className={field} value={zone} onChange={(e) => setZone(e.target.value)}>
                   {zones.map((z) => (
-                    <option className="bg-[#211b16] text-[#fff5e3]" key={z} value={z}>
+                    <option className="bg-card text-foreground" key={z} value={z}>
                       {z.replaceAll("_", " ")}
                     </option>
                   ))}
@@ -227,8 +288,8 @@ export function GroupSchedule() {
             {open.length ? "January 2027 starts · " : ""}
             {label} local time · {n} days a week
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-            {table.map((row) => (
+          <div className={"grid grid-cols-2 gap-3 " + (visible.length > 2 ? "lg:grid-cols-4" : "")}>
+            {visible.map((row) => (
               <button
                 key={row.id}
                 data-slot={row.id}
@@ -238,19 +299,40 @@ export function GroupSchedule() {
                 onClick={() => setSlot(row.id)}
               >
                 <span className={"block text-sm font-medium " + accent}>
-                  Batch {row.id} {row.id === choice?.id ? "✓" : ""}
+                  {rank(row.time) === 0
+                    ? "Before work"
+                    : rank(row.time) === 1
+                      ? "After work"
+                      : Number(row.time.slice(0, 2)) < 5
+                        ? "Overnight"
+                        : Number(row.time.slice(0, 2)) < 12
+                          ? "Morning"
+                          : Number(row.time.slice(0, 2)) < 17
+                            ? "Afternoon"
+                            : "Evening"}{" "}
+                  {row.id === choice?.id ? "✓" : ""}
                 </span>
                 <span className="my-1 block text-base sm:text-xl font-semibold">
                   {row.time}–{row.list[0].end}
                 </span>
                 <span className={"yj-day block " + muted}>{row.days.split(" ").join(" · ")}</span>
                 <span className="mt-2 block text-sm">
-                  {row.list[0].at <= now ? "In progress since " : "Starts "}
+                  Batch {row.id} · {row.list[0].at <= now ? "In progress since " : "Starts "}
                   {row.list[0].day} {row.list[0].date}
                 </span>
               </button>
             ))}
           </div>
+          {primary.length > 0 && primary.length < sorted.length && (
+            <button
+              type="button"
+              aria-expanded={more}
+              onClick={() => setMore(!more)}
+              className={"mr-5 mt-2 py-3 underline underline-offset-4 " + accent}
+            >
+              {more ? "Show fewer times" : "See all " + sorted.length + " times"}
+            </button>
+          )}
           {open.length > 0 && (
             <button
               type="button"
@@ -262,7 +344,7 @@ export function GroupSchedule() {
             </button>
           )}
           {!choice && (
-            <div className="my-3 rounded-xl bg-[#211b16] p-4">
+            <div className="my-3 rounded-xl bg-card p-4">
               <label className="block max-w-xs">
                 Preferred time in {label}
                 <input
@@ -355,7 +437,7 @@ export function GroupSchedule() {
               <div key={w} className="yj-tier-inset rounded-2xl border p-4 sm:p-5">
                 <h3 className={"mb-2 font-semibold " + accent}>
                   Week {w + 1} ·{" "}
-                  {["Get moving", "Unwind after work", "Find balance", "Build a routine"][w]}
+                  {["Get moving", "Release desk tension", "Find balance", "Build a routine"][w]}
                 </h3>
                 {sample.slice(w * n, (w + 1) * n).map((l, i) => (
                   <details key={l.i} className="border-t border-white/10">
@@ -413,6 +495,11 @@ export function GroupSchedule() {
               your teacher and choose one next step.
             </p>
             <p className={"mt-2 " + muted}>
+              After class, tell your teacher how the pace felt. Was it too fast, just right or
+              too slow? At the end of week four, decide whether to repeat a focus, try a new
+              time or change your weekly routine. Renewal is your choice.
+            </p>
+            <p className={"mt-2 " + muted}>
               For example, a supported backbend may look the same while you return with more
               control. You can also reflect on whether it felt easier to bring your attention back
               to your breath.
@@ -427,7 +514,7 @@ export function GroupSchedule() {
             {request.group_time}
           </p>
           <p className={"mb-4 " + muted}>
-            We’ll confirm availability and your first date before you join.{" "}
+            We’ll check the seat and confirm your first class on WhatsApp. Your request is free.{" "}
             <a href="#pricing" className="underline">
               Change plan
             </a>{" "}
@@ -466,49 +553,67 @@ export function GroupSchedule() {
               </a>
             </p>
           )}
+
           <QuickEnquiryForm group={request} />
         </div>
         {open.length === 4 && (
-          <section className="mt-10 border-t border-white/15 pt-8">
-            <h2 className="mb-4 font-display text-3xl">Morning and evening yoga in January 2027</h2>
-            <p className="mb-4">
-              Thinking about an early class or a session after work? Compare local start times for
-              the January groups. Select a city to check dates.
+          <section id="local-guide" className="yj-atlas scroll-mt-24">
+            <p className="yj-eyebrow">January 2027 · Local start times</p>
+            <h2 className={h}>Online yoga classes by city</h2>
+            <p>
+              Compare morning and evening groups for your working day. Select a time to check the
+              first date and weekdays. All groups meet online in English.
             </p>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {[
-                "Toronto",
-                "Montréal",
-                "New York",
-                "London",
-                "Sydney",
-                "Melbourne",
-                "Brisbane",
-                "Ottawa",
-              ].map((city) => {
-                const [morning, evening] =
-                  city === "London"
-                    ? (["B", "D"] as const)
-                    : cities[city].startsWith("Australia")
-                      ? (["D", "B"] as const)
-                      : (["C", "A"] as const);
-                return (
-                  <li key={city}>
-                    <a
-                      className="flex flex-wrap justify-between gap-2 rounded-xl border border-white/20 p-4 hover:border-[#edcc90]"
-                      href="#schedule"
-                      onClick={() => changeCity(city)}
-                    >
-                      <span className="underline underline-offset-4">{city}</span>
-                      <span className={accent}>
-                        {calendar(morning, ONLINE_PLANS[1], cities[city]).time} /{" "}
-                        {calendar(evening, ONLINE_PLANS[1], cities[city]).time}
+            <p>
+              In Australia, the Friday evening class in London falls on Saturday morning. Check your
+              dates again when clocks change.
+            </p>
+            {markets.map(([region, places]) => (
+              <details key={region} open={places.includes(city)}>
+                <summary>{region}</summary>
+                <div className="yj-region">
+                  {places.map((place) => (
+                    <div key={place}>
+                      <strong>{place}</strong>
+                      <span>
+                        {workTimes[cities[place]].map((item) => (
+                          <a
+                            key={item.id}
+                            href="#schedule"
+                            onClick={() => {
+                              changeCity(place);
+                              setSlot(item.id);
+                            }}
+                            aria-label={place + " " + item.time + " Batch " + item.id}
+                          >
+                            {item.time}
+                          </a>
+                        ))}
+                        {workTimes[cities[place]].length < 2 && (
+                          <a
+                            href="#schedule"
+                            onClick={() => {
+                              changeCity(place);
+                              setSlot("custom");
+                            }}
+                            aria-label={"Suggest a time in " + place}
+                          >
+                            Suggest time
+                          </a>
+                        )}
                       </span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ))}
+            <p className="mt-4">
+              Times shown here start from 06:00 to 08:00 or 17:00 to 20:30. For other hours, select{" "}
+              <a href="#schedule" className="underline">
+                your city in the timetable
+              </a>
+              . Suggested times are requests, not confirmed classes.
+            </p>
           </section>
         )}
       </div>

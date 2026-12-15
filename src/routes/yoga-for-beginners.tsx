@@ -263,6 +263,7 @@ function YogaForBeginnersPage() {
       {/* Opening CTA — two distinct paths */}
       <section className="section-tight">
         <div className="container-luxe">
+          <h2 className="sr-only">Choose a studio or online class</h2>
           <PathCards />
         </div>
       </section>
