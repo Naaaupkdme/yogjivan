@@ -1,3 +1,4 @@
+import { Dawn } from "./Dawn";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Sunrise, Video, UsersRound, MessageCircle } from "lucide-react";
 import { waHref } from "@/lib/wa";
@@ -26,11 +27,11 @@ export function Hero() {
           <h1 id="studio-heading">
             Live online yoga.
             <br />
-            <em>A teacher with you.</em>
+            <em>Guided at home.</em>
           </h1>
           <p>
-            Practise at home in a group of up to eight or one-to-one. Your teacher guides each pose
-            and adjusts the pace as you move.
+            Practise one-to-one or in a group of up to eight. Your teacher guides each pose and
+            adjusts the pace for you.
           </p>
           <div className="yj-actions">
             <Link
@@ -69,9 +70,34 @@ export function Hero() {
           }}
         >
           <div className="yj-orbit" />
+          <svg className="yj-contour" viewBox="0 0 840 420" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (
+              <path
+                key={i}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth=".95"
+                opacity={0.7 - i * 0.04}
+                d={
+                  "M0 " +
+                  (288 + i * 9) +
+                  " C165 " +
+                  (398 + i * 5) +
+                  " 311 " +
+                  (390 - i * 3) +
+                  " 510 " +
+                  (297 + i * 6) +
+                  " S745 " +
+                  (164 + i * 10) +
+                  " 865 " +
+                  (205 + i * 6)
+                }
+              />
+            ))}
+          </svg>
           <div className="yj-stage">
             <div className="yj-screen">
-              <img fetchPriority="high" width="960" height="600" alt="" src="/morning.svg" />
+              <Dawn />
               <div className="yj-live">
                 <Video size={16} /> Live online
               </div>

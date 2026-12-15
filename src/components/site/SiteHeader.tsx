@@ -267,10 +267,7 @@ export function SiteHeader() {
               className="h-11 w-11 shrink-0 md:h-12 md:w-12 lg:h-14 lg:w-14 object-contain shadow-[0_8px_24px_-10px_color-mix(in_oklab,var(--gold)_55%,transparent)] transition-transform duration-500 group-hover:scale-105"
             />
           </picture>
-          <div className="hidden sm:block xl:hidden 2xl:block min-w-0 leading-none">
-            <div className="truncate font-display tracking-[0.24em] text-[0.95rem] uppercase text-gold-gradient">YOG JIVAN</div>
-            <div className="truncate font-display tracking-[0.4em] text-[0.55rem] uppercase text-muted-foreground mt-1.5">SANCTUARY</div>
-          </div>
+          <span className="yj-brand">Yog Jivan</span>
         </a>
 
         <nav aria-label={isVi ? "Điều hướng chính" : "Main navigation"} className="hidden lg:flex min-w-0 items-center gap-3 xl:gap-5">
@@ -306,7 +303,7 @@ export function SiteHeader() {
 
           <SiteSearchButton className="h-8 w-8 sm:h-9 sm:w-9" />
 
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1 md:border-l md:border-border/50 md:pl-1.5">
+          <div className="yj-socials flex shrink-0 items-center gap-0.5 sm:gap-1 md:border-l md:border-border/50 md:pl-1.5">
 
             {[
               { href: SOCIAL.facebook, Icon: Facebook, label: "Visit Yog Jivan Facebook" },

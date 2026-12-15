@@ -781,7 +781,7 @@ html :is([id="pricing"], [id="schedule"], [id="online-formats"]) {
   grid-template-columns: 1.09fr 1fr;
   gap: 3%;
   align-items: center;
-  padding: calc(var(--hdr-h, 80px) + clamp(58px, 6vw, 100px)) 0 clamp(65px, 6vw, 100px);
+  padding: calc(var(--hdr-h, 80px) + clamp(38px, 4vw, 70px)) 0 clamp(40px, 4vw, 72px);
 }
 .yj-intro h1 {
   font: 500 clamp(45px, 5.1vw, 76px)/1.01 var(--font-display);
@@ -827,7 +827,7 @@ html :is([id="pricing"], [id="schedule"], [id="online-formats"]) {
 .yj-scene {
   position: relative;
   perspective: 1100px;
-  aspect-ratio: 1.42;
+  aspect-ratio: 1.46;
   isolation: isolate;
 }
 .yj-orbit {
@@ -860,7 +860,7 @@ html :is([id="pricing"], [id="schedule"], [id="online-formats"]) {
 }
 .yj-stage {
   position: absolute;
-  inset: 6% 6% 10%;
+  inset: 4% 5% 9%;
   transform-style: preserve-3d;
   transform: rotateX(calc(4deg + var(--lift, 0deg))) rotateY(calc(-11deg + var(--turn, 0deg)));
   transition: transform 0.5s var(--yj-ease);
@@ -886,7 +886,8 @@ html :is([id="pricing"], [id="schedule"], [id="online-formats"]) {
   background: #8aab99;
   border-radius: 50%;
 }
-.yj-screen img {
+.yj-screen .yj-dawn {
+  display: block;
   width: 100%;
   height: 100%;
   border-radius: 3% / 5%;
@@ -1073,5 +1074,164 @@ html a.hover\:underline {
 @media (max-width: 355px) {
   .yj-intro .yj-eyebrow {
     letter-spacing: 0.09em;
+  }
+}
+.yj-brand {
+  font: 600 clamp(21px, 2vw, 30px)/1.1 var(--font-display);
+  color: #103e32;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+html [data-yj-header] picture {
+  flex-shrink: 0;
+}
+@media (max-width: 720px), (min-width: 1024px) and (max-width: 1279px) {
+  .yj-socials a:nth-child(-n + 3) {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .yj-socials {
+    display: none;
+  }
+  .yj-brand {
+    font-size: 20px;
+  }
+}
+
+/* A short dawn sequence, then stillness. Pointer tilt is independent. */
+.yj-contour {
+  position: absolute;
+  width: 142%;
+  height: auto;
+  max-width: none;
+  left: -22%;
+  bottom: -10%;
+  color: #b57f30;
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 85%, transparent);
+  pointer-events: none;
+}
+.yj-dawn .yj-halo {
+  transform-origin: 494px 251px;
+}
+.yj-reeds {
+  transform-origin: 940px 540px;
+}
+.yj-stage {
+  transform: rotateX(calc(3deg + var(--lift, 0deg))) rotateY(calc(-8deg + var(--turn, 0deg)));
+}
+.yj-intro > p {
+  max-width: 40ch;
+}
+.yj-layout {
+  width: min(1240px, 90%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yj-halo {
+    animation: yj-breathe 4.5s ease-in-out;
+  }
+  .yj-sun {
+    animation: yj-rise 3.5s var(--yj-ease);
+  }
+  .yj-flight {
+    animation: yj-birds 4.7s ease-out;
+  }
+  .yj-shimmer {
+    animation: yj-ripple 2.2s ease-in-out 2 alternate;
+  }
+  .yj-reeds {
+    animation: yj-sway 2.1s ease-in-out 2 alternate;
+  }
+  .yj-seats {
+    animation: yj-glide 0.85s var(--yj-ease);
+  }
+  @keyframes yj-breathe {
+    50% {
+      transform: scale(1.12);
+      opacity: 0.5;
+    }
+  }
+  @keyframes yj-rise {
+    from {
+      transform: translateY(73px);
+    }
+  }
+  @keyframes yj-birds {
+    from {
+      transform: translate(90px, 35px);
+    }
+  }
+  @keyframes yj-ripple {
+    to {
+      transform: translateX(22px);
+      opacity: 0.38;
+    }
+  }
+  @keyframes yj-sway {
+    to {
+      transform: rotate(-2.8deg);
+    }
+  }
+  @keyframes yj-glide {
+    from {
+      transform: translate3d(0, 13px, 10px);
+    }
+  }
+}
+@media (max-width: 960px) {
+  .yj-layout {
+    width: min(94%, 530px);
+    padding: calc(var(--hdr-h, 70px) + 24px) 0 29px;
+    gap: 6px;
+  }
+  .yj-intro h1 {
+    margin: 10px auto 12px;
+  }
+  .yj-intro > p {
+    max-width: 94%;
+  }
+  .yj-intro .yj-actions {
+    margin-top: 15px;
+  }
+  .yj-intro .yj-utility {
+    margin-top: 3px;
+  }
+  .yj-scene {
+    width: 91%;
+  }
+  .yj-stage {
+    transform: rotateX(1deg) rotateY(-4deg);
+  }
+  .yj-seats {
+    bottom: -9%;
+    right: -4%;
+    padding: 7px 11px;
+    transform: translateZ(28px);
+  }
+  .yj-orbit {
+    inset: 0 6% 2%;
+  }
+}
+@media (min-width: 375px) and (max-width: 450px) {
+  .yj-intro .yj-actions {
+    flex-direction: row;
+    gap: 7px;
+  }
+  html .yj-intro .yj-actions a {
+    width: auto;
+    font-size: 13px;
+    padding: 11px 12px;
+    gap: 6px;
+  }
+}
+@media (max-width: 374px) {
+  .yj-intro .yj-actions {
+    gap: 6px;
+  }
+  .yj-intro .yj-actions a {
+    width: 92%;
+  }
+  .yj-intro .yj-eyebrow {
+    font-size: 10px;
   }
 }

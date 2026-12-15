@@ -16,15 +16,19 @@ afterEach(() => {
 });
 
 describe("Homepage live class preview", () => {
-  it("shows a single sized, high-priority illustration with no autoplay or canvas", () => {
+  it("draws the sunrise without photos, video or canvas", () => {
     const { container } = render(<Hero />);
-    expect(container.querySelector("video,canvas,picture")).toBeNull();
-    const img = container.querySelector("img");
-    expect(img?.getAttribute("src")).toBe("/morning.svg");
-    expect(img?.getAttribute("width")).toBe("960");
-    expect(img?.getAttribute("height")).toBe("600");
-    expect(img?.getAttribute("fetchpriority")).toBe("high");
+    expect(container.querySelector("video,canvas,picture,img,svg image")).toBeNull();
+    expect(container.querySelector(".yj-dawn")?.getAttribute("viewBox")).toBe("0 0 960 600");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading").textContent).toContain("Live online yoga");
+  });
+  it("gives moving and stationary elements separate layers", () => {
+    const { container } = render(<Hero />);
+    expect(
+      container.querySelectorAll(".yj-sun,.yj-halo,.yj-flight,.yj-reeds,.yj-shimmer"),
+    ).toHaveLength(5);
+    expect(container.querySelector(".yj-scene")?.getAttribute("aria-hidden")).toBe("true");
   });
   it("keeps private demo and group trial separate", () => {
     render(<Hero />);
