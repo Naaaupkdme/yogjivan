@@ -9,6 +9,8 @@ export const WORKDAY_POSTS: BlogPost[] = [
     cat: "Workday yoga",
     primaryKeyword: "online yoga classes for office workers",
     title: "Online yoga before or after work? Try the commute test",
+    seoTitle: "Online Yoga Before or After Work? Local Class Times",
+    updated: "2026-12-15",
     excerpt:
       "Use your real departure time, the last meeting of the day and a four-week calendar to choose a live yoga class you can keep.",
     metaDescription:
@@ -32,6 +34,19 @@ export const WORKDAY_POSTS: BlogPost[] = [
       },
       { type:"h2", text:"Which class fits a 9-to-5 desk job?" },
       { type:"p", text:"In January 2027, a 06:30 online yoga class in Toronto or New York finishes at 07:30. In London, the 07:00 class finishes at 08:00. If your commute takes an hour, consider the 19:30 London group instead. In Sydney and Melbourne, the 18:00 group suits days you work from home. [Compare local morning and evening times](/online-yoga-classes#local-guide)." },
+      { type: "h2", text: "Which January 2027 class fits my city?" },
+      {
+        type: "table",
+        headers: ["Local time", "Before work", "After work"],
+        rows: [
+          ["Toronto", "[06:30 from 11 Jan](/online-yoga-classes?city=Toronto&batch=C#schedule)", "[19:00 from 4 Jan](/online-yoga-classes?city=Toronto&batch=A#schedule)"],
+          ["New York", "[06:30 from 11 Jan](/online-yoga-classes?city=New%20York&batch=C#schedule)", "[19:00 from 4 Jan](/online-yoga-classes?city=New%20York&batch=A#schedule)"],
+          ["London", "[07:00 from 7 Jan](/online-yoga-classes?city=London&batch=B#schedule)", "[19:30 from 15 Jan](/online-yoga-classes?city=London&batch=D#schedule)"],
+          ["Sydney", "[06:30 from Sat 16 Jan](/online-yoga-classes?city=Sydney&batch=D#schedule)", "[18:00 from 7 Jan](/online-yoga-classes?city=Sydney&batch=B#schedule)"],
+          ["Melbourne", "[06:30 from Sat 16 Jan](/online-yoga-classes?city=Melbourne&batch=D#schedule)", "[18:00 from 7 Jan](/online-yoga-classes?city=Melbourne&batch=B#schedule)"],
+        ],
+      },
+      { type: "p", text: "Each class lasts 60 minutes. Select a start time to check your local weekdays. The team confirms seats on WhatsApp. In Dubai, [suggest a time](/online-yoga-classes?city=Dubai&batch=custom#schedule) so we can check demand before opening a group." },
       { type: "h2", text: "Can an evening class survive a late meeting?" },
       {
         type: "p",
@@ -146,6 +161,8 @@ export const WORKDAY_POSTS: BlogPost[] = [
     cluster: "online",
     primaryKeyword: "live online yoga classes Canada winter",
     title: "A Canadian winter yoga routine for days you work from home",
+    seoTitle: "Live Online Yoga in Canada for Winter Workdays",
+    updated: "2026-12-15",
     excerpt:
       "Compare local evening times from Montréal to Edmonton, set up a small space and keep a backup plan for days when your commute changes.",
     date: "2026-12-14",
@@ -160,6 +177,7 @@ export const WORKDAY_POSTS: BlogPost[] = [
         type: "p",
         text: "In January 2027, the same live online yoga class starts at 19:00 in Toronto, Ottawa, Montréal and Winnipeg, 18:00 in Calgary and Edmonton, and 17:00 in Vancouver. The same hour can feel very different across offices. These are examples for winter. Check the [current timetable](/online-yoga-classes#schedule) for availability in English.",
       },
+      { type: "p", text: "Check the next dates in [Montréal](/online-yoga-classes?city=Montr%C3%A9al&batch=A#schedule), [Winnipeg](/online-yoga-classes?city=Winnipeg&batch=A#schedule), [Edmonton](/online-yoga-classes?city=Edmonton&batch=A#schedule) or [Vancouver](/online-yoga-classes?city=Vancouver&batch=A#schedule)." },
       { type: "h2", text: "How much room is there after work?" },
       {
         type: "p",

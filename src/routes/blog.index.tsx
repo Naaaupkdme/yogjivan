@@ -1,7 +1,9 @@
+import { VI_BLOG_SLUGS } from "@/lib/locale-routes";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/site/PageHero";
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
+import { matchesJournal } from "@/lib/journal-search";
 import { BLOG_POSTS, postsByDate } from "@/lib/blog-posts";
 import { breadcrumbSchema } from "@/lib/schema";
 
@@ -28,6 +30,7 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogIndex() {
+  const [language, setLanguage] = useState("all");
   const categories = useMemo(() => {
     const set = new Set<string>();
     BLOG_POSTS.forEach((p) => set.add(p.cat));
@@ -44,57 +47,75 @@ function BlogIndex() {
     const q = query.trim().toLowerCase();
     return sorted.filter((p) => {
       const catOk = active === "All" || p.cat === active;
-      const qOk =
-        !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.excerpt.toLowerCase().includes(q) ||
-        p.cat.toLowerCase().includes(q);
-      return catOk && qOk;
+      const qOk = matchesJournal(p, q);
+      const locale = VI_BLOG_SLUGS.some((slug) => slug === p.slug) ? "vi" : "en";
+      return catOk && qOk && (language === "all" || locale === language);
     });
-  }, [sorted, active, query]);
+  }, [sorted, active, query, language]);
 
-  const featured = sorted[0];
-  const rest = filtered.filter((p) => p.slug !== featured?.slug || active !== "All" || query.trim() !== "");
+  const featured = active === "All" && !query.trim() && language === "all" ? sorted[0] : undefined;
+  const rest = filtered.filter((p) => p.slug !== featured?.slug);
 
   return (
     <>
       <PageHero
         eyebrow="The Journal"
-        title="Notes from the"
-        accent="practice."
-        sub="Practical guides on starting yoga, live online classes, private one-to-one sessions and everyday mobility from Master Anil Choudhary and the Yog Jivan team."
+        title="What would you like"
+        accent="to learn?"
+        sub="Start with a practical guide or search all articles below."
       />
 
-      <section className="section-tight">
-        <div className="container-luxe">
-          <div className="mx-auto max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            <p>
-              The Yog Jivan Journal answers the questions students actually ask before they begin: how to choose a first
-              class in the{" "}
-              <Link to="/blog/$slug" params={{ slug: "yoga-classes-hai-duong-beginners-guide" }} className="text-[color:var(--gold)] hover:underline">
-                Hai Duong urban area
-              </Link>
-              , what happens in a{" "}
-              <Link to="/blog/$slug" params={{ slug: "first-live-online-yoga-class" }} className="text-[color:var(--gold)] hover:underline">
-                first live online class
-              </Link>
-              , how{" "}
-              <Link to="/blog/$slug" params={{ slug: "private-online-yoga-vs-group-classes" }} className="text-[color:var(--gold)] hover:underline">
-                private and small-group formats compare
-              </Link>
-              , and how to move more comfortably if you sit at a desk all day. Each guide links to the relevant class or programme page.
-            </p>
-            <p className="mt-4">
-              Looking for figures rather than practice guidance? Read our citation-ready review of{" "}
-              <Link to="/research/yoga-participation-statistics" className="text-[color:var(--gold)] hover:underline">
-                yoga participation statistics from primary sources
-              </Link>
-              , prepared by the Yog Jivan Editorial Team.
-            </p>
-          </div>
+      <nav aria-label="Popular yoga guides" className="container-luxe pb-6">
+        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3">
+          {[
+            ["First online class", "first-live-online-yoga-class"],
+            ["Yoga before or after work", "online-yoga-before-or-after-work"],
+            ["Compare prices", "how-much-do-online-yoga-classes-cost"],
+            ["Group or private?", "private-online-yoga-vs-group-classes"],
+            ["Hai Duong studios", "yoga-classes-hai-duong-beginners-guide"],
+          ].map(([label, slug]) => (
+            <Link key={slug} to="/blog/$slug" params={{ slug }}
+              className="flex min-h-12 items-center rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold hover:underline">
+              {label}
+            </Link>
+          ))}
+          <Link to="/research/yoga-participation-statistics"
+            className="flex min-h-12 items-center rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold hover:underline">
+            Yoga statistics
+          </Link>
+        </div>
+      </nav>
+
+      <section className="container-luxe pb-6" aria-label="Find articles">
+        <div className="mx-auto grid max-w-5xl gap-3 md:grid-cols-[2fr_1fr_1fr]">
+          <label className="text-sm font-semibold">Search the journal
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder="Try camera setup or desk yoga" className="mt-1 block min-h-12 w-full rounded-xl border border-border bg-card px-3 text-base" />
+          </label>
+          <label className="min-w-0 text-sm font-semibold">Topic
+            <select value={active} onChange={(e) => setActive(e.target.value)}
+              className="mt-1 block min-h-12 w-full rounded-xl border border-border bg-card px-3 text-base">
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+          <label className="text-sm font-semibold">Language
+            <select value={language} onChange={(e) => setLanguage(e.target.value)}
+              className="mt-1 block min-h-12 w-full rounded-xl border border-border bg-card px-3 text-base">
+              <option value="all">All languages</option>
+              <option value="en">English</option>
+              <option value="vi">Tiếng Việt</option>
+            </select>
+          </label>
+        </div>
+        <div className="mx-auto mt-2 flex max-w-5xl items-center justify-between text-sm">
+          <span role="status">{filtered.length} {filtered.length === 1 ? "article" : "articles"}</span>
+          {!featured && <button type="button" className="min-h-11 underline" onClick={() => {
+            setLanguage("all");
+            setActive("All");
+            setQuery("");
+          }}>Clear filters</button>}
         </div>
       </section>
-
       {/* Featured post — only on the unfiltered default view */}
       {active === "All" && !query.trim() && featured && (
         <section className="section-tight">
@@ -104,7 +125,7 @@ function BlogIndex() {
               params={{ slug: featured.slug }}
               className="group glass-luxe mx-auto flex max-w-5xl flex-col overflow-hidden rounded-[2rem] border border-[color:var(--gold)]/25 p-8 md:p-12 transition-all hover:border-[color:var(--gold)]/50 hover:-translate-y-1"
             >
-              <div className="flex items-center gap-3 text-[0.6rem] uppercase tracking-[0.28em]">
+              <div className="flex flex-wrap items-center gap-3 text-[0.6rem] uppercase tracking-[0.28em]">
                 <span className="rounded-full border border-[color:var(--gold)]/40 px-3 py-1 text-[color:var(--gold)]">Latest article</span>
                 <span className="text-[color:var(--gold)]/80">{featured.cat}</span>
                 <span className="text-muted-foreground">· {featured.read}</span>
@@ -120,39 +141,6 @@ function BlogIndex() {
           </div>
         </section>
       )}
-
-      {/* Filters */}
-      <section className="section-tight">
-        <div className="container-luxe">
-          <div className="mx-auto flex max-w-5xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-wrap gap-2">
-              {categories.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setActive(c)}
-                  className={`rounded-full border px-4 py-2 text-[0.62rem] uppercase tracking-[0.22em] transition-all ${
-                    active === c
-                      ? "border-[color:var(--gold)]/60 bg-[color-mix(in_oklab,var(--gold)_12%,transparent)] text-[color:var(--gold)]"
-                      : "border-white/10 text-muted-foreground hover:border-[color:var(--gold)]/40 hover:text-foreground"
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-            <label className="relative w-full md:w-64">
-              <span className="sr-only">Search the journal</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search articles…"
-                className="w-full rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-[color:var(--gold)]/50"
-              />
-            </label>
-          </div>
-        </div>
-      </section>
 
       {/* Grid */}
       <section className="section-pad pt-0">
@@ -187,7 +175,7 @@ function BlogIndex() {
                     <h3 className="mt-5 font-display text-xl leading-tight">{p.title}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.excerpt}</p>
                     <div className="mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.22em] text-[color:var(--gold)]">
-                      Read journal →
+                      Read article →
                     </div>
                   </Link>
                 </motion.article>
@@ -202,7 +190,7 @@ function BlogIndex() {
         <div className="container-luxe">
           <div className="mx-auto max-w-5xl rounded-[2rem] border border-white/8 bg-white/[0.02] p-8 md:p-10">
             <div className="text-[0.6rem] uppercase tracking-[0.28em] text-[color:var(--gold)]/80">Explore by topic</div>
-            <h2 className="mt-3 font-display text-2xl leading-tight md:text-3xl">Support pages linked from the Journal</h2>
+            <h2 className="mt-3 font-display text-2xl leading-tight md:text-3xl">Find a class for your needs</h2>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
               {[
                 { to: "/online-yoga-classes", label: "Live Online Yoga Classes" },

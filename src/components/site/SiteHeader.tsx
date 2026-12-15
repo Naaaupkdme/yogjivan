@@ -278,7 +278,6 @@ export function SiteHeader() {
           href={isVi ? "/vi" : "/"}
           data-still={stillLogo || undefined}
           className="yj-home-link flex min-w-0 items-center gap-3 group"
-          aria-label={isVi ? "Yog Jivan — trang chủ tiếng Việt" : "Yog Jivan Sanctuary home"}
         >
           <span className="yj-seal" aria-hidden="true">
             <span className="yj-seal-body">
@@ -305,6 +304,7 @@ export function SiteHeader() {
             <span className="yj-motto" lang="en">
               The Circle of Unity
             </span>
+            <span className="sr-only">{isVi ? " · Trang chủ" : " · Home"}</span>
           </span>
         </a>
 
@@ -347,7 +347,7 @@ export function SiteHeader() {
             ))}
           </div>
 
-          <SiteSearchButton className="h-8 w-8 sm:h-9 sm:w-9" />
+          <SiteSearchButton vi={isVi} className="h-8 w-8 sm:h-9 sm:w-9" />
 
           <div className="yj-socials flex shrink-0 items-center gap-0.5 sm:gap-1 md:border-l md:border-border/50 md:pl-1.5">
             {[
@@ -441,7 +441,7 @@ export function SiteHeader() {
         <BodyPortal>
           <div className="fixed inset-0 z-[70] h-[100dvh] min-h-screen w-screen yj-menu-overlay">
             <button
-              aria-label="Close menu"
+              aria-label={isVi ? "Đóng menu" : "Close menu"}
               tabIndex={-1}
               onClick={() => setFullOpen(false)}
               className="absolute inset-0 h-full w-full bg-black/75 backdrop-blur-md"
@@ -451,7 +451,7 @@ export function SiteHeader() {
               id={MENU_ID}
               role="dialog"
               aria-modal="true"
-              aria-label="Full site menu"
+              aria-label={isVi ? "Menu chính" : "Full site menu"}
               className="absolute right-0 top-0 flex h-full w-full max-w-full flex-col border-l border-[color:var(--gold)]/25 bg-[color-mix(in_oklab,var(--onyx)_97%,transparent)] backdrop-blur-2xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] xl:max-w-md"
             >
               <div
@@ -463,7 +463,7 @@ export function SiteHeader() {
                 </div>
                 <button
                   onClick={() => setFullOpen(false)}
-                  aria-label="Close menu"
+                  aria-label={isVi ? "Đóng menu" : "Close menu"}
                   className="grid h-10 w-10 place-items-center rounded-full border border-border/60 hover:border-primary/40"
                 >
                   <X className="h-4 w-4" />
@@ -479,10 +479,7 @@ export function SiteHeader() {
               >
                 <button
                   type="button"
-                  onClick={() => {
-                    setFullOpen(false);
-                    openSiteSearch();
-                  }}
+                  onClick={openSiteSearch}
                   className="flex w-full items-center gap-2 rounded-xl border border-white/10 px-3 py-3 text-sm text-foreground/90 transition-colors hover:border-[color:var(--gold)]/40 hover:text-[color:var(--gold)]"
                 >
                   <Search className="h-4 w-4" strokeWidth={1.5} />
@@ -492,7 +489,7 @@ export function SiteHeader() {
                 {/* URL-based language switch (mobile / full menu). */}
                 <div className="mt-3 flex items-center gap-2">
                   <span className="text-[0.6rem] uppercase tracking-[0.24em] text-[color:var(--gold)]/80">
-                    Ngôn ngữ
+                    {isVi ? "Ngôn ngữ" : "Language"}
                   </span>
                   <div className="flex items-center overflow-hidden rounded-full border border-border/60">
                     {[
@@ -562,7 +559,7 @@ export function SiteHeader() {
                         target="_blank"
                         rel="noreferrer"
                         data-cta-location="vi_menu_zalo"
-                        aria-label="Nhắn tin cho đội ngũ Yog Jivan qua Zalo"
+                        aria-label="Nhắn Zalo cho đội ngũ Yog Jivan"
                         className="btn-gold w-full inline-flex items-center justify-center gap-2"
                       >
                         <ZaloIcon className="h-4 w-4" />
@@ -602,7 +599,7 @@ export function SiteHeader() {
         </BodyPortal>
       )}
 
-      <SiteSearch />
+      <SiteSearch closeMenu={setFullOpen} />
     </header>
   );
 }

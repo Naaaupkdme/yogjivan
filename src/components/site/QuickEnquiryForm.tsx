@@ -143,7 +143,13 @@ export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: Grou
     <form
       id={id}
       onSubmit={onSubmit}
-      onFocusCapture={() => trackFormStart(FORM_ID)}
+      onChangeCapture={(event) => {
+        const field = event.target;
+        if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement ||
+             field instanceof HTMLTextAreaElement) && /^(pv|qe)-/.test(field.name)) {
+          trackFormStart(FORM_ID);
+        }
+      }}
       data-cta-location="online_group_quick_form"
       className="glass-luxe rounded-[1.5rem] p-6 sm:p-8"
       noValidate
@@ -153,7 +159,9 @@ export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: Grou
         {group?.group_slot==="custom"?"Send your preferred time":"Where can we confirm your trial?"}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {TRIAL.summary} Send your name and WhatsApp number and we’ll reply with the next available times.
+        {group?.group_slot === "custom"
+          ? "Share your name and WhatsApp number so we can contact you if this time opens up. This does not reserve a seat."
+          : TRIAL.summary + " We’ll confirm availability on WhatsApp."}
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">

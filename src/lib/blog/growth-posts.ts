@@ -334,11 +334,11 @@ export const GROWTH_POSTS: BlogPost[] = [
     cluster: "online",
     primaryKeyword: "how to set up a camera for online yoga",
     title: "How to set up your camera for online yoga",
-    seoTitle: "Online Yoga Camera Setup: A Full-Body Checklist",
+    seoTitle: "Online Yoga Camera Setup for Students",
     excerpt:
       "Place your camera on a stable surface in landscape, aim diagonally toward your mat, and check both standing and floor views before class starts.",
     metaDescription:
-      "Set up your camera for live online yoga. Check that your teacher can see you on the mat, then find the right setup for one person, two adults or family.",
+      "Try a 30-second phone camera check before live online yoga. See how to frame your mat, hands and feet for one person, a couple or a family.",
     read: "6 min",
     date: "2026-08-06",
     keyTakeaways: [
@@ -347,14 +347,15 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Keep lighting in front of you rather than behind to avoid becoming a dark silhouette.",
       "Use recommended distances as starting points: 2–2.5 m for solo, ~3 m for two adults, and 3.5–4.5 m for family.",
     ],
-    updated: "2026-12-14",
+    updated: "2026-12-15",
     body: [
-      { type: "p", text: "Working from home as a beginner? Close meeting notifications and check that other people, work documents and screens are out of view. Ask your teacher to check your framing before you start." },
-      { type: "p", text: "Try a 30-second preview before you join. Stand at the far end of your mat, lift one hand and then sit. If the top of your hand or your feet disappear, adjust the camera angle before your [first live class](/online-yoga-classes#schedule)." },
-      {
-        type: "p",
-        text: "Place your camera on a stable surface in landscape. Aim it toward your mat from the front and slightly to the side. Check that the preview shows your head and feet when you stand and still shows your whole body when you lie down. Move the device back if either view is cut off.",
-      },
+      { type: "h2", text: "Can your teacher see you? Try this 30-second phone check" },
+      { type: "ol", items: [
+        "Turn your phone sideways, prop it securely and open the video preview. Keep the doorway and private screens outside the frame.",
+        "Stand at the far end of the mat and lift your hands. If your fingertips disappear, move the phone back a little.",
+        "Sit down, then lie on the mat. Check both ends of the mat stay visible without moving the phone."
+      ] },
+      { type: "p", text: "If space is tight, try the opposite corner of the room. Ask your teacher to check your position before you start." },
       { type: "h2", text: "Find the right camera angle" },
       {
         type: "p",

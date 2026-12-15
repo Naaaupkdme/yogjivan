@@ -44,7 +44,10 @@ export function GroupCityPicker({
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-label={"Change city or country, " + (city || "Other city")}
+        aria-label={
+          "Change city or country, " +
+          (city ? city + " · " + countries[cities[city]] : "Other city")
+        }
         onClick={() => {
           setQ("");
           dialog.current?.showModal();
@@ -121,7 +124,9 @@ export function GroupCityPicker({
               >
                 <span>
                   {c}
-                  <span className="block text-sm text-muted-foreground">{countries[cities[c]]}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {countries[cities[c]]}
+                  </span>
                 </span>
                 {c === city && <Check size={19} aria-hidden />}
               </button>

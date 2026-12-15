@@ -1,5 +1,5 @@
 import { masterImages, socialImageMeta } from "@/lib/images";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { hreflangLinks, PAIR_HOME } from "@/lib/locale-routes";
 import { lazy, Suspense } from "react";
 import { Hero } from "@/components/site/Hero";
@@ -13,17 +13,8 @@ import { FAQS } from "@/lib/faqs";
 const TrustSection = lazy(() =>
   import("@/components/site/TrustSection").then((m) => ({ default: m.TrustSection })),
 );
-const FounderStory = lazy(() =>
-  import("@/components/site/FounderStory").then((m) => ({ default: m.FounderStory })),
-);
 const Gallery = lazy(() =>
   import("@/components/site/Gallery").then((m) => ({ default: m.Gallery })),
-);
-const VideoTestimonials = lazy(() =>
-  import("@/components/site/VideoTestimonials").then((m) => ({ default: m.VideoTestimonials })),
-);
-const Testimonials = lazy(() =>
-  import("@/components/site/Testimonials").then((m) => ({ default: m.Testimonials })),
 );
 const FAQ = lazy(() => import("@/components/site/FAQ").then((m) => ({ default: m.FAQ })));
 const ContactSection = lazy(() =>
@@ -88,19 +79,17 @@ function Index() {
       <Lazy>
         <TrustSection />
       </Lazy>
-      <Lazy>
-        <FounderStory />
-      </Lazy>
-      <Leadership />
+      <div className="text-center">
+        <Link to="/testimonials" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          Read student reviews
+        </Link>
+      </div>
+      <div id="founder" className="scroll-mt-28">
+        <Leadership />
+      </div>
       <DiscoverTopics />
       <Lazy>
         <Gallery />
-      </Lazy>
-      <Lazy>
-        <VideoTestimonials />
-      </Lazy>
-      <Lazy>
-        <Testimonials />
       </Lazy>
       <Lazy>
         <FAQ />

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Globe2 } from "lucide-react";
-import { STUDIO_LIST, TEACHER, ONLINE_CLASS } from "@/lib/facts";
+import { STUDIO_LIST } from "@/lib/facts";
 
 /**
  * Concise, answer-style introduction directly under the hero.
@@ -18,16 +18,11 @@ export function LocalIntro() {
             className="font-display leading-[1.15]"
             style={{ fontSize: "clamp(1.25rem, 2.4vw, 1.9rem)" }}
           >
-            Yoga classes in the Hai Duong urban area — and live online worldwide
+            Yoga studios in the Hai Duong area
           </h2>
 
           <p className="mt-4 text-sm md:text-base leading-relaxed text-foreground/90">
-            Yog Jivan runs two yoga studios serving the Hai Duong urban area of Hai Phong,
-            Vietnam, teaching authentic Indian yoga to beginners, students looking for
-            supportive movement, relaxation or a more comfortable practice, and people who
-            want focused one-to-one guidance. Studio classes are taught by the Yog Jivan teaching team, founded and led by
-            {" "}{TEACHER.name}, {TEACHER.title}, with live verbal guidance and modifications during practice. Live online classes are also available ({ONLINE_CLASS.durationMinutes} minutes, a
-            maximum of {ONLINE_CLASS.maxGroupSize} students) in English, Vietnamese and Hindi.
+            Join us in Hai Phong, Vietnam. Both studios welcome beginners. Choose the branch closest to you and ask about this week’s classes.
           </p>
 
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -53,27 +48,13 @@ export function LocalIntro() {
           <p className="mt-6 flex flex-wrap items-center gap-2 text-sm leading-relaxed text-foreground/85">
             <Globe2 className="h-4 w-4 flex-shrink-0 text-[color:var(--gold)]" />
             <span>
-              New to yoga? Start with{" "}
-              <Link to="/yoga-for-beginners" className="text-[color:var(--gold)] hover:underline">
-                yoga for beginners
+              <Link to="/contact" hash="consultation" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                Ask about studio classes
               </Link>
-              . Prefer to practise from home or another country? See{" "}
-              <Link to="/online-yoga-classes" className="text-[color:var(--gold)] hover:underline">
-                live online yoga classes
+              {" · "}
+              <Link to="/yoga-for-beginners" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                New to yoga?
               </Link>
-              . You can also browse{" "}
-              <Link to="/programs" className="text-[color:var(--gold)] hover:underline">
-                all yoga programs
-              </Link>
-              , arrange{" "}
-              <Link to="/private-online-yoga" className="text-[color:var(--gold)] hover:underline">
-                1-on-1 personal training
-              </Link>
-              , or{" "}
-              <Link to="/contact" hash="consultation" className="text-[color:var(--gold)] hover:underline">
-                enquire about studio classes
-              </Link>
-              .
             </span>
           </p>
         </div>

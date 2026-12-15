@@ -6,7 +6,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 
 const SITE = "https://www.yogjivan.com";
 const PATH = "/research/yoga-participation-statistics";
-const TITLE = "Yoga Participation Statistics: What Primary Sources Actually Say (2026 edition)";
+const TITLE = "Yoga Participation Statistics and Sources (2026)";
 const DESCRIPTION =
   "A citation-ready review of official U.S., Viet Nam and global yoga or physical-activity statistics, with scope, limitations and primary-source links.";
 
@@ -88,7 +88,7 @@ const TABLE_ROWS = [
 ] as const;
 
 const ATTRIBUTION =
-  "Yog Jivan Editorial Team (2026). “Yoga Participation Statistics: What Primary Sources Actually Say (2026 edition).” Reviewed 24 September 2026. https://yogjivan.com/research/yoga-participation-statistics";
+  "Yog Jivan Editorial Team (2026). “Yoga Participation Statistics and Sources (2026).” Reviewed 24 September 2026. https://yogjivan.com/research/yoga-participation-statistics";
 
 export const Route = createFileRoute("/research/yoga-participation-statistics")({
   head: () => ({

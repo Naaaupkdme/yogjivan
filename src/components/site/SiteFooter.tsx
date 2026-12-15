@@ -99,7 +99,7 @@ export function SiteFooter() {
 
         <div className={`grid gap-8 border-b border-border/60 pb-10 ${hideLocal ? "lg:grid-cols-[1.2fr_0.9fr_0.9fr_1.1fr]" : "lg:grid-cols-[1.2fr_0.9fr_0.9fr_1.1fr]"}`}>
           <div>
-            <a href={isVi ? "/vi" : "/"} className="flex items-center gap-3" aria-label="Yog Jivan Sanctuary">
+            <a href={isVi ? "/vi" : "/"} className="flex items-center gap-3">
               <picture>
                 <source
                   type="image/webp"
@@ -122,6 +122,7 @@ export function SiteFooter() {
               <div>
                 <div className="font-display text-xl">Yog Jivan</div>
                 <div className="text-[0.6rem] uppercase tracking-[0.28em] text-muted-foreground">Sanctuary</div>
+                <span className="sr-only">{isVi ? "Trang chủ" : "Home"}</span>
               </div>
             </a>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">

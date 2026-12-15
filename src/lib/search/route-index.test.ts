@@ -75,6 +75,14 @@ describe("search queries", () => {
     ["school", "/school-yoga"],
     ["kids", "/school-yoga"],
     ["private online yoga", "/private-online-yoga"],
+    ["private yoga", "/private-online-yoga"],
+    ["private yoga teacher", "/private-online-yoga"],
+    ["teacher", "/about"],
+    ["yoga teacher jobs", "/careers/online-yoga-teacher"],
+    ["Toronto", "/online-yoga-classes?city=Toronto#schedule"],
+    ["Dubai", "/online-yoga-classes?city=Dubai#schedule"],
+    ["online yoga classes in New York", "/online-yoga-classes?city=New%20York#schedule"],
+    ["montreal", "/online-yoga-classes?city=Montr%C3%A9al#schedule"],
   ])("EN %s → %s", (q, href) => expect(top(q, "en")[0]).toBe(href));
 
   it.each([
@@ -102,6 +110,15 @@ describe("search queries", () => {
 
   it("finds the two-person camera guide when searching its full title", () => {
     expect(top("How to Set Up an Online Yoga Class for Two at Home")[0]).toBe("/blog/online-yoga-for-two-camera-setup");
+  });
+
+  it("never invents city pages for unrelated searches or missing routes", () => {
+    expect(top("Private yoga in Toronto")).not.toEqual(expect.arrayContaining([expect.stringContaining("?city=")]));
+    expect(searchSite("Dubai", [])).toEqual([]);
+  });
+
+  it("keeps unverified portal routes out of search", () => {
+    expect(entries.some((entry) => entry.href.startsWith("/auth"))).toBe(false);
   });
 
   it("returns nothing for gibberish", () => {

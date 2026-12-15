@@ -157,7 +157,7 @@ export function ViEnquiryCTA({
               target="_blank"
               rel="noreferrer"
               data-cta-location="vi_page_zalo"
-              aria-label="Nhắn tin cho đội ngũ Yog Jivan qua Zalo"
+              aria-label="Nhắn Zalo cho đội ngũ Yog Jivan"
               className="btn-gold min-h-[44px] inline-flex items-center gap-2"
             >
               <ZaloIcon className="h-4 w-4" />
