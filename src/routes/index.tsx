@@ -1,5 +1,5 @@
 import { masterImages, socialImageMeta } from "@/lib/images";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { hreflangLinks, PAIR_HOME } from "@/lib/locale-routes";
 import { lazy, Suspense } from "react";
 import { Hero } from "@/components/site/Hero";
@@ -10,13 +10,16 @@ import { Leadership } from "@/components/site/Leadership";
 
 import { FAQS } from "@/lib/faqs";
 
-const TrustSection = lazy(() => import("@/components/site/TrustSection").then(m => ({ default: m.TrustSection })));
-const FounderStory = lazy(() => import("@/components/site/FounderStory").then(m => ({ default: m.FounderStory })));
-const Gallery = lazy(() => import("@/components/site/Gallery").then(m => ({ default: m.Gallery })));
-const VideoTestimonials = lazy(() => import("@/components/site/VideoTestimonials").then(m => ({ default: m.VideoTestimonials })));
-const Testimonials = lazy(() => import("@/components/site/Testimonials").then(m => ({ default: m.Testimonials })));
-const FAQ = lazy(() => import("@/components/site/FAQ").then(m => ({ default: m.FAQ })));
-const ContactSection = lazy(() => import("@/components/site/ContactSection").then(m => ({ default: m.ContactSection })));
+const TrustSection = lazy(() =>
+  import("@/components/site/TrustSection").then((m) => ({ default: m.TrustSection })),
+);
+const Gallery = lazy(() =>
+  import("@/components/site/Gallery").then((m) => ({ default: m.Gallery })),
+);
+const FAQ = lazy(() => import("@/components/site/FAQ").then((m) => ({ default: m.FAQ })));
+const ContactSection = lazy(() =>
+  import("@/components/site/ContactSection").then((m) => ({ default: m.ContactSection })),
+);
 
 const Skeleton = () => (
   <div className="section-skeleton py-16 flex items-center justify-center" aria-hidden>
@@ -28,9 +31,9 @@ const Lazy = ({ children }: { children: React.ReactNode }) => (
   <Suspense fallback={<Skeleton />}>{children}</Suspense>
 );
 
-const HOME_TITLE = "Live Online Yoga | Private, Group & Family | Yog Jivan";
+const HOME_TITLE = "Live Online Yoga | Private & Group Classes | Yog Jivan";
 const HOME_DESC =
-  "Practise live from home with a Yog Jivan teacher: private 1-on-1, live small-group classes, sessions for two adults and family yoga, plus two studios in Hai Duong. Request a free private demo.";
+  "Try a free live online yoga class in a group of up to eight or request a private demo. Compare class times, one-to-one, couples and family yoga at Yog Jivan.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,10 +49,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:title", content: HOME_TITLE },
       { name: "twitter:description", content: HOME_DESC },
     ],
-    links: [
-      { rel: "canonical", href: "https://www.yogjivan.com/" },
-      ...hreflangLinks(PAIR_HOME),
-    ],
+    links: [{ rel: "canonical", href: "https://www.yogjivan.com/" }, ...hreflangLinks(PAIR_HOME)],
     scripts: [
       // WebSite, Organization, Person and LocalBusiness nodes are emitted once
       // sitewide from __root.tsx as a connected @id graph — no duplicates here.
@@ -76,15 +76,27 @@ function Index() {
       <PrimaryPaths />
       <LocalIntro />
 
-      <Lazy><TrustSection /></Lazy>
-      <Lazy><FounderStory /></Lazy>
-      <Leadership />
+      <Lazy>
+        <TrustSection />
+      </Lazy>
+      <div className="text-center">
+        <Link to="/testimonials" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          Read student reviews
+        </Link>
+      </div>
+      <div id="founder" className="scroll-mt-28">
+        <Leadership />
+      </div>
       <DiscoverTopics />
-      <Lazy><Gallery /></Lazy>
-      <Lazy><VideoTestimonials /></Lazy>
-      <Lazy><Testimonials /></Lazy>
-      <Lazy><FAQ /></Lazy>
-      <Lazy><ContactSection /></Lazy>
+      <Lazy>
+        <Gallery />
+      </Lazy>
+      <Lazy>
+        <FAQ />
+      </Lazy>
+      <Lazy>
+        <ContactSection />
+      </Lazy>
     </>
   );
 }

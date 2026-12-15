@@ -6,7 +6,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 
 const SITE = "https://www.yogjivan.com";
 const PATH = "/research/yoga-participation-statistics";
-const TITLE = "Yoga Participation Statistics: What Primary Sources Actually Say (2026 edition)";
+const TITLE = "Yoga Participation Statistics and Sources (2026)";
 const DESCRIPTION =
   "A citation-ready review of official U.S., Viet Nam and global yoga or physical-activity statistics, with scope, limitations and primary-source links.";
 
@@ -88,7 +88,7 @@ const TABLE_ROWS = [
 ] as const;
 
 const ATTRIBUTION =
-  "Yog Jivan Editorial Team (2026). “Yoga Participation Statistics: What Primary Sources Actually Say (2026 edition).” Reviewed 24 September 2026. https://yogjivan.com/research/yoga-participation-statistics";
+  "Yog Jivan Editorial Team (2026). “Yoga Participation Statistics and Sources (2026).” Reviewed 24 September 2026. https://yogjivan.com/research/yoga-participation-statistics";
 
 export const Route = createFileRoute("/research/yoga-participation-statistics")({
   head: () => ({
@@ -235,7 +235,7 @@ function ResearchPage() {
             <p className="eyebrow">Writer’s source table</p>
             <h2 id="source-table" className="mt-3 font-display text-3xl">Use the exact scope, not just the number</h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Each row preserves the geography, surveyed year and population required to quote the metric responsibly.</p>
-            <div className="mt-6 overflow-x-auto rounded-lg border border-border/70">
+            <div role="region" aria-label="Scrollable source table" tabIndex={0} className="mt-6 overflow-x-auto rounded-lg border border-border/70">
               <table className="w-full min-w-[760px] border-collapse text-left text-sm">
                 <caption className="sr-only">Primary-source yoga participation and physical-activity statistics reviewed 24 September 2026</caption>
                 <thead className="bg-white/[0.05] text-[0.62rem] uppercase tracking-[0.14em] text-[color:var(--gold)]">
@@ -302,10 +302,10 @@ function ResearchPage() {
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-28" aria-label="On this page">
+        <div className="lg:sticky lg:top-28" aria-label="On this page">
           <div className="rounded-lg border border-border/70 bg-white/[0.02] p-5">
             <p className="text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--gold)]">On this page</p>
-            <nav className="mt-4 grid gap-3 text-sm text-muted-foreground">
+            <nav aria-label="On this page" className="mt-4 grid gap-3 text-sm text-muted-foreground">
               <a href="#methodology" className="hover:text-foreground">Methodology</a>
               <a href="#us-findings" className="hover:text-foreground">U.S. findings</a>
               <a href="#context-not-yoga" className="hover:text-foreground">Viet Nam &amp; global context</a>
@@ -315,7 +315,7 @@ function ResearchPage() {
               <a href="#cite-this-page" className="hover:text-foreground">Cite this page</a>
             </nav>
           </div>
-        </aside>
+        </div>
       </div>
     </article>
   );

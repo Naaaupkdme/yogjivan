@@ -61,9 +61,8 @@ export function About() {
             Vietnamese.
           </p>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            Yog Jivan is founded and led by Master Anil; studio and private 1-on-1 sessions are
-            taught by the Yog Jivan teaching team, and live online small-group classes are currently
-            led by Master Anil himself.
+            Master Anil founded Yog Jivan and leads the teaching team. Our teachers guide studio,
+            private and live online group classes.
           </p>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">

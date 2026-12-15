@@ -12,12 +12,13 @@ export function openSiteSearch() {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(OPEN_EVENT));
 }
 
-export function SiteSearchButton({ className = "" }: { className?: string }) {
+export function SiteSearchButton({ className = "", vi = false }: { className?: string; vi?: boolean }) {
   return (
     <button
       type="button"
+      data-yj-search-trigger
       onClick={openSiteSearch}
-      aria-label="Search Yog Jivan"
+      aria-label={vi ? "Tìm kiếm Yog Jivan" : "Search Yog Jivan"}
       className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border/60 text-muted-foreground/90 transition-colors after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[''] hover:border-[color:var(--gold)]/40 hover:text-[color:var(--gold)] ${className}`}
     >
       <Search className="h-4 w-4" strokeWidth={1.5} />
@@ -25,7 +26,7 @@ export function SiteSearchButton({ className = "" }: { className?: string }) {
   );
 }
 
-export function SiteSearch() {
+export function SiteSearch({ closeMenu }: { closeMenu: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -37,7 +38,9 @@ export function SiteSearch() {
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   const lang: "en" | "vi" = isViPath(pathname) ? "vi" : "en";
   const results = useMemo(
-    () => (entries ? searchSite(query, entries, { limit: 8, locale: lang }) : []),
+    () => {
+      return entries ? searchSite(query, entries, { limit: 8, locale: lang }) : [];
+    },
     [query, entries, lang],
   );
 
@@ -47,12 +50,17 @@ export function SiteSearch() {
 
   useEffect(() => {
     const onOpen = () => {
-      restoreRef.current = (document.activeElement as HTMLElement) ?? null;
+      if (open) {
+        inputRef.current?.focus();
+        return;
+      }
+      restoreRef.current = document.activeElement as HTMLElement | null;
+      closeMenu(false);
       setOpen(true);
     };
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
-  }, []);
+  }, [open, closeMenu]);
 
   // Global shortcuts: "/" and Ctrl/Cmd+K
   useEffect(() => {
@@ -89,12 +97,17 @@ export function SiteSearch() {
     };
   }, [open]);
 
-  useEffect(() => setActive(0), [query]);
+  useEffect(() => {
+    setActive(0);
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [query]);
 
   const close = () => {
     setOpen(false);
     setQuery("");
-    restoreRef.current?.focus?.();
+    const trigger = restoreRef.current;
+    if (trigger?.isConnected && trigger !== document.body) trigger.focus();
+    else document.querySelector<HTMLElement>("[data-yj-search-trigger]")?.focus();
   };
 
   if (!open) return null;
@@ -103,13 +116,14 @@ export function SiteSearch() {
     if (e.key === "Escape") {
       e.preventDefault();
       close();
-    } else if (e.key === "ArrowDown") {
+    } else if (e.target === inputRef.current && !e.nativeEvent.isComposing && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       e.preventDefault();
-      setActive((i) => (results.length ? (i + 1) % results.length : 0));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActive((i) => (results.length ? (i - 1 + results.length) % results.length : 0));
-    } else if (e.key === "Enter") {
+      if (!results.length) return;
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      const next = (active + step + results.length) % results.length;
+      listRef.current?.querySelectorAll("a[data-result]")[next]?.scrollIntoView({ block: "nearest" });
+      setActive(next);
+    } else if (e.key === "Enter" && e.target === inputRef.current && !e.nativeEvent.isComposing) {
       const link = listRef.current?.querySelectorAll<HTMLAnchorElement>("a[data-result]")[active];
       if (link) {
         e.preventDefault();
@@ -135,12 +149,12 @@ export function SiteSearch() {
   return (
     <BodyPortal>
     <div className="fixed inset-0 z-[90] h-[100dvh] min-h-screen w-screen" onKeyDown={onKeyDown} data-search-dialog>
-      <button aria-label="Close search" onClick={close} className="absolute inset-0 bg-black/75 backdrop-blur-md" />
+      <button tabIndex={-1} aria-label={lang === "vi" ? "Đóng tìm kiếm" : "Close search"} onClick={close} className="absolute inset-0 bg-black/75 backdrop-blur-md" />
 
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Search Yog Jivan"
+        aria-label={lang === "vi" ? "Tìm kiếm Yog Jivan" : "Search Yog Jivan"}
         className="absolute left-1/2 top-[8vh] w-[min(94vw,42rem)] -translate-x-1/2 overflow-hidden rounded-2xl border border-[color:var(--gold)]/25 bg-[color-mix(in_oklab,var(--onyx)_97%,transparent)] shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8)]"
       >
         <div className="flex items-center gap-3 border-b border-white/8 px-4 py-3">
@@ -152,20 +166,20 @@ export function SiteSearch() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={lang === "vi" ? "Tìm lớp học, chủ đề, học phí…" : "Search classes, topics, pricing or locations…"}
-            aria-label="Search classes, topics, pricing or locations"
+            aria-label={lang === "vi" ? "Tìm lớp học, chủ đề, học phí" : "Search classes, topics, pricing or locations"}
             className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
           <button
             data-focusable
             onClick={close}
-            aria-label="Close search"
+            aria-label={lang === "vi" ? "Đóng tìm kiếm" : "Close search"}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border/60 hover:border-primary/40"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div ref={listRef} className="max-h-[62vh] overflow-y-auto p-3">
+        <div ref={listRef} className="max-h-[min(62dvh,calc(100dvh-8vh-5rem))] overflow-y-auto overscroll-contain p-3">
           {!query.trim() && (
             <div>
               <div className="px-2 pb-2 text-[0.6rem] uppercase tracking-[0.28em] text-[color:var(--gold)]/80">
@@ -176,7 +190,10 @@ export function SiteSearch() {
                   <button
                     key={term}
                     data-focusable
-                    onClick={() => setQuery(term)}
+                    onClick={() => {
+                      setQuery(term);
+                      inputRef.current?.focus();
+                    }}
                     className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-foreground/85 transition-colors hover:border-[color:var(--gold)]/40 hover:text-[color:var(--gold)]"
                   >
                     {term}
@@ -186,10 +203,15 @@ export function SiteSearch() {
             </div>
           )}
 
+          {query.trim() && !entries && !results.length && (
+            <p className="px-3 py-2 text-sm" role="status">
+              {lang === "vi" ? "Đang tìm…" : "Searching…"}
+            </p>
+          )}
           {query.trim() && results.length > 0 && (
             <>
-              <div className="px-2 pb-2 text-[0.6rem] uppercase tracking-[0.28em] text-muted-foreground">
-                {results.length} result{results.length === 1 ? "" : "s"}
+              <div role="status" className="px-2 pb-2 text-[0.6rem] uppercase tracking-[0.28em] text-muted-foreground">
+                {lang === "vi" ? results.length + " kết quả" : results.length + (results.length === 1 ? " result" : " results")}
               </div>
               <div className="grid gap-1">
                 {results.map((r, i) => (
@@ -201,10 +223,10 @@ export function SiteSearch() {
                     onClick={close}
                     onMouseEnter={() => setActive(i)}
                     className={`block rounded-xl px-3 py-2.5 transition-colors ${
-                      i === active ? "bg-white/8" : "hover:bg-white/5"
+                      i === active ? "bg-primary/10 ring-1 ring-inset ring-primary/40" : "hover:bg-primary/5"
                     }`}
                   >
-                    <div className="flex items-baseline justify-between gap-3">
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                       <span className="text-sm text-foreground">{r.title}</span>
                       <span className="shrink-0 text-[0.58rem] uppercase tracking-[0.2em] text-[color:var(--gold)]/80">
                         {r.category}

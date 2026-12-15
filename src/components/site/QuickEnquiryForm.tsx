@@ -1,3 +1,4 @@
+import { groupSummary, validChoice, type GroupChoice } from "@/lib/facts/group-schedule";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -28,16 +29,22 @@ const schema = z.object({
   whatsapp: z.string().trim().min(6, "Please share a valid WhatsApp number").max(40),
 });
 
+const groupMarkets: Record<string, CountryIso2> = {
+  "America/Toronto":"ca", "America/Edmonton":"ca", "America/Vancouver":"ca", "America/Winnipeg":"ca",
+  "America/New_York":"us","America/Denver":"us","America/Los_Angeles":"us","America/Chicago":"us",
+  "Europe/London":"gb", "Asia/Kolkata":"in", "Asia/Dubai":"ae", "Asia/Riyadh":"sa", "Asia/Qatar":"qa","Asia/Ho_Chi_Minh":"vn",
+  "Australia/Sydney":"au","Australia/Brisbane":"au","Australia/Perth":"au","Australia/Melbourne":"au",
+};
 const FORM_ID = "online_group_quick_enquiry";
 const SUPPORTED_ISO2 = new Set(defaultCountries.map((c) => parseCountry(c).iso2 as string));
 
 const TRUST_POINTS = [
   `Live 2-way video — groups capped at ${ONLINE_CLASS.maxGroupSize} students`,
   `${PUBLIC_TRUST.studentsTaught} students guided across ${PUBLIC_TRUST.countries} countries`,
-  `Taught in ${ONLINE_CLASS.languages.join(", ")} — no experience needed`,
+  `Taught in English — no experience needed`,
 ];
 
-export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
+export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: GroupChoice; id?: string }) {
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [errors, setErrors] = useState<{ name?: string; whatsapp?: string }>({});
@@ -46,6 +53,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
   const [attribution, setAttribution] = useState<Attribution>({});
   const [country, setCountry] = useState<CountryIso2>("vn");
   const submission = useLeadSubmission();
+  const market = (group && groupMarkets[group.group_zone]) || country;
 
   useEffect(() => {
     const a = captureAttribution();
@@ -57,7 +65,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || (group && !validChoice(group))) return;
     const parsed = schema.safeParse({ name, whatsapp });
     if (!parsed.success) {
       const next: typeof errors = {};
@@ -71,7 +79,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
 
     try {
       await submission.submit({
-        data: parsed.data,
+        data: { ...parsed.data, group },
         formId: FORM_ID,
         category: "online_group",
         setBusy,
@@ -79,14 +87,16 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
           name: data.name,
           whatsapp: data.whatsapp,
           preferred_experience: "Live online group classes",
+          ...(group ? { preferred_time: groupSummary(group) } : {}),
           status: "submitted",
           source: "website",
           meta: {
             funnel: "online_group_inline",
             landing_page: "/online-yoga-classes",
             lead_event_id: leadEventId,
-            market: country,
-            timezone: getTimezone(),
+            market,
+            timezone: group?.group_zone ?? getTimezone(),
+            ...data.group,
             ...leadAttributionMeta(attribution),
           },
         }),
@@ -111,7 +121,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full border-2 border-emerald-400/60 bg-emerald-400/10">
           <Check className="h-7 w-7 text-emerald-300" />
         </div>
-        <h2 className="mt-5 font-display text-2xl leading-tight sm:text-3xl">Request received.</h2>
+        <h2 id={`${id}-heading`} className="mt-5 font-display text-2xl leading-tight sm:text-3xl">Request received.</h2>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
           Our team will message you on WhatsApp with the next available class times. You can also
           start the conversation right now.
@@ -133,17 +143,25 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
     <form
       id={id}
       onSubmit={onSubmit}
-      onFocusCapture={() => trackFormStart(FORM_ID)}
+      onChangeCapture={(event) => {
+        const field = event.target;
+        if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement ||
+             field instanceof HTMLTextAreaElement) && /^(pv|qe)-/.test(field.name)) {
+          trackFormStart(FORM_ID);
+        }
+      }}
       data-cta-location="online_group_quick_form"
       className="glass-luxe rounded-[1.5rem] p-6 sm:p-8"
       noValidate
     >
       <LeadGuardFields />
-      <h2 className="font-display text-2xl leading-tight sm:text-3xl">
-        Ask about your first live class
+      <h2 id={`${id}-heading`} className="font-display text-2xl leading-tight sm:text-3xl">
+        {group?.group_slot==="custom"?"Send your preferred time":"Where can we confirm your trial?"}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Two details are enough. {TRIAL.summary} We reply on WhatsApp with the next available times.
+        {group?.group_slot === "custom"
+          ? "Share your name and WhatsApp number so we can contact you if this time opens up. This does not reserve a seat."
+          : TRIAL.summary + " We’ll confirm availability on WhatsApp."}
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -183,8 +201,9 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
               setWhatsapp(v);
               setErrors((s) => ({ ...s, whatsapp: undefined }));
             }}
-            defaultCountry={country}
-            placeholder="912 345 678"
+            defaultCountry={market}
+            localFlags={!!group}
+            placeholder={group ? "Your number" : "912 345 678"}
             name="qe-whatsapp"
             ariaLabel="WhatsApp number"
           />
@@ -193,9 +212,9 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
       </div>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <button type="submit" disabled={busy} className="btn-gold flex-1 justify-center">
+        <button type="submit" disabled={busy || (!!group && !validChoice(group))} className="btn-gold flex-1 justify-center">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          {busy ? "Sending…" : TRIAL.ctaLabel}
+          {busy ? "Sending…" : group?.group_slot === "custom" ? "Request this time" : TRIAL.ctaLabel}
         </button>
         <a
           href={waHref("group")}
@@ -219,8 +238,8 @@ export function QuickEnquiryForm({ id = "quick-enquiry" }: { id?: string }) {
 
       <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--gold)]" />
-        We only use your details to arrange your classes. No spam, and you can ask us to delete your
-        details at any time.
+        <span>We only use your details to arrange your classes. No spam, and you can ask us to delete your
+        details at any time. <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a></span>
       </p>
     </form>
   );

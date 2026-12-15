@@ -1,3 +1,4 @@
+import { ONLINE_CLASS } from "@/lib/facts/online-class";
 // High-intent articles supporting the local, online, comparison and desk-work clusters.
 import { PRIVATE_ONLINE_SINGLE_SUMMARY } from "@/lib/facts/pricing";
 import type { BlogPost } from "@/lib/blog/types";
@@ -84,8 +85,10 @@ export const GROWTH_POSTS: BlogPost[] = [
       PRIVATE_ONLINE_SINGLE_SUMMARY,
       "The two formats can be combined: group for routine, private for specific work.",
     ],
+    updated: "2026-12-14",
     body: [
-      { type: "p", text: "Both formats are live and both are 60 minutes. Live small-group classes are led by Master Anil Choudhary; private 1-on-1 sessions are taught by a matched Yog Jivan teacher, and sessions are generally kept with the same teacher for continuity. The difference is how much of the session is shaped around you, and how much flexibility you need in scheduling. Here is a plain comparison." },
+      { type: "p", text: "Try the [workday calendar test](/blog/online-yoga-before-or-after-work). If you can protect two days each week, check Bronze. Four days opens the Silver sequence. If no pair of days repeats, ask about a private appointment." },
+      { type: "p", text: "Both formats are live and both are 60 minutes. Live small-group classes are led by a Yog Jivan teacher; private 1-on-1 sessions are taught by a matched Yog Jivan teacher, and sessions are generally kept with the same teacher for continuity. The difference is how much of the session is shaped around you, and how much flexibility you need in scheduling. Here is a plain comparison." },
       { type: "h2", text: "Attention" },
       { type: "p", text: "In a live group class the cap is eight students, which is small enough for the teacher to see everyone and give verbal corrections by name during the session. In a private session, all the attention is on you: every posture can be adjusted, repeated or replaced on the spot." },
       { type: "h2", text: "Scheduling" },
@@ -135,7 +138,7 @@ export const GROWTH_POSTS: BlogPost[] = [
     cluster: "online",
     primaryKeyword: "first live online yoga class",
     title: "What happens in your first live online yoga class?",
-    seoTitle: "Your First Live Online Yoga Class",
+    seoTitle: "Your First Live Online Yoga Class for Beginners",
     excerpt:
       "From the 15-minute onboarding conversation to the 60-minute class itself — exactly what to expect before, during and after your first live online session.",
     metaDescription:
@@ -145,10 +148,14 @@ export const GROWTH_POSTS: BlogPost[] = [
     keyTakeaways: [
       "A short 15-minute onboarding and practice-safety conversation comes first.",
       "Classes are 60 minutes with a maximum of eight students and real-time verbal guidance.",
-      "Members can catch up on a missed class recording for 48 hours.",
+      ONLINE_CLASS.makeup,
     ],
+    updated: "2026-12-14",
     body: [
-      { type: "p", text: "Your first live online class with Yog Jivan starts before the class itself. There is a short 15-minute onboarding and practice-safety conversation, then a 60-minute live session with a maximum of eight students. Here is the full sequence so nothing is a surprise." },
+      { type: "p", text: "A teacher can give clearer feedback if both ends of your mat are visible. Check the [camera setup guide](/blog/online-yoga-camera-setup), then confirm the date in your city. A UK Friday evening can be Saturday morning in Australia." },
+      { type: "p", text: "Your first live online class with Yog Jivan starts before the class itself. There is a short 15-minute onboarding and practice-safety conversation, then a 60-minute live session with a maximum of eight students. If you are completely new to yoga, tell the team when you enquire. You can start with a scheduled small group or [request a free private demo](/private-online-yoga#private-enquiry) for one-to-one guidance." },
+      { type: "h2", text: "How to find a class time that fits" },
+      { type: "p", text: "Group classes run at fixed times. Share your city or time zone and which days you can attend when you [ask about class times](/online-yoga-classes#start-live-online-yoga). The team can confirm the next available options in your local time before you commit to a membership." },
       { type: "h2", text: "Step 1 — the 15-minute onboarding conversation" },
       { type: "p", text: "This is a short conversation, not a sales call. We ask about your practice experience, current activity, any relevant injuries or limitations, and what you want from the class. It also gives us a chance to check your setup and answer questions. If your situation needs medical clearance first, we will say so." },
       { type: "h2", text: "Step 2 — setting up your space" },
@@ -162,13 +169,13 @@ export const GROWTH_POSTS: BlogPost[] = [
       { type: "h2", text: "Step 3 — why the camera matters" },
       { type: "p", text: "Camera on is expected in live classes. It is the only way a teacher can see your alignment and correct it during the session, which is the entire reason for practising live rather than following a recording. Before your first class, run through the [student camera check](/blog/online-yoga-camera-setup#student-camera-check). We explain framing and privacy during onboarding, and you can position your device so only your practice space is visible." },
       { type: "h2", text: "Step 4 — the class itself" },
-      { type: "p", text: "Classes run 60 minutes. The group is capped at eight students so Master Anil can watch each person and give verbal guidance by name as the session moves. Sessions are taught in English, Vietnamese and Hindi. A typical class opens with warming movement, works through standing and seated postures at a level suitable for the group, then finishes with breathing practice and rest." },
+      { type: "p", text: "Classes run 60 minutes. The group is capped at eight students so your teacher can watch each person and give verbal guidance by name as the session moves. Sessions are taught in English. A typical class opens with warming movement, works through standing and seated postures at a level suitable for the group, then finishes with breathing practice and rest." },
       { type: "h2", text: "Step 5 — questions and modifications" },
       { type: "p", text: "You can ask questions. If a posture does not suit your body on the day, say so and you will be given an alternative. Nothing in a Yog Jivan class requires you to push into pain." },
       { type: "h2", text: "If you miss a class" },
-      { type: "p", text: "Members can access a recording of a missed class for 48 hours, so an unexpected work meeting does not break the week. Recordings are a catch-up option, not a replacement for live correction." },
+      { type: "p", text: ONLINE_CLASS.makeup },
       { type: "h2", text: "The introductory offer" },
-      { type: "p", text: "New students can start with three days of free live group access plus one complimentary private session. No card is required, and there is one introductory offer per new student. The onboarding conversation happens before your first live class." },
+      { type: "p", text: "New students can start with one free 60-minute live group class in English. No card is required, and there is one introductory offer per new student. The onboarding conversation happens before your first live class." },
     ],
     related: [
       { label: "Live Online Yoga Classes", to: "/online-yoga-classes" },
@@ -178,14 +185,14 @@ export const GROWTH_POSTS: BlogPost[] = [
     ],
     faqs: [
       { q: "Do I have to keep my camera on?", a: "Camera on is expected in live classes, because it is what makes real-time posture correction possible. We explain framing and privacy during onboarding." },
-      { q: "What if I miss a class?", a: "Members can watch the recording of a missed class for 48 hours." },
-      { q: "Which languages are classes taught in?", a: "English, Vietnamese and Hindi." },
+      { q: "What if I miss a class?", a: ONLINE_CLASS.makeup },
+      { q: "Which languages are classes taught in?", a: "English." },
     ],
     cta: {
-      title: "Start with the live online classes",
-      sub: "60 minutes, maximum eight students, real-time guidance from Master Anil.",
-      primary: { label: "Live Online Yoga Classes", to: "/online-yoga-classes" },
-      secondary: { label: "Ask us a question", to: "/contact", hash: "consultation" },
+      title: "Find a time for your first live class",
+      sub: "Share your availability and the team will confirm the options in your time zone.",
+      primary: { label: "Ask about group class times", to: "/online-yoga-classes", hash: "start-live-online-yoga" },
+      secondary: { label: "Request a private demo", to: "/private-online-yoga", hash: "private-enquiry" },
     },
   },
   {
@@ -206,7 +213,9 @@ export const GROWTH_POSTS: BlogPost[] = [
       "The main thing a video cannot do is see you and correct you.",
       "Live classes suit beginners, people with limitations, and anyone who struggles with consistency alone.",
     ],
+    updated: "2026-12-14",
     body: [
+      { type: "p", text: "Recorded yoga is useful when your last call ends at an unpredictable hour. If you want a teacher to see your practice, [check a live class in your time zone](/online-yoga-classes#schedule). For example, a Toronto evening group can be a next-day morning class in India." },
       { type: "p", text: "Free yoga videos have introduced more people to practice than any studio ever could, and we are not going to pretend otherwise. The useful question is not which is better in general, but which suits your situation right now. Here is a fair comparison." },
       { type: "h2", text: "Feedback" },
       { type: "p", text: "This is the real difference. A video cannot see your knee collapsing inward or your shoulders lifting toward your ears. A live teacher can, and can say so during the posture rather than after. In Yog Jivan's live classes the group is capped at eight students specifically so that verbal correction remains possible." },
@@ -267,7 +276,9 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Work within a comfortable range — this is general mobility, not treatment.",
       "Numbness, weakness or worsening pain means see a clinician, not a mat.",
     ],
+    updated: "2026-12-14",
     body: [
+      { type: "p", text: "In a shared home office, test the chair position with your laptop open. Can you reach both arms out without touching a shelf? If the meeting that follows leaves no time to change, [compare morning and evening times](/blog/online-yoga-before-or-after-work)." },
       { type: "p", text: "If you sit for most of the working day and your back, neck or shoulders feel stiff by the afternoon, the most useful change is usually frequency rather than intensity: short movement breaks through the day, plus a brief routine in the evening. What follows is general wellness guidance, not medical advice." },
       { type: "h2", text: "Movement breaks during the working day" },
       { type: "ul", items: [
@@ -323,25 +334,28 @@ export const GROWTH_POSTS: BlogPost[] = [
     cluster: "online",
     primaryKeyword: "how to set up a camera for online yoga",
     title: "How to set up your camera for online yoga",
-    seoTitle: "Online Yoga Camera Setup: A Full-Body Checklist",
+    seoTitle: "Online Yoga Camera Setup for Students",
     excerpt:
       "Place your camera on a stable surface in landscape, aim diagonally toward your mat, and check both standing and floor views before class starts.",
     metaDescription:
-      "Set up your camera for live online yoga. Check that your teacher can see you on the mat, then find the right setup for one person, two adults or family.",
+      "Try a 30-second phone camera check before live online yoga. See how to frame your mat, hands and feet for one person, a couple or a family.",
     read: "6 min",
     date: "2026-08-06",
-    updated: "2026-12-08",
     keyTakeaways: [
       "Place the camera on a stable surface in landscape, angled front-diagonally toward your mat.",
       "Check that the preview shows your head and feet while standing, and your whole mat while lying down.",
       "Keep lighting in front of you rather than behind to avoid becoming a dark silhouette.",
       "Use recommended distances as starting points: 2–2.5 m for solo, ~3 m for two adults, and 3.5–4.5 m for family.",
     ],
+    updated: "2026-12-15",
     body: [
-      {
-        type: "p",
-        text: "Place your camera on a stable surface in landscape. Aim it toward your mat from the front and slightly to the side. Check that the preview shows your head and feet when you stand and still shows your whole body when you lie down. Move the device back if either view is cut off.",
-      },
+      { type: "h2", text: "Can your teacher see you? Try this 30-second phone check" },
+      { type: "ol", items: [
+        "Turn your phone sideways, prop it securely and open the video preview. Keep the doorway and private screens outside the frame.",
+        "Stand at the far end of the mat and lift your hands. If your fingertips disappear, move the phone back a little.",
+        "Sit down, then lie on the mat. Check both ends of the mat stay visible without moving the phone."
+      ] },
+      { type: "p", text: "If space is tight, try the opposite corner of the room. Ask your teacher to check your position before you start." },
       { type: "h2", text: "Find the right camera angle" },
       {
         type: "p",

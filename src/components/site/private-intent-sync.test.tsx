@@ -22,7 +22,8 @@ function Page() {
     </>
   );
 }
-const intentSelect = () => document.getElementById("pv-intent") as HTMLSelectElement;
+const intentButton = (name: "Free demo" | "Paid packages") =>
+  screen.getByRole("button", { name });
 const planSelect = () => document.querySelector("select[name='pv-plan']") as HTMLSelectElement | null;
 
 afterEach(cleanup);
@@ -30,21 +31,21 @@ afterEach(cleanup);
 describe("private enquiry: page CTAs re-apply after manual Request type change", () => {
   it("manual switch to package, then demo CTA → demo mode, no plan field", () => {
     render(<Page />);
-    fireEvent.change(intentSelect(), { target: { value: "package" } });
-    expect(intentSelect().value).toBe("package");
+    fireEvent.click(intentButton("Paid packages"));
+    expect(intentButton("Paid packages").getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByText("cta-demo"));
-    expect(intentSelect().value).toBe("demo");
+    expect(intentButton("Free demo").getAttribute("aria-pressed")).toBe("true");
     expect(planSelect()).toBeNull();
   });
 
   it("after plan click, manual switch to demo, then same plan again → package with exact plan", () => {
     render(<Page />);
     fireEvent.click(screen.getByText("cta-12"));
-    expect(intentSelect().value).toBe("package");
-    fireEvent.change(intentSelect(), { target: { value: "demo" } });
+    expect(intentButton("Paid packages").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(intentButton("Free demo"));
     expect(planSelect()).toBeNull();
     fireEvent.click(screen.getByText("cta-12"));
-    expect(intentSelect().value).toBe("package");
+    expect(intentButton("Paid packages").getAttribute("aria-pressed")).toBe("true");
     expect(planSelect()?.value).toBe("12-Session Plan");
   });
 });

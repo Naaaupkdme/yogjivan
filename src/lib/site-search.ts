@@ -2,6 +2,8 @@
 // route's own head() metadata (see src/lib/search/route-meta.ts and the
 // yj-search-index Vite plugin); blog articles come from the editorial registry.
 // Nothing here lists pages by hand: only query aliases (synonyms) live here.
+import { PAIR_ABOUT, PAIR_ONLINE, PAIR_PRIVATE } from "@/lib/locale-routes";
+import { cities } from "@/lib/facts/group-schedule";
 import type { RouteSearchEntry } from "@/lib/search/route-meta";
 
 export type SearchEntry = {
@@ -190,6 +192,14 @@ export const LEADERSHIP_RESULTS: Record<"en" | "vi", SearchEntry> = {
   },
 };
 
+
+const cityNames = Object.keys(cities).map((city) => [city, normalize(city)] as const);
+function groupCity(q: string) {
+  // Do not redirect a search for a private teacher or a local studio to group classes.
+  const rest = q.replace(/\b(?:online|live|group|yoga|class(?:es)?|in|times?|schedule|timetable|before|after|work|morning|evening|lop|tai|gio|nhom)\b/g, " ").replace(/ +/g, " ").trim();
+  return cityNames.find(([, name]) => name === rest)?.[0];
+}
+
 export function searchSite(
   query: string,
   entries: SearchEntry[],
@@ -203,7 +213,24 @@ export function searchSite(
   if (!tokens.length && !aliasTokens.length) tokens.push(...q.split(" "));
 
   const results: SearchResult[] = [];
+  const city = groupCity(q);
+  const privateIntent = /^(?:(?:private|personal)(?: online)? yoga(?: class(?:es)?| teacher| demo)?|private|1 kem 1|yoga 1 kem 1)$/.test(q);
+  const teacherIntent = /^(?:(?:yoga |our )?teachers?|instructors?|giao vien|doi ngu giao vien)$/.test(q);
+  const hiringIntent = /\b(?:jobs?|hiring|careers?|vacanc(?:y|ies)|recruitment|apply)\b/.test(q);
+  const language = locale ?? "en";
   for (const p of prepare(entries)) {
+    if (city && p.e.href === PAIR_ONLINE.en) {
+      results.push({
+        ...p.e,
+        href: p.e.href + "?city=" + encodeURIComponent(city) + "#schedule",
+        title: city + (language === "vi" ? " · Giờ học nhóm" : " · Group yoga schedule"),
+        description: language === "vi"
+          ? "Xem giờ địa phương hoặc đề xuất giờ học trên trang tiếng Anh."
+          : "See local times or suggest a time that suits you.",
+        score: 2000,
+      });
+      continue;
+    }
     let score = 0;
     if (p.title === q) score += 200;
     else if (p.title.startsWith(q)) score += 120;
@@ -221,6 +248,10 @@ export function searchSite(
     for (const t of aliasTokens) {
       score += tokenScore(t, p.title, 24) + tokenScore(t, p.path, 20) + 0.5 * tokenScore(t, p.desc, 6);
     }
+    // Boost the existing service or instructor profile only for explicit intent.
+    if ((privateIntent && p.e.href === PAIR_PRIVATE[language]) ||
+        (teacherIntent && p.e.href === PAIR_ABOUT[language])) score += 1000;
+    if (hiringIntent && p.e.href.startsWith("/careers/")) score += 600;
     // Multi-word queries must match most of their words directly unless an alias carried them.
     if (tokens.length > 1 && hits < Math.ceil(tokens.length / 2) && score < 40) continue;
     if (score <= 0) continue;

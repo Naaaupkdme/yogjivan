@@ -10,7 +10,13 @@ import { leadErrorMessage } from "@/lib/leads";
 import { LeadGuardFields } from "@/components/site/LeadGuardFields";
 import { waHref } from "@/lib/wa";
 import { trackFormStart } from "@/lib/analytics";
-import { captureAttribution, detectMarket, leadAttributionMeta, onConsentAttributionSync, type Attribution } from "@/lib/attribution";
+import {
+  captureAttribution,
+  detectMarket,
+  leadAttributionMeta,
+  onConsentAttributionSync,
+  type Attribution,
+} from "@/lib/attribution";
 import { useLeadSubmission, getTimezone } from "@/lib/leads/form-submission";
 import {
   PRIVATE_PLAN_OPTIONS,
@@ -62,18 +68,34 @@ const VI_OPTION_LABELS: Record<string, string> = {
 
 function createSchema(vi: boolean) {
   return z.object({
-    name: z.string().trim().min(2, vi ? "Vui lòng nhập họ và tên của bạn" : "Please share your full name").max(120),
-    whatsapp: z.string().trim().min(6, vi ? "Vui lòng nhập số WhatsApp hợp lệ" : "Please share a valid WhatsApp number").max(40),
-    level: z.string().min(1, vi ? "Vui lòng chọn trình độ hiện tại của bạn" : "Please choose your current level"),
+    name: z
+      .string()
+      .trim()
+      .min(2, vi ? "Vui lòng nhập họ và tên của bạn" : "Please share your full name")
+      .max(120),
+    whatsapp: z
+      .string()
+      .trim()
+      .min(6, vi ? "Vui lòng nhập số WhatsApp hợp lệ" : "Please share a valid WhatsApp number")
+      .max(40),
+    level: z
+      .string()
+      .min(1, vi ? "Vui lòng chọn trình độ hiện tại của bạn" : "Please choose your current level"),
     plan: z
       .enum(ALL_ACCEPTED_PRIVATE_PLANS, {
-        errorMap: () => ({ message: vi ? "Vui lòng chọn gói buổi tập hợp lệ" : "Please select a valid session plan" }),
+        errorMap: () => ({
+          message: vi ? "Vui lòng chọn gói buổi tập hợp lệ" : "Please select a valid session plan",
+        }),
       })
       .or(z.literal(""))
       .optional(),
     language: z
       .enum(PRIVATE_LANGUAGE_OPTIONS, {
-        errorMap: () => ({ message: vi ? "Vui lòng chọn ngôn ngữ mong muốn hợp lệ" : "Please select a valid language preference" }),
+        errorMap: () => ({
+          message: vi
+            ? "Vui lòng chọn ngôn ngữ mong muốn hợp lệ"
+            : "Please select a valid language preference",
+        }),
       })
       .or(z.literal(""))
       .optional(),
@@ -149,7 +171,7 @@ export type PrivateYogaEnquiryFormProps = {
   selectedIntent?: "demo" | "package";
   lang?: "EN" | "VI";
   onSelectPlan?: (plan: string) => void;
-  /** Keeps the parent's intent in sync with manual dropdown changes so page CTAs always re-apply. */
+  /** Keeps the parent's intent in sync with manual selection changes so page CTAs always re-apply. */
   onSelectIntent?: (intent: "demo" | "package") => void;
 };
 
@@ -161,14 +183,16 @@ export function PrivateYogaEnquiryForm({
   onSelectIntent,
 }: PrivateYogaEnquiryFormProps = {}) {
   const formRef = useRef<HTMLFormElement>(null);
-  const suppressFocusTrackRef = useRef(false);
+  const extrasRef = useRef<HTMLDetailsElement>(null);
   const [form, setForm] = useState<FormState>(() => ({
     ...empty,
     plan: selectedPlan || "",
   }));
   const vi = lang === "VI";
   const [intent, setIntent] = useState(selectedIntent);
-  useEffect(() => { setIntent(selectedIntent); }, [selectedIntent]);
+  useEffect(() => {
+    setIntent(selectedIntent);
+  }, [selectedIntent]);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [busy, setBusy] = useState(false);
   const submission = useLeadSubmission();
@@ -177,8 +201,8 @@ export function PrivateYogaEnquiryForm({
   const [country, setCountry] = useState<CountryIso2>("vn");
 
   useEffect(() => {
-    if (selectedPlan !== undefined && selectedPlan !== form.plan) {
-      setForm((s) => ({ ...s, plan: selectedPlan }));
+    if (selectedPlan !== undefined) {
+      setForm((s) => (s.plan === selectedPlan ? s : { ...s, plan: selectedPlan }));
     }
   }, [selectedPlan]);
 
@@ -198,27 +222,27 @@ export function PrivateYogaEnquiryForm({
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
-    const parsed = createSchema(vi).safeParse(form);
+    const parsed = createSchema(vi).safeParse(intent === "demo" ? { ...form, plan: "" } : form);
     if (!parsed.success) {
       const next: typeof errors = {};
       parsed.error.issues.forEach((i) => {
         next[i.path[0] as keyof FormState] = i.message;
       });
+      if (extrasRef.current && (next.email || next.language || next.time || next.focus)) {
+        extrasRef.current.open = true;
+      }
       setErrors(next);
       const firstKey = parsed.error.issues[0]?.path[0];
       if (typeof firstKey === "string") {
         const targetName = firstKey === "whatsapp" ? "pv-whatsapp" : `pv-${firstKey}`;
         window.requestAnimationFrame(() => {
-          const el = formRef.current?.querySelector<HTMLElement>(`[id="${targetName}"], [name="${targetName}"]`);
+          const el = formRef.current?.querySelector<HTMLElement>(
+            `[id="${targetName}"], [name="${targetName}"]`,
+          );
           if (el) {
-            suppressFocusTrackRef.current = true;
-            try {
-              el.focus({ preventScroll: true });
-            } finally {
-              suppressFocusTrackRef.current = false;
-            }
+            el.focus({ preventScroll: true });
             if (typeof el.scrollIntoView === "function") {
-              el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              el.scrollIntoView({ behavior: "instant", block: "center" });
             }
           }
         });
@@ -300,7 +324,9 @@ export function PrivateYogaEnquiryForm({
             {vi ? "Đã nhận yêu cầu." : "Request received."}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-            {vi ? "Đã nhận yêu cầu. Đội ngũ Yog Jivan sẽ xác nhận thời gian với bạn; lịch chưa được tự động xác nhận." : "The Yog Jivan team will confirm the time with you. Your session is not automatically confirmed."}
+            {vi
+              ? "Đã nhận yêu cầu. Đội ngũ Yog Jivan sẽ xác nhận thời gian với bạn; lịch chưa được tự động xác nhận."
+              : "The Yog Jivan team will confirm the time with you. Your session is not automatically confirmed."}
           </p>
         </div>
 
@@ -326,14 +352,16 @@ export function PrivateYogaEnquiryForm({
             data-cta-location="private_yoga_success"
             className="btn-gold justify-center"
           >
-            <MessageCircle className="h-4 w-4" /> {vi ? "Nhắn cho chúng tôi qua WhatsApp" : "Message us on WhatsApp"}
+            <MessageCircle className="h-4 w-4" />{" "}
+            {vi ? "Nhắn cho chúng tôi qua WhatsApp" : "Message us on WhatsApp"}
           </a>
           <Link
             to={vi ? "/vi/lop-yoga-online" : "/online-yoga-classes"}
             data-cta-location="private_yoga_success"
             className="btn-ghost-gold justify-center"
           >
-            {vi ? "Xem các lớp nhóm trực tiếp" : "Compare live group classes"} <ArrowRight className="h-4 w-4" />
+            {vi ? "Xem các lớp nhóm trực tiếp" : "Compare live group classes"}{" "}
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
@@ -344,12 +372,12 @@ export function PrivateYogaEnquiryForm({
     <form
       ref={formRef}
       onSubmit={onSubmit}
-      onFocusCapture={() => {
-        if (suppressFocusTrackRef.current) {
-          suppressFocusTrackRef.current = false;
-          return;
+      onChangeCapture={(event) => {
+        const field = event.target;
+        if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement ||
+             field instanceof HTMLTextAreaElement) && /^(pv|qe)-/.test(field.name)) {
+          trackFormStart(FORM_ID);
         }
-        trackFormStart(FORM_ID);
       }}
       data-cta-location="private_yoga_form"
       className="glass-luxe scroll-mb-24 rounded-[1.5rem] p-6 sm:p-8"
@@ -357,22 +385,47 @@ export function PrivateYogaEnquiryForm({
     >
       <LeadGuardFields />
       <h2 className="font-display text-2xl leading-tight sm:text-3xl">
-        {intent === "demo" ? (vi ? "Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút" : "Request a free 60-minute private yoga demo") : (vi ? "Gửi yêu cầu gói yoga riêng" : "Enquire about private 1-on-1 yoga")}
+        {intent === "demo"
+          ? vi
+            ? "Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút"
+            : "Free 60-minute demo"
+          : vi
+            ? "Gửi yêu cầu gói yoga riêng"
+            : "Enquire about private 1-on-1 yoga"}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {vi ? "Đội ngũ sẽ xác nhận lịch với bạn. Không yêu cầu thanh toán trên trang này." : "The team confirms scheduling with you. No payment is requested on this page."}
+        {vi
+          ? "Đội ngũ sẽ xác nhận lịch với bạn. Không yêu cầu thanh toán trên trang này."
+          : "We’ll confirm the time on WhatsApp. No payment required."}
       </p>
 
-      <div className="mt-5">
-        <label htmlFor="pv-intent" className="mb-2 block text-sm">{vi ? "Loại yêu cầu" : "Request type"}</label>
-        <select id="pv-intent" value={intent} onChange={(e) => { const next = e.target.value === "demo" ? "demo" : "package"; setIntent(next); onSelectIntent?.(next); }} className="w-full rounded-lg border border-border bg-background px-3 py-3 text-sm">
-          <option value="demo">{vi ? "Trải nghiệm yoga riêng miễn phí 60 phút" : "Free 60-minute private yoga demo"}</option>
-          <option value="package">{vi ? "Gói tập trả phí hoặc gói tùy chỉnh" : "Paid package or custom plan enquiry"}</option>
-        </select>
-      </div>
-      {/* Compact paired layout from sm upward: Name+WhatsApp, Level+Time, Email+Focus.
-          Single column on mobile. Required fields stay Name, WhatsApp and Level only. */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <fieldset className="mt-3 min-w-0" disabled={busy}>
+        <legend className="sr-only">
+          {vi ? "Loại yêu cầu" : "What would you like to arrange?"}
+        </legend>
+        <div className="yj-request-switch">
+          {(["demo", "package"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={intent === value}
+              onClick={() => {
+                setIntent(value);
+                onSelectIntent?.(value);
+              }}
+            >
+              {value === "demo"
+                ? vi
+                  ? "Buổi trải nghiệm miễn phí"
+                  : "Free demo"
+                : vi
+                  ? "Gói tập riêng"
+                  : "Paid packages"}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field
           label={vi ? "Họ và tên *" : "Full name *"}
           value={form.name}
@@ -399,7 +452,11 @@ export function PrivateYogaEnquiryForm({
             ariaLabel={vi ? "Số WhatsApp" : "WhatsApp number"}
             lang={lang}
           />
-          {errors.whatsapp && <p className="mt-1.5 text-xs text-red-300">{errors.whatsapp}</p>}
+          {errors.whatsapp && (
+            <p role="alert" className="mt-1.5 text-xs text-red-300">
+              {errors.whatsapp}
+            </p>
+          )}
         </div>
 
         <Select
@@ -413,71 +470,97 @@ export function PrivateYogaEnquiryForm({
           placeholder={vi ? "Chọn một mục" : "Choose one"}
         />
 
-        {intent === "package" && <Select
-          label={vi ? "Gói tập mong muốn (không bắt buộc)" : "Preferred session plan (optional)"}
-          value={form.plan}
-          onChange={(v) => {
-            update("plan", v);
-            onSelectPlan?.(v);
-          }}
-          options={PRIVATE_PLAN_OPTIONS}
-          getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
-          name="pv-plan"
-          placeholder={vi ? "Chọn gói (không bắt buộc)" : "Choose a plan (optional)"}
-          error={errors.plan}
-        />}
-
-        <Select
-          label={vi ? "Ngôn ngữ mong muốn (không bắt buộc)" : "Language preference (optional)"}
-          value={form.language}
-          onChange={(v) => update("language", v)}
-          options={PRIVATE_LANGUAGE_OPTIONS}
-          getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
-          name="pv-language"
-          placeholder={vi ? "Chọn ngôn ngữ (không bắt buộc)" : "Choose language (optional)"}
-          error={errors.language}
-        />
-
-        <Select
-          label={vi ? "Thời gian mong muốn (giờ địa phương)" : "Preferred session time (in your local time zone)"}
-          value={form.time}
-          onChange={(v) => update("time", v)}
-          options={TIMES}
-          getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
-          name="pv-time"
-          placeholder={vi ? "Khung giờ nào cũng phù hợp (theo múi giờ của bạn)" : "Any time works (scheduled in your time zone)"}
-        />
-
-        <Field
-          label={vi ? "Email (không bắt buộc)" : "Email (optional)"}
-          value={form.email}
-          onChange={(v) => update("email", v)}
-          error={errors.email}
-          placeholder={vi ? "ban@example.com" : "you@example.com"}
-          name="pv-email"
-          type="email"
-          autoComplete="email"
-        />
-
-        <Select
-          label={vi ? "Mục tiêu chính (không bắt buộc)" : "Main focus (optional)"}
-          value={form.focus}
-          onChange={(v) => update("focus", v)}
-          options={FOCUS}
-          getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
-          name="pv-focus"
-          placeholder={vi ? "Chọn một mục" : "Choose one"}
-        />
+        {intent === "package" && (
+          <Select
+            label={vi ? "Gói tập mong muốn (không bắt buộc)" : "Preferred session plan (optional)"}
+            value={form.plan}
+            onChange={(v) => {
+              update("plan", v);
+              onSelectPlan?.(v);
+            }}
+            options={PRIVATE_PLAN_OPTIONS}
+            getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
+            name="pv-plan"
+            placeholder={vi ? "Chọn gói (không bắt buộc)" : "Choose a plan (optional)"}
+            error={errors.plan}
+          />
+        )}
       </div>
 
-      <button type="submit" disabled={busy} className="btn-gold mt-6 w-full justify-center">
+      <details className="yj-demo-extras" ref={extrasRef}>
+        <summary>
+          {vi ? "Thời gian và tùy chọn khác (không bắt buộc)" : "More preferences (optional)"}
+        </summary>
+        <div className="grid gap-3 pb-4 sm:grid-cols-2">
+          <Select
+            label={vi ? "Ngôn ngữ mong muốn (không bắt buộc)" : "Language preference (optional)"}
+            value={form.language}
+            onChange={(v) => update("language", v)}
+            options={PRIVATE_LANGUAGE_OPTIONS}
+            getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
+            name="pv-language"
+            placeholder={vi ? "Chọn ngôn ngữ (không bắt buộc)" : "Choose language (optional)"}
+            error={errors.language}
+          />
+          <Select
+            label={
+              vi
+                ? "Thời gian mong muốn (giờ địa phương)"
+                : "Preferred session time (in your local time zone)"
+            }
+            value={form.time}
+            onChange={(v) => update("time", v)}
+            options={TIMES}
+            getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
+            name="pv-time"
+            placeholder={
+              vi
+                ? "Khung giờ nào cũng phù hợp (theo múi giờ của bạn)"
+                : "Any time works (scheduled in your time zone)"
+            }
+          />
+          <Field
+            label={vi ? "Email (không bắt buộc)" : "Email (optional)"}
+            value={form.email}
+            onChange={(v) => update("email", v)}
+            error={errors.email}
+            placeholder={vi ? "ban@example.com" : "you@example.com"}
+            name="pv-email"
+            type="email"
+            autoComplete="email"
+          />
+          <Select
+            label={vi ? "Mục tiêu chính (không bắt buộc)" : "Main focus (optional)"}
+            value={form.focus}
+            onChange={(v) => update("focus", v)}
+            options={FOCUS}
+            getLabel={vi ? (o) => VI_OPTION_LABELS[o] ?? o : undefined}
+            name="pv-focus"
+            placeholder={vi ? "Chọn một mục" : "Choose one"}
+          />
+        </div>
+      </details>
+
+      <button type="submit" disabled={busy} className="btn-gold mt-3 w-full justify-center">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {busy ? (vi ? "Đang gửi…" : "Sending…") : intent === "demo" ? (vi ? "Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút" : "Request a free 60-minute private yoga demo") : (vi ? "Gửi yêu cầu gói tập riêng" : "Enquire About Private 1-on-1 Yoga")}
+        {busy
+          ? vi
+            ? "Đang gửi…"
+            : "Sending…"
+          : intent === "demo"
+            ? vi
+              ? "Yêu cầu tập thử miễn phí"
+              : "Request free demo"
+            : vi
+              ? "Gửi yêu cầu gói tập riêng"
+              : "Enquire About Private 1-on-1 Yoga"}
       </button>
 
-      <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--gold)]" />
-        {vi ? "Chúng tôi chỉ dùng thông tin để sắp xếp buổi tập. Không gửi thư rác; bạn có thể yêu cầu xóa thông tin bất cứ lúc nào." : "We only use your details to arrange your sessions. No spam, and you can ask us to delete your details at any time."}
+        {vi
+          ? "Chúng tôi chỉ dùng thông tin để sắp xếp buổi tập. Không gửi thư rác; bạn có thể yêu cầu xóa thông tin bất cứ lúc nào."
+          : "We use your details only to arrange classes. Ask us to delete them anytime."}
       </p>
     </form>
   );
@@ -519,9 +602,14 @@ function Field({
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? name + "-error" : undefined}
         className="w-full rounded-[1rem] border border-white/10 bg-white/[0.04] px-3 py-3 text-sm outline-none transition-colors focus:border-[color:var(--gold)]/60"
       />
-      {error && <p className="mt-1.5 text-xs text-red-300">{error}</p>}
+      {error && (
+        <p id={name + "-error"} role="alert" className="mt-1.5 text-xs text-red-300">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -559,6 +647,7 @@ function Select({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? name + "-error" : undefined}
         className="w-full rounded-[1rem] border border-white/10 bg-white/[0.04] px-3 py-3 text-sm outline-none transition-colors focus:border-[color:var(--gold)]/60"
       >
         <option value="">{placeholder}</option>
@@ -568,7 +657,11 @@ function Select({
           </option>
         ))}
       </select>
-      {error && <p className="mt-1.5 text-xs text-red-300">{error}</p>}
+      {error && (
+        <p id={name + "-error"} role="alert" className="mt-1.5 text-xs text-red-300">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

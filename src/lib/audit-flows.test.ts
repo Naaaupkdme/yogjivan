@@ -1,0 +1,78 @@
+import { matchesJournal } from "./journal-search";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { bookingDestination, trackFormStart, trackGenerateLead } from "./analytics";
+import { BLOG_POSTS, formatJournalDate } from "./blog-posts";
+import { WORKDAY_POSTS } from "./blog/workday";
+import { cities, slots } from "./facts/group-schedule";
+import { readSelection } from "./group-selection";
+
+describe("journal links and dates", () => {
+  it("finds the camera setup guide by the example search in the journal", () => {
+    const guide = BLOG_POSTS.find((p) => p.slug === "online-yoga-camera-setup")!;
+    expect(matchesJournal(guide, "Camera setup")).toBe(true);
+    expect(matchesJournal(guide, "PHONE   camera")).toBe(true);
+    expect(matchesJournal(guide, "camera prenatal")).toBe(false);
+  });
+
+  it("renders calendar dates in the same day even west of UTC", () => {
+    for (const post of BLOG_POSTS) {
+      for (const date of [post.date, post.updated].filter(Boolean) as string[]) {
+        expect(formatJournalDate(date)).toBe(
+          new Date(date).toLocaleDateString("en-US", { timeZone: "UTC", dateStyle: "long" }),
+        );
+      }
+    }
+    expect(formatJournalDate("2026-12-15")).toBe("December 15, 2026");
+  });
+
+  it("opens supported cities and batches from office-worker guides", () => {
+    const links =
+      JSON.stringify(WORKDAY_POSTS).match(/\/online-yoga-classes\?city=[^)]+#schedule/g) || [];
+    expect(links.length).toBeGreaterThanOrEqual(14);
+    for (const link of links) {
+      const u = new URL(link, "https://www.yogjivan.com");
+      const selected = readSelection(u.search, "Asia/Tokyo", slots);
+      expect(Object.hasOwn(cities, selected.city)).toBe(true);
+      expect(selected.city).toBe(u.searchParams.get("city"));
+      expect(selected.slot).toBe(u.searchParams.get("batch"));
+    }
+  });
+});
+
+describe("enquiry measurement", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const origin = "https://www.yogjivan.com";
+  it("only counts first-party enquiry targets", () => {
+    const read = (path: string) => bookingDestination(new URL(path, origin), origin);
+    expect(read("/private-online-yoga#private-enquiry")?.service_category).toBe("private_online");
+    expect(read("/online-yoga-classes?city=London#schedule")?.service_category).toBe(
+      "online_group",
+    );
+    expect(read("/online-yoga-classes#group-request")?.destination_type).toBe("form_anchor");
+    expect(read("/private-online-yoga#private-plans")).toBeUndefined();
+    expect(read("https://example.org/online-yoga-classes#schedule")).toBeUndefined();
+  });
+  it("gates starts, keeps accepted flows distinct and drops untrusted values", () => {
+    let analytics = false;
+    const gtag = vi.fn();
+    vi.stubGlobal("window", {
+      location: new URL(origin + "/online-yoga-classes?email=test@example.org#private"),
+      localStorage: { getItem: () => JSON.stringify({ analytics, marketing: false }) },
+      gtag,
+    });
+    vi.stubGlobal("document", { referrer: "https://example.org/private?phone=123" });
+    const start = () => trackFormStart("online_group_quick_enquiry");
+    start();
+    expect(gtag).not.toHaveBeenCalled();
+    analytics = true;
+    start();
+    start();
+    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(gtag.mock.calls[0][2].service_category).toBe("online_group");
+    trackGenerateLead("private_online", "private_yoga_enquiry", "id1", "private_yoga_demo");
+    trackGenerateLead("online_group", "online_group_quick_enquiry", "id2", "test@example.org");
+    expect(gtag.mock.calls[1][2].funnel).toBe("private_yoga_demo");
+    expect(gtag.mock.calls[2][2]).not.toHaveProperty("funnel");
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/test@|phone=|#private|email=/);
+  });
+});

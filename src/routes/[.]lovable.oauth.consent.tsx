@@ -101,7 +101,7 @@ function Consent() {
         <button
           disabled={busy}
           onClick={() => decide(true)}
-          className="rounded-full bg-[color:var(--gold)] px-6 py-3 text-sm font-medium text-black disabled:opacity-60"
+          className="rounded-full bg-[color:var(--gold)] px-6 py-3 text-sm font-medium text-white disabled:opacity-60"
         >
           Approve
         </button>

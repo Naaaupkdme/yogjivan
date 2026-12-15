@@ -7,6 +7,7 @@ import { isViPath } from "@/lib/locale-routes";
 const HIDDEN_ON = [
   "/book-online-yoga",
   "/contact",
+  "/online-yoga-classes",
   "/corporate",
   "/school-yoga",
   "/online-couples-yoga",
@@ -17,16 +18,17 @@ export function FloatingConsultationCTA() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const clean = pathname.replace(/\/+$/, "") || "/";
   const isPrivate = clean === PRIVATE_ROUTE;
+  const isHome = clean === "/";
   const enquiryInView = useEnquiryInView(clean);
 
-  if (HIDDEN_ON.includes(clean)) return null;
+  if ((isHome && enquiryInView) || HIDDEN_ON.includes(clean)) return null;
   // Vietnamese routes lead with the Zalo floating chat plus in-page VI CTAs —
   // an English consultation button pointing at /contact would compete and
   // send a Vietnamese visitor into the English funnel.
   if (isViPath(clean)) return null;
 
   const cls =
-    "fixed right-4 z-40 hidden md:inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/40 bg-gradient-to-r from-[color:var(--gold)] to-amber-300 px-5 py-3 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-black shadow-[0_22px_60px_-18px_color-mix(in_oklab,var(--gold)_70%,transparent)] transition-transform hover:scale-[1.04] sm:right-5";
+    "fixed right-4 z-40 hidden md:inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/40 bg-primary px-5 py-3 text-sm font-bold text-white shadow-[0_22px_60px_-18px_color-mix(in_oklab,var(--gold)_70%,transparent)] transition-transform hover:scale-[1.04] sm:right-5";
   const style = { bottom: "calc(env(safe-area-inset-bottom,0px) + 20px)" } as const;
 
   // On the private yoga page the CTA scrolls to the inline enquiry form (no URL
@@ -51,16 +53,16 @@ export function FloatingConsultationCTA() {
 
   return (
     <Link
-      to="/contact"
-      hash="consultation"
+      to={isHome ? PRIVATE_ROUTE : "/contact"}
+      hash={isHome ? "private-enquiry" : "consultation"}
       data-floating-cta
-      data-cta-location="floating_consultation"
-      aria-label="Open personal consultation form"
+      data-cta-location={isHome ? "home_desktop_private_demo" : "floating_consultation"}
+      aria-label={isHome ? "Request a free private yoga demo" : "Open personal consultation form"}
       className={cls}
       style={style}
     >
-      <Sparkles className="h-3.5 w-3.5" />
-      Personal Consultation
+      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+      {isHome ? "Free Private Demo" : "Personal Consultation"}
     </Link>
   );
 }

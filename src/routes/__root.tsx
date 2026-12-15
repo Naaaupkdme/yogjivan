@@ -23,8 +23,9 @@ import { LanguageSuggestionBanner } from "@/components/site/LanguageSuggestionBa
 import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { CareersStickyCTA } from "@/components/careers/CareersStickyCTA";
-import { initAnalytics, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
+import { bookingDestination, initAnalytics, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
 import { captureAttribution, onConsentAttributionSync } from "@/lib/attribution";
+import { pageViewKey } from "@/lib/group-navigation";
 import { LanguageProvider } from "@/lib/language";
 import { PricingAsOfProvider } from "@/lib/pricing/phase";
 import { isViPath } from "@/lib/locale-routes";
@@ -112,7 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Yog Jivan" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#151210" },
+      { name: "theme-color", content: "#fffaf0" },
       { property: "og:title", content: ROOT_TITLE },
       { name: "twitter:title", content: ROOT_TITLE },
       { property: "og:description", content: ROOT_DESC },
@@ -284,7 +285,7 @@ function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
   return (
-    <html lang={isViPath(pathname) ? "vi" : "en"}>
+    <html data-theme="ivory" lang={isViPath(pathname) ? "vi" : "en"}>
       <head>
         {/* Google Tag Manager — container infrastructure only. */}
         {!isRecruitment && !isPrivatePath(pathname) && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
@@ -323,7 +324,7 @@ function RootComponent() {
       if (isPrivatePath(window.location.pathname)) return;
       initAnalytics();
       captureAttribution();
-      const key = window.location.pathname + window.location.search;
+      const key = pageViewKey(window.location);
       if (key === lastKey) return; // ignore hash-only / repeat resolutions
       lastKey = key;
       trackPageView();
@@ -389,7 +390,9 @@ function RootComponent() {
       setTimeout(() => scrollToHash(window.location.hash), 60);
     }
     // Subsequent client-side navigations
-    const unsub = router.subscribe("onResolved", () => {
+    const unsub = router.subscribe("onResolved", ({ toLocation }) => {
+      // A group selection keeps the existing anchor without pulling the visitor back to it.
+      if (toLocation.state.__hashScrollIntoViewOptions === false) return;
       if (window.location.hash) {
         setTimeout(() => scrollToHash(window.location.hash), 60);
       }
@@ -467,6 +470,25 @@ function RootComponent() {
         metaEvent("Contact");
         return;
       }
+      // Submitting an enquiry is not a second CTA click. Schedule changes
+      // are interactions, not new leads or new pages.
+      if (el instanceof HTMLButtonElement && el.form) return;
+      if (el instanceof HTMLAnchorElement || where === "mobile_page_enquiry") {
+        const destinationUrl = new URL(window.location.href);
+        if (el instanceof HTMLAnchorElement) {
+          if (!el.href) return;
+          try { destinationUrl.href = el.href; } catch { return; }
+        } else {
+          const id = el.getAttribute("aria-controls");
+          destinationUrl.hash = id === "start-live-online-yoga" ? "schedule" : id || "";
+        }
+        const destination = bookingDestination(destinationUrl, window.location.origin);
+        if (destination) {
+          if (deduped("booking:" + destinationUrl.href)) return;
+          trackCta("book_trial_click", where, destination);
+          return;
+        }
+      }
       if (TRIAL_RE.test(label) || /#consultation$/.test(href)) {
         if (deduped(`trial:${label || href}`)) return;
         trackCta("book_trial_click", where, {
@@ -520,12 +542,12 @@ function RootComponent() {
             <Outlet />
           </main>
           <SiteFooter />
-          {isRecruitment ? (
+          {pathname === "/auth" ? null : isRecruitment ? (
             isCareersPublic ? <CareersStickyCTA /> : null
           ) : (
             <>
               <FloatingWhatsApp />
-              <FloatingConsultationCTA />
+              <nav aria-label={isViPath(pathname) ? "Tư vấn" : "Consultation"}><FloatingConsultationCTA /></nav>
               <LanguageSuggestionBanner />
               <ExitIntentModal />
               <MobileStickyCTA />

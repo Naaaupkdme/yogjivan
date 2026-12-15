@@ -17,16 +17,16 @@ import { TEACHER } from "@/lib/facts/teacher";
 import { TRIAL } from "@/lib/facts/trial";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import { PUBLIC_TRUST } from "@/lib/facts/trust";
-import { ONLINE_PLANS, formatUSD, perMonth } from "@/lib/facts/pricing";
+import { GroupPlans } from "@/components/site/GroupPlans";
 
 import teachingAdjustment from "@/assets/paid/teaching-adjustment.webp.asset.json";
 import liveGuidanceFloor from "@/assets/paid/live-guidance-floor.webp.asset.json";
 import smallGroupClass from "@/assets/paid/small-group-class.webp.asset.json";
 import masterAnilOutdoor from "@/assets/paid/master-anil-outdoor.webp.asset.json";
 
-const TITLE = "Book Live Online Yoga — Free 3-Day Trial | Yog Jivan";
+const TITLE = "Book Live Online Yoga — Free 1-Day Trial | Yog Jivan";
 const DESC =
-  "Live online yoga with Master Anil. Small groups of 8, real-time posture correction, 3 days free plus one private session. No card required.";
+  "Live online yoga with a Yog Jivan teacher. Small groups of 8, real-time posture correction, one free group class in English. No card required.";
 
 export const Route = createFileRoute("/book-online-yoga")({
   head: () => ({
@@ -53,7 +53,7 @@ const PROOF = [
   { Icon: Users, label: `Max ${ONLINE_CLASS.maxGroupSize} students per live class` },
   { Icon: Video, label: "Real-time posture correction, live on camera" },
   { Icon: Clock, label: `${ONLINE_CLASS.durationMinutes}-minute classes` },
-  { Icon: Globe2, label: `Taught in ${ONLINE_CLASS.languages.join(", ")}` },
+  { Icon: Globe2, label: `Taught in English` },
 ];
 
 const HOW_IT_WORKS = [
@@ -70,7 +70,7 @@ const HOW_IT_WORKS = [
   {
     step: "03",
     title: "Join your first live class",
-    body: `You practise live with ${TEACHER.shortName} in a group of no more than ${ONLINE_CLASS.maxGroupSize} — corrected by voice, in real time, as you move.`,
+    body: `You practise live with your teacher in a group of no more than ${ONLINE_CLASS.maxGroupSize} — corrected by voice, in real time, as you move.`,
   },
 ];
 
@@ -78,7 +78,7 @@ const HOW_IT_WORKS = [
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Are the classes really live?",
-    a: `Yes. Every class is live with ${TEACHER.name} on Zoom or Google Meet — never a pre-recorded video.`,
+    a: `Yes. Every class is live with a teacher on Zoom or Google Meet — never a pre-recorded video.`,
   },
   {
     q: "Do I need my camera on?",
@@ -94,7 +94,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What if I miss a class?",
-    a: ONLINE_CLASS.recordings.note,
+    a: ONLINE_CLASS.makeup,
   },
   {
     q: "What do I need at home?",
@@ -102,7 +102,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Which languages are classes taught in?",
-    a: `Classes are taught in ${ONLINE_CLASS.languages.join(", ")}.`,
+    a: `Classes are taught in English.`,
   },
   {
     q: "Do I have to pay for the trial?",
@@ -138,12 +138,12 @@ function BookOnlineYogaPage() {
         {/* Hero + form */}
         <section id="top" className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:py-16">
           <div>
-            <p className="eyebrow">Live online yoga · Free 3-day trial</p>
+            <p className="eyebrow">Live online yoga · Free 1-day trial</p>
             <h1 className="mt-4 font-display text-[clamp(2.1rem,5vw,3.4rem)] leading-[1.05]">
               Live yoga classes where a real teacher actually corrects you.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Every class is taught personally by {TEACHER.name}, {TEACHER.title}, in the classical
+              Each group practises with a Yog Jivan teacher in the classical
               Indian tradition. Groups of no more than {ONLINE_CLASS.maxGroupSize}, camera on, so
               your alignment is corrected as you move — not left to a recording.
             </p>
@@ -274,34 +274,9 @@ function BookOnlineYogaPage() {
             Membership is optional and only starts if you choose to continue. Live group
             memberships, in USD:
           </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {ONLINE_PLANS.map((p) => (
-              <div
-                key={p.id}
-                className={`rounded-[1.25rem] border bg-white/[0.03] p-5 text-center ${
-                  p.badge ? "border-[color:var(--gold)]/45" : "border-white/10"
-                }`}
-              >
-                <p className="text-[0.6rem] uppercase tracking-[0.26em] text-muted-foreground">
-                  {p.label}
-                </p>
-                <p className="mt-2 font-display text-2xl text-[color:var(--gold)]">
-                  {formatUSD(p.priceUSD)}
-                </p>
-                <p className="mt-1 text-[0.65rem] text-muted-foreground">
-                  {p.months === 12 ? "Annual membership" : `${formatUSD(perMonth(p))} per month`}
-                </p>
-                {p.badge && (
-                  <p className="mt-2 text-[0.6rem] uppercase tracking-[0.2em] text-[color:var(--gold)]">
-                    {p.badge}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
+          <div className="mt-6"><GroupPlans /></div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Private 1-on-1 online sessions are priced individually — ask us on WhatsApp for private
-            session plans.
+            <a className="underline" href="/online-yoga-classes#schedule">Compare local class times</a> or <a className="underline" href="/private-online-yoga">explore private sessions</a>.
           </p>
         </section>
 

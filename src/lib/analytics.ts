@@ -14,6 +14,7 @@
  * platform — only page context and generic category labels.
  */
 
+import { pageViewKey } from "./group-navigation";
 import { pruneStoredAttribution } from "@/lib/consent-attribution";
 
 export const GA_MEASUREMENT_ID = "G-LFV05NVEJZ";
@@ -278,7 +279,8 @@ export function initAnalytics() {
 
 export function pagePath(): string {
   if (typeof window === "undefined") return "/";
-  return window.location.pathname + window.location.search;
+  // Internal navigation identity only. GA event paths are stripped below.
+  return pageViewKey(window.location);
 }
 
 /** GA4 event. Safe while consent is denied (cookieless / modelled). */
@@ -287,12 +289,18 @@ export function gaEvent(name: string, params: Record<string, string | number | b
   if (!win || typeof win.gtag !== "function") return;
   const pathname = win.location.pathname;
   if (/^\/admin(?:\/|$)/i.test(pathname)) return;
-  if (/^\/careers(?:\/|$)/i.test(pathname)) {
-    if (!readConsent().analytics) return;
-    win.gtag("event", name, { ...params, page_path: pathname, page_location: win.location.origin + pathname });
-    return;
-  }
-  win.gtag("event", name, { page_path: pagePath(), ...params });
+  if (/^\/careers(?:\/|$)/i.test(pathname) && !readConsent().analytics) return;
+  // Never forward URL queries, OAuth fragments or referrer paths as event dimensions.
+  let referrer = "";
+  try {
+    if (typeof document !== "undefined" && document.referrer) referrer = new URL(document.referrer).origin;
+  } catch { /* A non-URL referrer is intentionally omitted. */ }
+  win.gtag("event", name, {
+    ...params,
+    page_path: pathname,
+    page_location: (win.location.origin || "") + pathname,
+    page_referrer: referrer,
+  });
 }
 
 /**
@@ -332,8 +340,6 @@ export function trackPageView() {
   const win = w();
   if (!win) return;
   gaEvent("page_view", {
-    page_location: win.location.href,
-    page_path: pagePath(),
     page_title: typeof document !== "undefined" ? document.title : "",
   });
   if (readConsent().marketing) {
@@ -393,11 +399,34 @@ export function trackPricingView(planGroup = "online") {
   gaEvent("pricing_view", { plan_group: planGroup });
 }
 
-let formStarted = new Set<string>();
+const formStarted = new Set<string>();
+const bookingForms = {
+  private_online: "private_yoga_enquiry",
+  online_group: "online_group_quick_enquiry",
+} as const;
+
+export function bookingDestination(url: URL, origin: string) {
+  if (url.origin !== origin) return;
+  const path = url.pathname.replace(/\/+$/, "");
+  const category = path === "/private-online-yoga" && url.hash === "#private-enquiry"
+    ? "private_online"
+    : path === "/online-yoga-classes" && ["#schedule", "#group-request"].includes(url.hash)
+      ? "online_group"
+      : undefined;
+  if (!category) return;
+  return {
+    form_id: bookingForms[category],
+    service_category: category,
+    destination_type: url.hash === "#schedule" ? "schedule" : "form_anchor",
+  };
+}
+
 export function trackFormStart(formId: string) {
+  const service = Object.entries(bookingForms).find(([, id]) => id === formId)?.[0];
+  if (service && !readConsent().analytics) return;
   if (formStarted.has(formId)) return;
   formStarted.add(formId);
-  gaEvent("form_start", { form_id: formId });
+  gaEvent("form_start", { form_id: formId, ...(service ? { service_category: service } : {}) });
 }
 
 export type LeadProductCategory = "studio" | "online_group" | "private_online" | "general";
@@ -449,9 +478,16 @@ export function sanitizeLeadCategory(category?: string | null): LeadProductCateg
  * `eventId` is a per-submission UUID stored with the lead so browser and future
  * server event deduplication can match on eventID.
  */
-export function trackGenerateLead(serviceCategory: string, formId: string, eventId?: string) {
+export function trackGenerateLead(serviceCategory: string, formId: string, eventId?: string, funnel?: unknown) {
   const safeCategory = sanitizeLeadCategory(serviceCategory);
+  const flow =
+    safeCategory === "private_online" && (funnel === "private_yoga_demo" || funnel === "private_yoga_organic")
+      ? funnel
+      : safeCategory === "online_group" && funnel === "online_group_inline"
+        ? funnel
+        : undefined;
   gaEvent("generate_lead", {
+    ...(flow ? { funnel: flow } : {}),
     form_id: formId,
     service_category: safeCategory,
     ...(eventId ? { lead_event_id: eventId } : {}),

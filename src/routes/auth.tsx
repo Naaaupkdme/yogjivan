@@ -1,127 +1,200 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ArrowRight, Eye, EyeOff, Loader2, Sunrise } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-
 import { sanitizeAuthRedirect } from "@/lib/auth-redirect";
-
-function safeNext(value: unknown): string {
-  return sanitizeAuthRedirect(value);
-}
+import { Dawn } from "@/components/site/Dawn";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { next: string; mode?: "signup" } => {
-    const next = safeNext(s.next);
+    const next = sanitizeAuthRedirect(s.next);
     return { next, mode: next === "/member" && s.mode === "signup" ? "signup" : undefined };
   },
-  headers: () => ({ "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" }),
+  headers: () => ({
+    "Cache-Control": "private, no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+    "Referrer-Policy": "no-referrer",
+  }),
   head: () => ({
     meta: [
-      { title: "Sign in | Yog Jivan Sanctuary" },
-      { name: "description", content: "Sign in to your Yog Jivan Sanctuary account to authorize connected apps and integrations." },
+      { title: "Sign in | Yog Jivan" },
+      {
+        name: "description",
+        content: "Sign in to Yog Jivan or create an account using your email address.",
+      },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Sign in — Yog Jivan Sanctuary" },
-      { property: "og:description", content: "Sign in to authorize connected apps for Yog Jivan Sanctuary." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
 });
 
 function AuthPage() {
-  const { next, mode: initialMode } = Route.useSearch();
+  const { next, mode } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<"signin" | "signup">(next === "/member" && initialMode === "signup" ? "signup" : "signin");
+  const [signup, setSignup] = useState(mode === "signup");
+  const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [confirm, setConfirm] = useState(false);
+  const pending = useRef(false);
+  const emailField = useRef<HTMLInputElement>(null);
+
+  function changeMode() {
+    if (pending.current) return;
+    setSignup(!signup);
+    setPassword("");
+    setShown(false);
+    setError("");
+    setConfirm(false);
+    emailField.current?.focus();
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending.current || confirm) return;
+    pending.current = true;
     setBusy(true);
-    setMessage(null);
+    setShown(false);
+    setError("");
     try {
       const origin = window.location.origin;
-      const safePath = sanitizeAuthRedirect(next, origin);
-      if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: new URL(safePath, origin).toString() } });
-        if (error) {
-          setMessage("Could not complete sign-up. Try signing in or contact Yog Jivan for help.");
-          return;
-        }
-        if (data.session && safePath === "/member") {
-          window.location.assign(safePath);
-          return;
-        }
-        setMessage("If this address can register, you’ll receive an email to continue.");
+      const path = sanitizeAuthRedirect(next, origin);
+      const credentials = { email: email.trim(), password };
+      const result = signup
+        ? await supabase.auth.signUp({
+            ...credentials,
+            options: { emailRedirectTo: new URL(path, origin).toString() },
+          })
+        : await supabase.auth.signInWithPassword(credentials);
+      if (result.error) {
+        setError(
+          result.error.status === 429
+            ? "Too many attempts. Please wait a few minutes before trying again."
+            : signup
+              ? "We couldn’t complete sign-up. Check your details or try signing in."
+              : "We couldn’t sign you in. Check your email and password, and make sure you’ve confirmed your email.",
+        );
         return;
       }
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        setMessage("Could not sign in. Check your email and password, or wait before trying again.");
+      if (signup && !result.data?.session) {
+        setPassword("");
+        setConfirm(true);
         return;
       }
-      window.location.assign(safePath);
+      window.location.assign(path);
     } catch {
-      setMessage("Could not finish this request. Please try again shortly.");
+      setError("We couldn’t connect. Check your connection and try again.");
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }
 
+  const intro = signup
+    ? "Use an email address you can access. We may send a confirmation link."
+    : next.startsWith("/.lovable/oauth/")
+      ? "Sign in to review the access requested by your connected app."
+      : next.startsWith("/admin/")
+        ? "Use the email linked to your staff account. Access depends on your assigned role."
+        : "Enter the email and password you use for Yog Jivan.";
+
   return (
-    <section className="container-luxe section-pad pt-28 md:pt-32 max-w-md">
-      <h1 className="text-2xl font-semibold">
-        {mode === "signin" ? "Sign in" : "Create your account"}
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {next === "/member"
-          ? mode === "signup"
-            ? "Use the email you gave Yog Jivan. Verify it to get started. Your classes appear once your membership is linked."
-            : "Use the email and password linked to your membership."
-          : "Your account is used to authorize connected apps and integrations."}
-      </p>
-      <form onSubmit={submit} className="mt-6 space-y-4">
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-          aria-label="Email"
-          autoComplete="email"
-          className="w-full rounded-xl border border-[color:var(--gold)]/25 bg-transparent px-4 py-3 text-sm"
-        />
-        <input
-          type="password"
-          required
-          minLength={mode === "signup" ? 15 : undefined}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          aria-label="Password"
-          autoComplete={mode === "signin" ? "current-password" : "new-password"}
-          className="w-full rounded-xl border border-[color:var(--gold)]/25 bg-transparent px-4 py-3 text-sm"
-        />
-        {mode === "signup" && <p className="text-sm text-muted-foreground">Use a unique password with at least 15 characters.</p>}
-        {message && <p role="alert" className="text-sm text-muted-foreground">{message}</p>}
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-full bg-[color:var(--gold)] px-6 py-3 text-sm font-medium text-black disabled:opacity-60"
-        >
-          {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Sign up"}
-        </button>
-      </form>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => { setPassword(""); setMessage(null); setMode(mode === "signin" ? "signup" : "signin"); }}
-        className="mt-4 text-sm text-[color:var(--gold)] hover:underline"
-      >
-        {mode === "signin" ? "Need an account? Sign up" : "Already have an account? Sign in"}
-      </button>
+    <section className="yj-auth pt-28" aria-labelledby="auth-title">
+      <div className="yj-auth-panel">
+        <div className="yj-auth-art" aria-hidden="true">
+          <Dawn />
+        </div>
+        <div className="yj-auth-body">
+          <div className="yj-auth-mark">
+            <Sunrise size={20} aria-hidden="true" /> Yog Jivan
+          </div>
+          <h1 id="auth-title">
+            {confirm ? "Check your inbox" : signup ? "Create your account" : "Welcome back"}
+          </h1>
+          {confirm ? (
+            <p role="status">
+              If you receive a confirmation email, open the link to finish signing up. Check your
+              spam folder too.
+            </p>
+          ) : (
+            <>
+              <p>{intro}</p>
+              <form
+                aria-label={signup ? "Create an account" : "Sign in"}
+                aria-busy={busy}
+                onSubmit={submit}
+              >
+                <label htmlFor="yj-email">Email address</label>
+                <input
+                  ref={emailField}
+                  type="email"
+                  required
+                  id="yj-email"
+                  name="email"
+                  disabled={busy}
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError("");
+                  }}
+                  placeholder="you@example.com"
+                />
+                <label htmlFor="yj-password">Password</label>
+                <div className="yj-auth-pass">
+                  <input
+                    id="yj-password"
+                    name="password"
+                    type={shown ? "text" : "password"}
+                    required
+                    minLength={signup ? 15 : undefined}
+                    value={password}
+                    disabled={busy}
+                    autoComplete={signup ? "new-password" : "current-password"}
+                    aria-describedby={signup ? "yj-pass-note" : undefined}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setError("");
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setShown(!shown)}
+                    aria-label={shown ? "Hide password" : "Show password"}
+                  >
+                    {shown ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+                {signup && <p id="yj-pass-note">Use at least 15 characters.</p>}
+                {error && <p role="alert">{error}</p>}
+                <button className="btn-gold" disabled={busy} type="submit">
+                  {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
+                  {busy ? <Loader2 className="animate-spin" size={18} /> : <ArrowRight size={18} />}
+                </button>
+              </form>
+            </>
+          )}
+          <button type="button" disabled={busy} className="yj-auth-switch" onClick={changeMode}>
+            {signup ? (
+              <>
+                Already have an account? <strong>Sign in</strong>
+              </>
+            ) : (
+              <>
+                Need an account? <strong>Sign up</strong>
+              </>
+            )}
+          </button>
+          <a href="/contact" className="yj-auth-help">
+            Get help signing in
+          </a>
+        </div>
+      </div>
     </section>
   );
 }

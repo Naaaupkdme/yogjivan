@@ -2,6 +2,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./ivory.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -52,117 +53,59 @@
   --shadow-gold: 0 0 0 1px oklch(0.80 0.09 82 / 0.22), 0 24px 80px -30px oklch(0.80 0.09 82 / 0.28);
 }
 
-:root,
-:root[data-theme="midnight"] {
-  --radius: 0.5rem;
-  --onyx: oklch(0.14 0.012 55);
-  --hero-indigo: oklch(0.26 0.07 275);
-  /* Offer panel: fixed charcoal surface in every theme so gold/ivory stay readable. */
-  --offer-surface: oklch(0.2 0.01 55);
-  --offer-fg: oklch(0.96 0.012 84);
-  --offer-gold: oklch(0.8 0.09 82);
-  --offer-muted: oklch(0.82 0.015 84);
-  --charcoal: oklch(0.19 0.01 55);
-  --surface: oklch(0.18 0.01 55);
-  --surface-2: oklch(0.22 0.012 55);
-  --surface-3: oklch(0.28 0.016 58);
-  --ivory: oklch(0.96 0.012 84);
-  --beige: oklch(0.9 0.025 83);
-  --gold: oklch(0.79 0.09 82);
-  --gold-soft: oklch(0.87 0.06 84);
-  --background: linear-gradient(180deg, oklch(0.12 0.012 55), oklch(0.15 0.012 55) 24%, oklch(0.17 0.012 55) 54%, oklch(0.13 0.01 55));
-  --foreground: var(--ivory);
-  --card: var(--surface);
-  --card-foreground: var(--ivory);
-  --popover: var(--surface);
-  --popover-foreground: var(--ivory);
-  --primary: var(--gold);
-  --primary-foreground: var(--onyx);
-  --secondary: var(--surface-2);
-  --secondary-foreground: var(--ivory);
-  --muted: oklch(0.22 0.012 55);
-  --muted-foreground: oklch(0.76 0.015 84);
-  --accent: var(--gold);
-  --accent-foreground: var(--onyx);
-  --destructive: oklch(0.64 0.21 28);
-  --destructive-foreground: var(--ivory);
-  --border: oklch(1 0 0 / 0.11);
-  --input: oklch(1 0 0 / 0.12);
-  --ring: var(--gold);
+:root {
+  color-scheme: light;
+  --radius: .5rem;
+  --paper: #fffaf0;
+  --ink: #113d35;
+  --action: #0b5749;
+  --sub: #304d45;
+  --reading-weight: 500;
+  --heading-weight: 600;
+  --label-weight: 650;
+  --brass: #84501c;
+  --fine: #d9ceaf;
+  --light: #fffef9;
+  --fog: #e4efe4;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --hero-indigo: #f9e8be;
+  --onyx: var(--light);
+  --charcoal: var(--light);
+  --surface: var(--light);
+  --surface-2: #f6f2e6;
+  --surface-3: var(--fog);
+  --ivory: var(--ink);
+  --beige: var(--sub);
+  --gold: var(--brass);
+  --gold-soft: #81501e;
+  --card: var(--light);
+  --popover: var(--light);
+  --card-foreground: var(--ink);
+  --popover-foreground: var(--ink);
+  --primary: var(--action);
+  --primary-foreground: white;
+  --secondary: var(--fog);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--sub);
+  --accent: var(--fog);
+  --accent-foreground: var(--ink);
+  --destructive: #9e2636;
+  --destructive-foreground: white;
+  --border: var(--fine);
+  --input: #778879;
+  --ring: var(--action);
+  --offer-surface: var(--light);
+  --offer-fg: var(--ink);
+  --offer-gold: var(--brass);
+  --offer-muted: var(--sub);
+  --tint: 23%;
+  --yj-ease: cubic-bezier(.16,1,.3,1);
+  --yj-small: .19s;
+  --yj-large: .65s;
 }
-
-/* Scoped commerce accent; existing yoga roles and themes remain unchanged. */
-.shop-review {
-  --shop-accent: oklch(0.79 0.07 155);
-  --shop-accent-foreground: oklch(0.19 0.025 155);
-  letter-spacing: 0;
-}
-:root[data-theme="ivory"] .shop-review {
-  --shop-accent: oklch(0.43 0.07 155);
-  --shop-accent-foreground: oklch(0.98 0.008 85);
-}
-
-:root[data-theme="earth"] {
-  --onyx: oklch(0.18 0.015 70);
-  --charcoal: oklch(0.25 0.02 70);
-  --surface: oklch(0.24 0.022 72);
-  --surface-2: oklch(0.31 0.025 74);
-  --surface-3: oklch(0.4 0.03 76);
-  --ivory: oklch(0.95 0.015 88);
-  --beige: oklch(0.89 0.035 83);
-  --gold: oklch(0.76 0.08 78);
-  --gold-soft: oklch(0.87 0.05 86);
-  --background: linear-gradient(180deg, oklch(0.18 0.015 70), oklch(0.23 0.018 72) 28%, oklch(0.26 0.02 75) 60%, oklch(0.22 0.016 72));
-  --foreground: var(--ivory);
-  --card: var(--surface);
-  --card-foreground: var(--ivory);
-  --popover: var(--surface);
-  --popover-foreground: var(--ivory);
-  --primary: var(--gold);
-  --primary-foreground: var(--onyx);
-  --secondary: var(--surface-2);
-  --secondary-foreground: var(--ivory);
-  --muted: oklch(0.30 0.02 74);
-  --muted-foreground: oklch(0.80 0.02 84);
-  --accent: var(--gold);
-  --accent-foreground: var(--onyx);
-  --destructive: oklch(0.64 0.21 28);
-  --destructive-foreground: var(--ivory);
-  --border: oklch(1 0 0 / 0.12);
-  --input: oklch(1 0 0 / 0.12);
-  --ring: var(--gold);
-}
-
-:root[data-theme="ivory"] {
-  --onyx: oklch(0.23 0.012 60);
-  --charcoal: oklch(0.88 0.01 85);
-  --surface: oklch(0.94 0.01 85);
-  --surface-2: oklch(0.9 0.01 85);
-  --surface-3: oklch(0.82 0.02 82);
-  --ivory: oklch(0.98 0.008 85);
-  --beige: oklch(0.92 0.018 84);
-  --gold: oklch(0.72 0.08 78);
-  --gold-soft: oklch(0.84 0.05 84);
-  --background: linear-gradient(180deg, oklch(0.985 0.008 85), oklch(0.95 0.01 84) 35%, oklch(0.92 0.013 84) 70%, oklch(0.96 0.01 85));
-  --foreground: oklch(0.23 0.012 60);
-  --card: var(--surface);
-  --card-foreground: oklch(0.23 0.012 60);
-  --popover: var(--surface);
-  --popover-foreground: oklch(0.23 0.012 60);
-  --primary: var(--gold);
-  --primary-foreground: var(--ivory);
-  --secondary: var(--surface-2);
-  --secondary-foreground: oklch(0.23 0.012 60);
-  --muted: oklch(0.90 0.008 85);
-  --muted-foreground: oklch(0.48 0.012 70);
-  --accent: var(--gold);
-  --accent-foreground: var(--ivory);
-  --destructive: oklch(0.64 0.21 28);
-  --destructive-foreground: var(--ivory);
-  --border: oklch(0.35 0.02 70 / 0.12);
-  --input: oklch(0.35 0.02 70 / 0.12);
-  --ring: var(--gold);
-}
+.shop-review { --shop-accent: var(--action); --shop-accent-foreground: white; letter-spacing: 0; }
 
 @layer base {
   * { border-color: var(--color-border); }
@@ -179,6 +122,7 @@
 
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-weight: var(--reading-weight);
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "ss01", "cv11";
     letter-spacing: 0;
@@ -196,7 +140,7 @@
     pointer-events: none;
   }
 
-  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spacing: 0; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: var(--heading-weight); letter-spacing: 0; }
   p { text-wrap: pretty; }
   img, video { display: block; }
   ::selection { background: color-mix(in oklab, var(--gold) 72%, transparent); color: var(--onyx); }
@@ -242,9 +186,9 @@
   min-height: 2.875rem;
   padding-inline: 1.15rem;
   padding-block: 0.75rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 0.94rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   font-weight: 700;
   color: var(--primary-foreground);
   background: linear-gradient(135deg, color-mix(in oklab, var(--gold-soft) 70%, white 30%), var(--gold));
@@ -261,9 +205,9 @@
   min-height: 2.875rem;
   padding-inline: 1.15rem;
   padding-block: 0.75rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 0.94rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   font-weight: 700;
   color: var(--foreground);
   border-radius: 999px;
@@ -276,9 +220,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  font-size: 0.68rem;
-  line-height: 1;
-  letter-spacing: 0.3em;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold);
   font-weight: 700;
@@ -451,7 +395,7 @@
 }
 
 .trust-section-title {
-  color: #F3E4C8;
+  color: var(--ink);
 }
 
 .trust-card {
@@ -520,7 +464,7 @@
 }
 
 .trust-card__label {
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--sub);
 }
 
 .trust-card:hover {
@@ -629,7 +573,7 @@
 .service-card__badge {
   background: rgba(212,175,55,0.08);
   border: 1px solid rgba(212,175,55,0.18);
-  color: rgba(243,228,200,0.92);
+  color: var(--brass);
 }
 
 .service-card__gold-vignette {
@@ -741,7 +685,7 @@
   .btn-gold, .btn-ghost-gold {
     min-height: 2.75rem;
     padding-inline: 1rem;
-    font-size: 0.68rem;
+    font-size: .875rem;
   }
 
   .service-card {

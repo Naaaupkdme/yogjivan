@@ -263,6 +263,7 @@ function YogaForBeginnersPage() {
       {/* Opening CTA — two distinct paths */}
       <section className="section-tight">
         <div className="container-luxe">
+          <h2 className="sr-only">Choose a studio or online class</h2>
           <PathCards />
         </div>
       </section>
@@ -369,10 +370,17 @@ function YogaForBeginnersPage() {
               <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
                 <li>{ONLINE_CLASS.durationMinutes}-minute live sessions on {ONLINE_CLASS.platform}.</li>
                 <li>Maximum {ONLINE_CLASS.maxGroupSize} students, so you are corrected by name.</li>
-                <li>Camera on is encouraged so your alignment can be corrected.</li>
-                <li>Missed a class? A recording is available to members for {ONLINE_CLASS.recordings.windowHours} hours.</li>
-                <li>Teaching available across {ONLINE_CLASS.languages.join(", ")}, subject to availability.</li>
+                <li>{ONLINE_CLASS.cameraNote}</li>
+                <li>Scheduled online groups are in English. For private lessons, ask about {ONLINE_CLASS.languages.join(", ")}.</li>
               </ul>
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                <Link to="/online-yoga-classes" hash="start-live-online-yoga" className="text-[color:var(--gold)] underline underline-offset-4">
+                  Ask about group class times
+                </Link>
+                <Link to="/private-online-yoga" hash="private-enquiry" className="text-[color:var(--gold)] underline underline-offset-4">
+                  Request a free private demo
+                </Link>
+              </div>
             </div>
           </div>
         </div>

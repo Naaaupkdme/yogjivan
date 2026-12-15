@@ -17,7 +17,7 @@ export const TEACHER = {
     "Teaches therapeutic, safety-first sequencing",
   ],
   yearsTeaching: "12+",
-  /** Live small-group online classes are led by Master Anil. Scope is group classes only. */
+  /** Groups have an assigned teacher. Scope is group classes only. */
   groupClassNote:
-    "Live small-group online classes are led by Master Anil Choudhary, so your cues and progression stay consistent from class to class.",
+    "Live small-group online classes are led by a Yog Jivan teacher assigned to your group, so your cues and progression stay consistent from class to class.",
 } as const;
