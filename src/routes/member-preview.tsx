@@ -5,6 +5,7 @@ import { MemberDashboard, TeacherDashboard } from "@/lib/member/portal-view";
 import type { PortalSnapshot } from "@/lib/member/portal-model";
 
 export const Route = createFileRoute("/member-preview")({
+  ssr: false,
   beforeLoad: () => { if (!import.meta.env.DEV) throw notFound(); },
   head: () => ({ meta: [{ title: "Portal preview | Yog Jivan" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: Preview,
@@ -33,7 +34,7 @@ const training = { orientation: true, online_setup: true, practice_class: false 
 function Preview() {
   const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/+$/, "") });
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
-    <p className="mb-5 text-sm text-muted-foreground">Yog Jivan · Fictional review data</p>
+    <p className="mb-5 text-sm text-muted-foreground">Yog Jivan · Sample data · 10 Dec 2026</p>
     {pathname === "/member-preview/owner" ? <OwnerWorkspace name="Sample Owner" timezone="Asia/Ho_Chi_Minh" preview={sampleData} />
       : pathname === "/member-preview/teacher" ? <TeacherDashboard value={teacher} previewTraining={training} now={now} />
       : <MemberDashboard value={member} now={now} />}

@@ -8,10 +8,10 @@ import { panel, primary, secondary } from "./portal-controls";
 export { field, panel, primary, secondary } from "./portal-controls";
 
 const stateStyle = {
-  active: ["Sessions available", "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"],
-  "running-low": ["Sessions running low", "border-amber-400/30 bg-amber-400/10 text-amber-200"],
-  low: ["3 or fewer available", "border-rose-400/30 bg-rose-400/10 text-rose-200"],
-  empty: ["No available sessions", "border-rose-400/30 bg-rose-400/10 text-rose-200"],
+  active: ["Sessions available", "border-emerald-400/30 bg-emerald-400/10 text-emerald-900"],
+  "running-low": ["Sessions running low", "border-amber-400/30 bg-amber-400/10 text-amber-900"],
+  low: ["3 or fewer available", "border-rose-400/30 bg-rose-400/10 text-rose-900"],
+  empty: ["No available sessions", "border-rose-400/30 bg-rose-400/10 text-rose-900"],
   expired: ["Expired", "border-gold/25 text-muted-foreground"],
   inactive: ["On hold", "border-gold/25 text-muted-foreground"],
 } as const;
@@ -133,10 +133,8 @@ function NextSession({ session, timezone, code, teacher = false }: {
   session?: PortalSession; timezone: string; code: string; teacher?: boolean;
 }) {
   const meeting = safeMeetUrl(session?.meetUrl);
-  return <section aria-labelledby="next-class" className={panel + " relative isolate overflow-hidden bg-[#201b19]"}>
-    {!teacher && <img src="/assets/hero/private-online-yoga-live-1to1-768.webp" alt="" width={768} height={512}
-      className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-center opacity-45 md:w-2/3" />}
-    {!teacher && <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#201b19] from-35% to-[#201b19]/15" />}
+  return <section aria-labelledby="next-class" className={panel + " relative isolate overflow-hidden"}>
+    {!teacher && <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-emerald-50 via-amber-50 to-orange-100/60" />}
     <div className="relative max-w-lg space-y-3">
       <p className="flex items-center gap-2 text-sm font-medium text-gold"><CalendarDays size={17} aria-hidden="true" /> {teacher ? "Next assigned session" : "Next confirmed class"}</p>
       <h2 id="next-class" className="break-words font-display text-2xl sm:text-3xl">{session ? sessionLabel(session) : "No class scheduled"}</h2>
@@ -241,7 +239,7 @@ export function TeacherDashboard({ value, now = Date.now(), previewTraining, onC
         {status === "ready" && training && <ul className="mt-3 divide-y divide-gold/15">{trainingSteps.map(([key, label]) =>
           <li key={key} className="flex items-start justify-between gap-3 py-3 text-sm">
             <span>{label}</span>
-            <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">{training[key] && <CheckCircle2 size={14} className="text-emerald-300" aria-hidden="true" />}{training[key] ? "Complete" : "Pending review"}</span>
+            <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">{training[key] && <CheckCircle2 size={14} className="text-emerald-800" aria-hidden="true" />}{training[key] ? "Complete" : "Pending review"}</span>
           </li>)}</ul>}
         <a className={secondary + " mt-3"} href={contact("Yoga teacher training", value.code)}>Ask about training</a>
       </section>
