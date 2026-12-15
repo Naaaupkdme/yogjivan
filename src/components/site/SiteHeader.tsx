@@ -268,12 +268,12 @@ export function SiteHeader() {
                 <source
                   type="image/webp"
                   srcSet="/assets/logo/yog-jivan-logo-gold-112.webp 112w, /assets/logo/yog-jivan-logo-gold-224.webp 224w"
-                  sizes="(min-width: 1024px) 56px, (min-width: 768px) 48px, 44px"
+                  sizes="(min-width: 1024px) 62px, (min-width: 768px) 56px, 50px"
                 />
                 <img
                   src="/assets/logo/yog-jivan-logo-gold-112.png"
                   srcSet="/assets/logo/yog-jivan-logo-gold-112.png 112w, /assets/logo/yog-jivan-logo-gold-224.png 224w"
-                  sizes="(min-width: 1024px) 56px, (min-width: 768px) 48px, 44px"
+                  sizes="(min-width: 1024px) 62px, (min-width: 768px) 56px, 50px"
                   width={56}
                   height={56}
                   alt="Yog Jivan Sanctuary logo"
@@ -282,7 +282,12 @@ export function SiteHeader() {
               </picture>
             </span>
           </span>
-          <span className="yj-brand">Yog Jivan</span>
+          <span className="yj-brand">
+            Yog Jivan
+            <span className="yj-motto" lang="en">
+              The Circle of Unity
+            </span>
+          </span>
         </a>
 
         <nav

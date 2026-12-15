@@ -1091,10 +1091,22 @@ html a.hover\:underline {
   }
 }
 .yj-brand {
-  font: 600 clamp(21px, 2vw, 30px)/1.1 var(--font-display);
-  color: #103e32;
+  font: 700 clamp(25px, 2.2vw, 32px)/1.04 var(--font-display);
+  color: #062b23;
   white-space: nowrap;
   letter-spacing: -0.02em;
+}
+.yj-motto {
+  display: block;
+  margin-top: 4px;
+  font: 750 clamp(9px, 0.7vw, 10px)/1.25 Manrope, sans-serif;
+  color: #805419;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+}
+@media (max-width: 365px), (min-width: 1024px) and (max-width: 1280px) {
+  .yj-motto { display: none; }
+  .yj-home-link { gap: 8px; }
 }
 html [data-yj-header] picture {
   flex-shrink: 0;
@@ -1109,7 +1121,7 @@ html [data-yj-header] picture {
     display: none;
   }
   .yj-brand {
-    font-size: 20px;
+    font-size: 23px;
   }
 }
 
@@ -1521,7 +1533,7 @@ form[data-cta-location="private_yoga_form"] .btn-gold {
 
 /* Preserve the studio artwork. The metal edge, inset face and light move independently. */
 .yj-seal {
-  --diameter: 48px;
+  --diameter: 54px;
   width: var(--diameter);
   height: var(--diameter);
   display: block;
@@ -1529,10 +1541,10 @@ form[data-cta-location="private_yoga_form"] .btn-gold {
   perspective: 230px;
 }
 @media (min-width: 768px) {
-  .yj-seal { --diameter: 52px; }
+  .yj-seal { --diameter: 60px; }
 }
 @media (min-width: 1024px) {
-  .yj-seal { --diameter: 60px; }
+  .yj-seal { --diameter: 66px; }
 }
 .yj-seal-body,
 .yj-seal-face {
@@ -1567,19 +1579,21 @@ form[data-cta-location="private_yoga_form"] .btn-gold {
   height: calc(300% - 12px);
   top: 2px;
   left: 2px;
-  background: radial-gradient(ellipse at 30% 20%, #195b46, #073a2d 58%, #00281f);
+  background: radial-gradient(ellipse at 32% 18%, #0c4338, #022b23 60%, #001d19);
   box-shadow: inset 0 0 0 3px #634d1c, inset 0 3px 9px #002d20;
 }
 html [data-yj-header] .yj-seal-face img {
   background: none;
   box-shadow: none;
-  padding: 6px;
+  padding: 5px;
+  /* The face is rendered at 3x, so this adds less than a pixel to the original gold lines. */
+  filter: brightness(1.48) saturate(0.84) drop-shadow(0.9px 0 0 #ffe99a) drop-shadow(-0.9px 0 0 #ffce5a);
 }
 .yj-seal-face::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(112deg, transparent 23%, #fff9d523 39%, #fff9d575 47%, #fff8d12e 50%, transparent 68%);
+  background: linear-gradient(112deg, transparent 23%, #fff9d523 39%, #fff9d54d 47%, #fff8d12e 50%, transparent 68%);
   transform: translateX(-110%);
 }
 @media (prefers-reduced-motion: no-preference) {
