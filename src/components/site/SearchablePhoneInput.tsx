@@ -24,31 +24,36 @@ export function SearchablePhoneInput({
   name = "whatsapp",
   ariaLabel = "WhatsApp number",
   lang = "EN",
-  localFlags = false,
 }: Props) {
   const vi = lang === "VI";
   const { inputValue, country, setCountry, handlePhoneValueChange, inputRef } = usePhoneInput({
     defaultCountry,
     value,
     disableDialCodeAndPrefix: true,
+    allowMaskOverflow: true,
     onChange: (data) => onChange(data.phone),
   });
 
+  const digits = inputValue.replace(/\D/g, "");
+  const showUkHint = country.iso2 === "gb" && /^0[1-9]/.test(digits);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
+  const countryPicked = useRef(false);
+
   // The caller may resolve the visitor's market after mount (URL ?market= or
   // browser locale). Adopt it as long as nothing has been typed yet — never
   // overwrite a number the visitor (or their browser autofill) already entered.
   useEffect(() => {
     if (!defaultCountry) return;
-    if (inputValue) return;
-    if (value && (!localFlags || value !== "+" + country.dialCode)) return;
+    // The phone library emits a dial code even when the visitor entered no digits.
+    if (countryPicked.current || inputValue || inputRef.current?.value) return;
+    if (value && value !== "+" + country.dialCode) return;
     if (country.iso2 === defaultCountry) return;
-    setCountry(defaultCountry);
+    setCountry(defaultCountry, { focusOnInput: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultCountry]);
 
@@ -62,6 +67,7 @@ export function SearchablePhoneInput({
    * value-sync effect then reformats the input for the new country.
    */
   function selectCountry(iso2: CountryIso2, dialCode: string) {
+    countryPicked.current = true;
     const next = phoneAfterCountryChange(inputValue, dialCode);
     setCountry(iso2, { focusOnInput: true });
     onChange(next);
@@ -124,6 +130,7 @@ export function SearchablePhoneInput({
           autoComplete="tel-national"
           name={name}
           aria-label={ariaLabel}
+          aria-describedby={showUkHint ? name + "-uk-hint" : undefined}
           placeholder={placeholder}
           value={inputValue}
           onChange={handlePhoneValueChange}
@@ -131,6 +138,23 @@ export function SearchablePhoneInput({
         />
 
       </div>
+
+      {showUkHint && (
+        <div id={name + "-uk-hint"} className="mt-2 text-sm text-foreground">
+          <span role="status">
+            {vi
+              ? "Với mã +44, hãy bỏ số 0 đầu tiên và kiểm tra lại số WhatsApp."
+              : "With +44 selected, leave off the first 0. Please check your WhatsApp number."}
+          </span>{" "}
+          <button
+            type="button"
+            className="py-2 font-semibold underline underline-offset-4"
+            onClick={() => onChange("+44" + digits.slice(1))}
+          >
+            {vi ? "Bỏ số 0 đầu tiên" : "Remove the first 0"}
+          </button>
+        </div>
+      )}
 
       {open && (
         <div className="absolute z-50 mt-2 max-h-72 w-full min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[color:var(--onyx)] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)]">

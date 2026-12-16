@@ -129,7 +129,10 @@ describe("Rendered forms — actual component validation, submission wiring, out
         new Error("Network connection failed"),
       );
 
+      // The retry fixture uses the Vietnam input format explicitly.
+      const languages = vi.spyOn(window.navigator, "languages", "get").mockReturnValue(["vi-VN"]);
       const { container } = render(<QuickEnquiryForm />);
+      languages.mockRestore();
       const nameInput = screen.getByPlaceholderText("Your full name") as HTMLInputElement;
       const phoneInput = container.querySelector('input[type="tel"]') as HTMLInputElement;
 

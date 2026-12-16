@@ -447,7 +447,7 @@ export function PrivateYogaEnquiryForm({
             value={form.whatsapp}
             onChange={(v) => update("whatsapp", v)}
             defaultCountry={country}
-            placeholder="912 345 678"
+            placeholder={vi ? "Số điện thoại" : "Your number"}
             name="pv-whatsapp"
             ariaLabel={vi ? "Số WhatsApp" : "WhatsApp number"}
             lang={lang}
