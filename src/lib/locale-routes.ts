@@ -126,6 +126,14 @@ export function hreflangLinks(pair: LocalePair): HeadLink[] {
 
 export const PAIR_ONLINE_GROUP = PAIR_ONLINE;
 
+// A saved timetable choice is a view of the English group page. The translated
+// page does not represent the same choice. Keep the alternate set on the main pair.
+export function groupLanguageLinks(search: object): HeadLink[] {
+  return ["city", "batch", "plan"].some((key) => Object.prototype.hasOwnProperty.call(search, key))
+    ? []
+    : hreflangLinks(PAIR_ONLINE_GROUP);
+}
+
 export const LANG_STORAGE_KEY = "yj_lang";
 
 /** URL owns the rendered language: /vi/* is Vietnamese, everything else English. */

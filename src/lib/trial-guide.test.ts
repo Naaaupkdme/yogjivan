@@ -6,6 +6,22 @@ import { ONLINE_PLANS } from "./facts/pricing";
 import { readSelection } from "./group-selection";
 import { calendar, cities, slots } from "./facts/group-schedule";
 import { getPostBySlug } from "./blog-posts";
+import { groupLanguageLinks, PAIR_ONLINE_GROUP } from "./locale-routes";
+
+describe("group page language links", () => {
+  it.each([{}, { utm_source: "newsletter" }])("keeps the canonical language set for %o", (search) => {
+    const links = groupLanguageLinks(search);
+    expect(links.map((link) => link.hrefLang)).toEqual(["en", "vi", "x-default"]);
+    expect(links.map((link) => new URL(link.href).pathname)).toEqual([
+      PAIR_ONLINE_GROUP.en, PAIR_ONLINE_GROUP.vi, PAIR_ONLINE_GROUP.en,
+    ]);
+  });
+  it.each([{ city: "Toronto" }, { batch: "A" }, { plan: "complete16" }, { city: "Dubai", batch: "custom" }])(
+    "avoids language annotations on saved selections %o",
+    (search) => expect(groupLanguageLinks(search)).toEqual([]),
+  );
+});
+
 describe("public booking guidance", () => {
   it("keeps local dates and slots consistent in every workday table link", () => {
     const tables = WORKDAY_POSTS[0].body.filter((x) => x.type === "table");
