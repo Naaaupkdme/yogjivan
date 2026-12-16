@@ -1112,6 +1112,10 @@ export type Database = {
         Args: { p_name: string; p_owner: string; p_seconds: number }
         Returns: boolean
       }
+      yj_enquiry_service: {
+        Args: { experience: string; funnel: string }
+        Returns: string
+      }
     }
     Enums: {
       application_status:
