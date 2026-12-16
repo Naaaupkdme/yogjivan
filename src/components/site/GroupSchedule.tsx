@@ -608,8 +608,9 @@ export function GroupSchedule() {
               first date and weekdays. All groups meet online in English.
             </p>
             <p>
-              In Australia, the Friday evening class in London falls on Saturday morning. Check your
-              dates again when clocks change.
+              A Friday evening in London is already Saturday morning in Sydney and Melbourne.
+              Brisbane starts an hour earlier on the clock in January. Toronto, Montréal and
+              New York share the same local time. Check your dates again when clocks change.
             </p>
             {markets.map(([region, places]) => (
               <details key={region} open={places.includes(city)}>

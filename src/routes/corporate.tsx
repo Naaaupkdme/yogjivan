@@ -160,7 +160,7 @@ function CorporatePage() {
         <div className="container-luxe max-w-3xl">
           <p className="eyebrow"><span className="h-px w-10 bg-[color:var(--gold)]" />Remote &amp; Hybrid Teams</p>
           <h2 className="mt-3 font-display text-2xl font-bold text-foreground md:text-3xl">
-            Live online yoga for remote teams
+            Live corporate yoga classes for remote teams
           </h2>
           <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
             Yog Jivan offers live online chair or mat yoga for remote and hybrid teams. Employees can join the same video session from different locations. The instructor guides the group in real time.
@@ -171,6 +171,11 @@ function CorporatePage() {
             <li><strong className="text-[color:var(--gold)]">Time zones:</strong> we coordinate session times with you when you enquire.</li>
           </ul>
           <p className="mt-3 text-xs text-muted-foreground">
+            <a href="/blog/virtual-chair-yoga-for-remote-teams" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+              Compare chair and mat sessions across time zones
+            </a>
+          </p>
+          <p className="text-sm leading-relaxed">
             When you request an online team quote, share the headcount, preferred language, time zones and suitable times. We’ll confirm the session length and price directly.
           </p>
           <button
@@ -442,9 +447,7 @@ function CorporatePage() {
         </div>
       </section>
 
-      <div className="container-luxe py-6 text-center">
-        <a href="/blog/virtual-chair-yoga-for-remote-teams" className="text-[color:var(--gold)] underline underline-offset-4">Planning virtual corporate yoga? Compare chair and mat sessions across time zones.</a>
-      </div>
+
       {/* FAQS */}
       <section className="section-pad">
         <div className="container-luxe">

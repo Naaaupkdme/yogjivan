@@ -13,7 +13,7 @@ WITH bounds AS (
     AND l.meta->>'funnel' = 'online_group_inline'
     AND l.created_at >= b.until_at - interval '672 hours' AND l.created_at < b.until_at
     AND lower(trim(coalesce(l.meta->>'is_test','false'))) NOT IN ('true','1','yes')
-    AND coalesce(l.crm_lead_id, '') NOT IN ('YJ-WEB-0034','YJ-WEB-0035','YJ-WEB-0036','YJ-WEB-0037','YJ-WEB-0038','YJ-WEB-0039')
+    AND coalesce(l.crm_lead_id, '') NOT IN ('YJ-WEB-0034','YJ-WEB-0035','YJ-WEB-0036','YJ-WEB-0037','YJ-WEB-0038','YJ-WEB-0039','YJ-WEB-0040')
 ), latest AS (
   SELECT DISTINCT ON (contact) topic, slot FROM requests
   WHERE length(contact) BETWEEN 7 AND 15

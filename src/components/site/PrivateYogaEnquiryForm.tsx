@@ -1,3 +1,4 @@
+import { RepeatEnquiry } from "./RepeatEnquiry";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -197,6 +198,7 @@ export function PrivateYogaEnquiryForm({
   const [busy, setBusy] = useState(false);
   const submission = useLeadSubmission();
   const [done, setDone] = useState(false);
+  const [repeat, setRepeat] = useState(false);
   const [attribution, setAttribution] = useState<Attribution>({});
   const [country, setCountry] = useState<CountryIso2>("vn");
 
@@ -299,7 +301,8 @@ export function PrivateYogaEnquiryForm({
             },
           };
         },
-        onSuccess: () => {
+        onSuccess: ({ outcome }) => {
+          setRepeat(outcome === "duplicate");
           setDone(true);
           setForm(empty);
         },
@@ -312,6 +315,8 @@ export function PrivateYogaEnquiryForm({
       /* handled in onError */
     }
   }
+
+  if (repeat) return <RepeatEnquiry intent="private" vi={vi} />;
 
   if (done) {
     return (
@@ -447,7 +452,7 @@ export function PrivateYogaEnquiryForm({
             value={form.whatsapp}
             onChange={(v) => update("whatsapp", v)}
             defaultCountry={country}
-            placeholder="912 345 678"
+            placeholder={vi ? "Số điện thoại" : "Your number"}
             name="pv-whatsapp"
             ariaLabel={vi ? "Số WhatsApp" : "WhatsApp number"}
             lang={lang}

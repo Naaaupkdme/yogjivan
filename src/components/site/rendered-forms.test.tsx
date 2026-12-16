@@ -129,7 +129,10 @@ describe("Rendered forms — actual component validation, submission wiring, out
         new Error("Network connection failed"),
       );
 
+      // The retry fixture uses the Vietnam input format explicitly.
+      const languages = vi.spyOn(window.navigator, "languages", "get").mockReturnValue(["vi-VN"]);
       const { container } = render(<QuickEnquiryForm />);
+      languages.mockRestore();
       const nameInput = screen.getByPlaceholderText("Your full name") as HTMLInputElement;
       const phoneInput = container.querySelector('input[type="tel"]') as HTMLInputElement;
 
@@ -191,7 +194,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
       expect(submitLead).toHaveBeenCalledTimes(1);
     });
 
-    it("duplicate outcome: displays success UI but emits ZERO analytics conversion", async () => {
+    it("duplicate outcome: offers a direct update but emits ZERO analytics conversion", async () => {
       (submitLead as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         outcome: "duplicate",
       });
@@ -206,7 +209,8 @@ describe("Rendered forms — actual component validation, submission wiring, out
       fireEvent.click(screen.getByRole("button", { name: /Free Trial/i }));
 
       await waitFor(() => {
-        expect(screen.getByText("Request received.")).toBeTruthy();
+        expect(screen.getByText("No new request was added.")).toBeTruthy();
+        expect(screen.getByText("Update your request on WhatsApp").getAttribute("href")).toBe("/go/whatsapp?i=group");
       });
 
       expect(mockGtag).not.toHaveBeenCalled();
@@ -280,6 +284,32 @@ describe("Rendered forms — actual component validation, submission wiring, out
 
       expect(submitLead).not.toHaveBeenCalled();
       expect(mockGtag).not.toHaveBeenCalled();
+    });
+
+    it("duplicate private request gives an update path without a conversion", async () => {
+      (submitLead as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+        outcome: "duplicate",
+      });
+
+      const { container } = render(<PrivateYogaEnquiryForm />);
+      const nameInput = screen.getByPlaceholderText("Your full name") as HTMLInputElement;
+      const phoneInput = container.querySelector('input[type="tel"]') as HTMLInputElement;
+      const levelSelect = container.querySelector('select[name="pv-level"]') as HTMLSelectElement;
+
+      fireEvent.change(nameInput, { target: { value: "Charlie Brown" } });
+      fireEvent.change(phoneInput, { target: { value: "12025550123" } });
+      fireEvent.change(levelSelect, { target: { value: "Complete Beginner" } });
+
+      const submitBtn = screen.getByRole("button", { name: /Enquire About Private/i });
+      fireEvent.click(submitBtn);
+
+      await waitFor(() => {
+        expect(screen.getByText("No new request was added.")).toBeTruthy();
+      });
+
+      expect(screen.getByText("Update your request on WhatsApp").getAttribute("href")).toBe("/go/whatsapp?i=private");
+      expect(mockGtag).not.toHaveBeenCalled();
+      expect(mockFbq).not.toHaveBeenCalled();
     });
 
     it("accepted response: displays success screen, wires private_online category, resets fields", async () => {

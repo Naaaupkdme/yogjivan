@@ -5,7 +5,8 @@ import { formatUSD, ONLINE_PLANS, groupDescription, PRIVATE_ONLINE_SINGLE_SUMMAR
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
 import type { BlogPost } from "@/lib/blog/types";
 
-const groupEntryPrice = `US${formatUSD(ONLINE_PLANS[0].priceUSD)} for ${ONLINE_PLANS[0].label.toLowerCase()}`;
+const [twiceWeekly, fourWeekly] = ONLINE_PLANS;
+const groupEntryPrice = `US${formatUSD(twiceWeekly.priceUSD)} for ${groupDescription(twiceWeekly)}`;
 
 export const BUYER_POSTS: BlogPost[] = [
   {
@@ -26,11 +27,11 @@ export const BUYER_POSTS: BlogPost[] = [
       "Every membership includes live 60-minute classes with a maximum of eight students and real-time correction.",
       PRIVATE_ONLINE_SINGLE_SUMMARY,
     ],
-    updated: "2026-12-14",
+    updated: "2026-12-16",
     body: [
       { type: "p", text: "Check the [weekly timetable](/online-yoga-classes#schedule) against your actual office days. Divide the full price by the dates you can attend live. A lower listed cost per class can be more expensive for your calendar." },
       { type: "p", text: "Most people comparing online yoga are really comparing two different products: a video library you watch alone, and a live class where a teacher can see you and correct you. The prices below are for live classes with a real teacher on screen, which is the only format Yog Jivan teaches online." },
-      { type: "h2", text: "Live online membership prices" },
+      { type: "h2", text: "How much do online yoga classes cost at Yog Jivan?" },
       { type: "ul", items: ONLINE_PLANS.map(plan => groupDescription(plan) + " · US" + formatUSD(plan.priceUSD) + " per person") },
       { type: "p", text: "All figures are in US dollars. Compare the full amount due and the number of classes you can attend. See the [live group membership details](/online-yoga-classes#pricing) before choosing." },
       { type: "h2", text: "What the price includes" },
@@ -46,7 +47,7 @@ export const BUYER_POSTS: BlogPost[] = [
       { type: "h2", text: "Is live online yoga worth it compared with free videos?" },
       { type: "p", text: "Free videos are excellent for following along when you already know the postures. What they cannot do is tell you that your knee is tracking inward, that your lower back is compensating, or that a posture should be modified for you today. A live class is the paid part of that difference. If you practise mainly for relaxation and already move well, free video may be enough; if you want your alignment watched and adjusted, a live class is the reason to pay." },
       { type: "h2", text: "How to work out your real cost" },
-      { type: "p", text: "Divide the membership price by the number of classes you will realistically attend in that period. A 12-month membership attended twice a week works out to a very low cost per live, corrected hour. A one-month membership attended twice in total does not. Choose the length that matches the rhythm you can actually keep." },
+      { type: "p", text: `Suppose you have two free mornings a week. Over ${twiceWeekly.weeks} weeks you can attend ${twiceWeekly.classes} classes. On ${twiceWeekly.label}, that works out to US${formatUSD(twiceWeekly.priceUSD / twiceWeekly.classes)} per visit. Buying ${fourWeekly.label} and attending only those same ${twiceWeekly.classes} dates would cost US${formatUSD(fourWeekly.priceUSD / twiceWeekly.classes)} per visit. If you can attend all ${fourWeekly.classes} classes, ${fourWeekly.label} comes to US${formatUSD(fourWeekly.priceUSD / fourWeekly.classes)} each.` },
     ],
     related: [
       { label: "Live Online Yoga Classes", to: "/online-yoga-classes" },
@@ -56,7 +57,7 @@ export const BUYER_POSTS: BlogPost[] = [
     ],
     faqs: [
       { q: "How much does a live online yoga class cost?", a: `Live online group membership starts at ${groupEntryPrice}. Classes last ${ONLINE_CLASS.durationMinutes} minutes and are capped at ${ONLINE_CLASS.maxGroupSize} students.` },
-      { q: "Do you charge for a trial class?", a: "New students start with our introductory offer for the live online group classes. Message us and we will arrange it." },
+      { q: "Do you charge for a trial class?", a: "New students can request one free live group class without a card. Choose your city and a suitable time, then wait for the team to confirm a place." },
       { q: "How much is a private 1-on-1 online yoga session?", a: PRIVATE_ONLINE_SINGLE_SUMMARY },
       { q: "Are there refunds?", a: "Memberships are generally non-refundable once activated or after the first class is used, with exceptions for duplicate payment, cancellation by Yog Jivan, service failure and your rights under applicable consumer law." },
     ],

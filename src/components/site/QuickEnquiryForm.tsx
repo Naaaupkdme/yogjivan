@@ -1,3 +1,4 @@
+import { RepeatEnquiry } from "./RepeatEnquiry";
 import { groupSummary, validChoice, type GroupChoice } from "@/lib/facts/group-schedule";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -50,6 +51,7 @@ export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: Grou
   const [errors, setErrors] = useState<{ name?: string; whatsapp?: string }>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [repeat, setRepeat] = useState(false);
   const [attribution, setAttribution] = useState<Attribution>({});
   const [country, setCountry] = useState<CountryIso2>("vn");
   const submission = useLeadSubmission();
@@ -100,7 +102,8 @@ export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: Grou
             ...leadAttributionMeta(attribution),
           },
         }),
-        onSuccess: () => {
+        onSuccess: ({ outcome }) => {
+          setRepeat(outcome === "duplicate");
           setDone(true);
           setName("");
           setWhatsapp("");
@@ -114,6 +117,8 @@ export function QuickEnquiryForm({ id = "quick-enquiry", group }: { group?: Grou
       /* handled in onError */
     }
   }
+
+  if (repeat) return <RepeatEnquiry intent="group" id={id} />;
 
   if (done) {
     return (

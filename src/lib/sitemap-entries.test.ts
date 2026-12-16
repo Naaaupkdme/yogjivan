@@ -10,6 +10,7 @@ const LIVE_54 = [
   "/",
   "/about",
   "/blog",
+  "/blog/partner-yoga-poses-for-two-beginners",
   "/blog/beginners-guide-to-20-minutes-of-stillness",
   "/blog/building-a-home-practice-you-will-keep",
   "/blog/can-an-online-yoga-teacher-correct-your-posture",
@@ -82,7 +83,7 @@ describe("automatic sitemap", () => {
   it("matches the baseline plus workday and booking guides, Vietnamese About and Careers", () => {
     const paths = buildSitemapEntries(generateIndex(join(__dirname, "../routes")), BLOG_POSTS).map((e) => e.path);
     expect([...paths].sort()).toEqual([...EXPECTED_PUBLIC_PATHS].sort());
-    expect(paths.length).toBe(64);
+    expect(paths.length).toBe(65);
     expect(paths[0]).toBe("/");
   });
   it("excludes noindex, redirect and /go routes", () => {

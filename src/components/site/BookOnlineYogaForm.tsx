@@ -1,3 +1,4 @@
+import { RepeatEnquiry } from "./RepeatEnquiry";
 import { waHref } from "@/lib/wa";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -63,6 +64,7 @@ export function BookOnlineYogaForm() {
   const [busy, setBusy] = useState(false);
   const submission = useLeadSubmission();
   const [done, setDone] = useState(false);
+  const [repeat, setRepeat] = useState(false);
   const [attribution, setAttribution] = useState<Attribution>({});
   const [country, setCountry] = useState<CountryIso2>("vn");
 
@@ -116,7 +118,11 @@ export function BookOnlineYogaForm() {
             ...leadAttributionMeta(attribution, true),
           },
         }),
-        onSuccess: () => {
+        onSuccess: ({ outcome }) => {
+          if (outcome === "duplicate") {
+            setRepeat(true);
+            return;
+          }
           setDone(true);
           setForm(empty);
         },
@@ -129,6 +135,8 @@ export function BookOnlineYogaForm() {
       /* handled in onError */
     }
   }
+
+  if (repeat) return <RepeatEnquiry intent="general" />;
 
   if (done) {
     return (

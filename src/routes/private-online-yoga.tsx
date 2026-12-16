@@ -74,7 +74,7 @@ const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "Is private online yoga better than a group class?",
-    a: `It depends on what you want. A private session gives you the whole hour, a practice built around your body and level, and flexible timing. A live group class costs less each month, follows a fixed schedule and is capped at ${ONLINE_CLASS.maxGroupSize} students so corrections are still personal.`,
+    a: `It depends on what you want. A private session gives you the whole hour, a practice built around your body and level, and flexible timing. Live group classes cost less per session, follow a fixed schedule and are capped at ${ONLINE_CLASS.maxGroupSize} students so corrections are still personal.`,
   },
   {
     q: "Can complete beginners take private online yoga?",
@@ -650,6 +650,20 @@ function PrivateYogaPage() {
         <p className="mt-4 text-xs text-foreground/70">
           Guided in English, Vietnamese or Hindi, subject to teacher availability.
         </p>
+        <details className="mt-2 max-w-prose text-sm leading-relaxed">
+          <summary className="cursor-pointer py-2 font-semibold underline underline-offset-4" lang="hi">
+            क्या मैं हिंदी में ऑनलाइन योग सीख सकता हूँ?
+          </summary>
+          <p className="mb-3" lang="hi">
+            हाँ, निजी क्लास के लिए आप हिंदी बोलने वाले शिक्षक का अनुरोध कर सकते हैं।
+            नीचे “Free demo” चुनें, अपना नाम, देश का कोड, WhatsApp नंबर और अनुभव का स्तर जाँचें।
+            जब हमारी टीम संपर्क करे, तो अपना शहर, सुविधाजनक समय और हिंदी की पसंद बताएं।
+            समय और शिक्षक की उपलब्धता की पुष्टि के बाद ही क्लास तय होगी। ग्रुप क्लास अंग्रेज़ी में होती है।
+          </p>
+          <a href="#private-enquiry" lang="hi" className="font-semibold underline underline-offset-4">
+            निजी डेमो का फ़ॉर्म खोलें
+          </a>
+        </details>
       </PageHero>
 
       {/* 2 — COMPARE PRIVATE YOGA PLANS */}
@@ -667,7 +681,7 @@ function PrivateYogaPage() {
             className="mt-4 font-display leading-[1.15]"
             style={{ fontSize: "clamp(1.5rem, 3vw, 2.3rem)" }}
           >
-            Compare private yoga plans
+            Private online yoga plans and prices
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground/80 md:text-base">
             {privatePriceAnswer(pricingPhase)}

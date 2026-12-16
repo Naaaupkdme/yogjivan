@@ -16,6 +16,7 @@ export const MAKEUP_GUIDE: BlogPost = {
   metaDescription:
     "Missed a live group yoga class? Check the four-week window, see how one class credit works and use a short message to ask about another time.",
   date: "2026-12-15",
+  updated: "2026-12-16",
   read: "2 min",
   keyTakeaways: [
     "Ask about a suitable group within the same four-week block.",
@@ -23,7 +24,7 @@ export const MAKEUP_GUIDE: BlogPost = {
   ],
   body: [
     { type: "p", text: ONLINE_CLASS.makeup },
-    { type: "h2", text: "A Monday meeting runs late. What happens next?" },
+    { type: "h2", text: "Can I join another group if I miss Monday’s class?" },
     {
       type: "p",
       text: "Imagine you normally practise in New York on Monday evenings. Your last call runs over and you miss class. Thursday morning might work, but you already have a Thursday evening lesson. Tell the team about both bookings so they can check what fits your plan.",

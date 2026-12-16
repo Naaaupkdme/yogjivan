@@ -52,6 +52,10 @@ export function LocalIntro() {
                 Ask about studio classes
               </Link>
               {" · "}
+              <Link to="/vi/yoga-hai-duong" hash="lich-lop" lang="vi" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                Lịch học tại Hải Dương
+              </Link>
+              {" · "}
               <Link to="/yoga-for-beginners" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
                 New to yoga?
               </Link>

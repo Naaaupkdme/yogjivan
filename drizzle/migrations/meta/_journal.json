@@ -71,6 +71,20 @@
       "when": 1796649677011,
       "tag": "0009_teacher_recruitment",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797440400000,
+      "tag": "0010_service_enquiries",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797450644736,
+      "tag": "0011_noop_apply_pending_0010",
+      "breakpoints": true
     }
   ]
 }

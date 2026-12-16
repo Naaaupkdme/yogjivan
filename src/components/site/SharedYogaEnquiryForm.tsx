@@ -1,3 +1,4 @@
+import { RepeatEnquiry } from "./RepeatEnquiry";
 import { useEffect, useState } from "react";
 import { usePricingPhase } from "@/lib/pricing/phase";
 import { z } from "zod";
@@ -103,6 +104,7 @@ export function SharedYogaEnquiryForm({
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [repeat, setRepeat] = useState(false);
   const [attribution, setAttribution] = useState<Attribution>({});
   const [country, setCountry] = useState<CountryIso2>("vn");
   const submission = useLeadSubmission();
@@ -230,7 +232,11 @@ export function SharedYogaEnquiryForm({
             ...leadAttributionMeta(attribution),
           },
         }),
-        onSuccess: () => {
+        onSuccess: ({ outcome }) => {
+          if (outcome === "duplicate") {
+            setRepeat(true);
+            return;
+          }
           setDone(true);
           toast.success("Enquiry received. We will reply on WhatsApp with session details.");
         },
@@ -246,6 +252,8 @@ export function SharedYogaEnquiryForm({
   const waIntent = form.format === "couples" ? "couples" : "family";
   const pricingPhase = usePricingPhase();
   const planSummary = getSharedPlanSummary(form.format, form.participants, form.plan, pricingPhase);
+
+  if (repeat) return <RepeatEnquiry intent={waIntent} />;
 
   if (done) {
     return (

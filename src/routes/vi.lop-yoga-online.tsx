@@ -40,6 +40,16 @@ function ViOnlineGroup() {
         secondary={{ href: CONTACT.zalo, label: "Nhắn Zalo" }}
       />
 
+      <ViSection heading="Có nên tập yoga online theo nhóm nếu bạn mới bắt đầu?">
+        <p>
+          Bạn có thể thử một buổi trước khi chọn gói. Hãy chọn giờ bạn có thể duy trì sau giờ làm,
+          kiểm tra xem giáo viên có nhìn rõ cả người bạn khi đứng và ngồi không, rồi thử làm theo
+          hướng dẫn bằng tiếng Anh. Nếu bạn muốn học bằng tiếng Việt hoặc làm việc theo ca,
+          hãy <a className="underline" href="/vi/yoga-1-kem-1-online">xem lớp yoga 1 kèm 1</a> và
+          hỏi trước về lịch của giáo viên.
+        </p>
+      </ViSection>
+
       <ViSection heading="Lớp học diễn ra như thế nào">
         <p>
           Bạn tham gia bằng liên kết video vào giờ lớp học. Giáo viên hướng dẫn trình tự bài tập, quan sát và nhắc

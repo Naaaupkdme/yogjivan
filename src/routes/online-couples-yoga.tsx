@@ -20,6 +20,10 @@ const CANONICAL = "https://www.yogjivan.com/online-couples-yoga";
 
 const FAQS = [
   {
+    q: "What is couples yoga online?",
+    a: "Two adults share one private video class with a teacher. You can be partners, friends or relatives. Each person can practise a different version of the same movement on their own mat.",
+  },
+  {
     q: "Can we be beginners?",
     a: "Yes. Tell the teacher each person’s experience before booking so they can offer suitable options and adapt the movements.",
   },
@@ -335,6 +339,9 @@ function CouplesYogaPage() {
                 Setting up for two is simple with household gear. For step-by-step instructions, see our{" "}
                 <Link to="/blog/$slug" params={{ slug: "online-yoga-for-two-camera-setup" }} className="text-[color:var(--gold)] hover:underline">
                   online yoga camera setup guide for two at home
+                </Link>. For a first session, see{" "}
+                <Link to="/blog/$slug" params={{ slug: "partner-yoga-poses-for-two-beginners" }} className="font-semibold underline underline-offset-4">
+                  three partner yoga poses you can try side by side
                 </Link>
                 .
               </p>

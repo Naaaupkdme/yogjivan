@@ -1,5 +1,8 @@
+import { RepeatEnquiry } from "./RepeatEnquiry";
 import { waHref } from "@/lib/wa";
-import { useState } from "react";
+import { detectMarket } from "@/lib/attribution";
+import { defaultCountries, parseCountry, type CountryIso2 } from "react-international-phone";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Check, ShieldCheck, Sparkles, Clock, Heart, MessageCircle } from "lucide-react";
 import { z } from "zod";
@@ -51,7 +54,14 @@ export function SmartConsultation() {
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [repeat, setRepeat] = useState(false);
   const submission = useLeadSubmission();
+  const [country, setCountry] = useState<CountryIso2>("vn");
+  useEffect(() => {
+    const hint = detectMarket();
+    const match = defaultCountries.find((entry) => parseCountry(entry).iso2 === hint);
+    if (match) setCountry(parseCountry(match).iso2);
+  }, []);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((s) => ({ ...s, [key]: value }));
@@ -87,7 +97,11 @@ export function SmartConsultation() {
             lead_event_id: leadEventId,
           },
         }),
-        onSuccess: () => {
+        onSuccess: ({ outcome }) => {
+          if (outcome === "duplicate") {
+            setRepeat(true);
+            return;
+          }
           setDone(true);
           setForm(empty);
         },
@@ -100,6 +114,8 @@ export function SmartConsultation() {
       /* handled in onError */
     }
   }
+
+  if (repeat) return <RepeatEnquiry intent="general" />;
 
   return (
     <div className="glass-luxe relative mx-auto max-w-3xl overflow-hidden rounded-[1.75rem] p-4 sm:p-10">
@@ -162,7 +178,7 @@ export function SmartConsultation() {
                 <SearchablePhoneInput
                   value={form.whatsapp}
                   onChange={(v) => update("whatsapp", v)}
-                  defaultCountry="vn"
+                  defaultCountry={country}
                   placeholder="912 345 678"
                   name="whatsapp"
                   ariaLabel="WhatsApp number (search country or dial code)"
