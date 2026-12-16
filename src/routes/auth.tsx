@@ -7,7 +7,15 @@ import { Dawn } from "@/components/site/Dawn";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
-  validateSearch: (s: Record<string, unknown>) => ({ next: sanitizeAuthRedirect(s.next) }),
+  validateSearch: (s: Record<string, unknown>): { next: string; mode?: "signup" } => {
+    const next = sanitizeAuthRedirect(s.next);
+    return { next, mode: next === "/member" && s.mode === "signup" ? "signup" : undefined };
+  },
+  headers: () => ({
+    "Cache-Control": "private, no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+    "Referrer-Policy": "no-referrer",
+  }),
   head: () => ({
     meta: [
       { title: "Sign in | Yog Jivan" },
@@ -22,10 +30,10 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { next } = Route.useSearch();
+  const { next, mode } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [signup, setSignup] = useState(false);
+  const [signup, setSignup] = useState(mode === "signup");
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -143,7 +151,7 @@ function AuthPage() {
                     name="password"
                     type={shown ? "text" : "password"}
                     required
-                    minLength={8}
+                    minLength={signup ? 15 : undefined}
                     value={password}
                     disabled={busy}
                     autoComplete={signup ? "new-password" : "current-password"}
@@ -162,7 +170,7 @@ function AuthPage() {
                     {shown ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
-                {signup && <p id="yj-pass-note">Use at least 8 characters.</p>}
+                {signup && <p id="yj-pass-note">Use at least 15 characters.</p>}
                 {error && <p role="alert">{error}</p>}
                 <button className="btn-gold" disabled={busy} type="submit">
                   {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}

@@ -9,6 +9,7 @@ import { DAYS, ENGLISH, EXPERIENCE, QUALIFICATIONS } from "@/lib/careers/content
 import { INTERVIEW_EVIDENCE, SCORE_FIELDS, STATUSES, VERIFICATION_CHECKS, scoreTotal, type ScoreKey } from "@/lib/careers/scorecard";
 
 export const Route = createFileRoute("/admin/recruitment")({
+  headers: () => ({ "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" }),
   head: () => careersMeta({ title: "Recruitment review | Yog Jivan", description: "Private recruitment management.", path: "/admin/recruitment", noindex: true, image: false }),
   component: RecruitmentAdmin,
 });

@@ -62,6 +62,7 @@ export async function handleApplication(json: unknown, ip: string | null, deps: 
       p_attribution: utm, p_notice_version: NOTICE_VERSION, p_future_consent: a.step4.futureConsent, p_reference: newReference(),
     });
   } catch {
+    console.warn("Careers intake unavailable while saving an application");
     return { status: 503, body: { ok: false, error: "We could not save your application right now. Your answers are still here — please try again in a moment." } };
   }
   switch (r.outcome) {
@@ -94,7 +95,7 @@ export async function handleApplication(json: unknown, ip: string | null, deps: 
     case "closed":
       return { status: 409, body: { ok: false, error: "Applications for this role are not open at the moment." } };
     case "rate_limited":
-      return { status: 429, body: { ok: false, error: "Too many submissions from this connection. Please try again later or message us on WhatsApp." } };
+      return { status: 429, body: { ok: false, error: "Please wait before submitting again. For help with an application, contact Yog Jivan." } };
     default:
       return { status: 404, body: { ok: false, error: "This role is not available." } };
   }
