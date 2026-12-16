@@ -591,6 +591,84 @@ export type Database = {
         }
         Relationships: []
       }
+      recruitment_job_roles: {
+        Row: {
+          date_posted: string | null
+          openings: number
+          slug: string
+          status: Database["public"]["Enums"]["job_role_status"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          date_posted?: string | null
+          openings?: number
+          slug: string
+          status?: Database["public"]["Enums"]["job_role_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          date_posted?: string | null
+          openings?: number
+          slug?: string
+          status?: Database["public"]["Enums"]["job_role_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      recruitment_settings: {
+        Row: {
+          id: number
+          receipt_email_enabled: boolean
+          retention_days: number | null
+          retention_policy: string | null
+          reviewers_nominated: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          receipt_email_enabled?: boolean
+          retention_days?: number | null
+          retention_policy?: string | null
+          reviewers_nominated?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          receipt_email_enabled?: boolean
+          retention_days?: number | null
+          retention_policy?: string | null
+          reviewers_nominated?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      recruitment_staff_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["recruitment_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["recruitment_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["recruitment_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -615,6 +693,196 @@ export type Database = {
           reason?: string
         }
         Relationships: []
+      }
+      teacher_application_attempts: {
+        Row: {
+          created_at: string
+          id: number
+          ip_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: number
+          ip_hash: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          ip_hash?: string
+        }
+        Relationships: []
+      }
+      teacher_application_events: {
+        Row: {
+          action: string
+          actor: string | null
+          application_id: string
+          created_at: string
+          from_status: Database["public"]["Enums"]["application_status"] | null
+          id: string
+          to_status: Database["public"]["Enums"]["application_status"] | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string | null
+          application_id: string
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["application_status"] | null
+          id?: string
+          to_status?: Database["public"]["Enums"]["application_status"] | null
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          application_id?: string
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["application_status"] | null
+          id?: string
+          to_status?: Database["public"]["Enums"]["application_status"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_application_events_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "teacher_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teacher_application_notes: {
+        Row: {
+          application_id: string
+          author: string
+          body: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          author?: string
+          body: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          application_id?: string
+          author?: string
+          body?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_application_notes_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "teacher_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teacher_applications: {
+        Row: {
+          answers: NonNullable<Json>
+          assigned_reviewer: string | null
+          attribution: NonNullable<Json>
+          created_at: string
+          eligibility_flags: string[]
+          email: string
+          full_name: string
+          future_vacancies_consent: boolean
+          id: string
+          idempotency_key: string
+          interview_at: string | null
+          notice_acknowledged_at: string
+          notice_version: string
+          payload_hash: string
+          receipt_status: string
+          reference: string
+          role_slug: string
+          score_demo: number | null
+          score_english: number | null
+          score_knowledge: number | null
+          score_professionalism: number | null
+          score_safety: number | null
+          score_setup: number | null
+          status: Database["public"]["Enums"]["application_status"]
+          updated_at: string
+          verification: NonNullable<Json>
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          assigned_reviewer?: string | null
+          attribution?: NonNullable<Json>
+          created_at?: string
+          eligibility_flags?: string[]
+          email: string
+          full_name: string
+          future_vacancies_consent?: boolean
+          id?: string
+          idempotency_key: string
+          interview_at?: string | null
+          notice_acknowledged_at: string
+          notice_version: string
+          payload_hash: string
+          receipt_status?: string
+          reference: string
+          role_slug: string
+          score_demo?: number | null
+          score_english?: number | null
+          score_knowledge?: number | null
+          score_professionalism?: number | null
+          score_safety?: number | null
+          score_setup?: number | null
+          status?: Database["public"]["Enums"]["application_status"]
+          updated_at?: string
+          verification?: NonNullable<Json>
+          whatsapp: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          assigned_reviewer?: string | null
+          attribution?: NonNullable<Json>
+          created_at?: string
+          eligibility_flags?: string[]
+          email?: string
+          full_name?: string
+          future_vacancies_consent?: boolean
+          id?: string
+          idempotency_key?: string
+          interview_at?: string | null
+          notice_acknowledged_at?: string
+          notice_version?: string
+          payload_hash?: string
+          receipt_status?: string
+          reference?: string
+          role_slug?: string
+          score_demo?: number | null
+          score_english?: number | null
+          score_knowledge?: number | null
+          score_professionalism?: number | null
+          score_safety?: number | null
+          score_setup?: number | null
+          status?: Database["public"]["Enums"]["application_status"]
+          updated_at?: string
+          verification?: NonNullable<Json>
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_applications_role_slug_fkey"
+            columns: ["role_slug"]
+            isOneToOne: false
+            referencedRelation: "recruitment_job_roles"
+            referencedColumns: ["slug"]
+          },
+        ]
       }
       whatsapp_clicks: {
         Row: {
@@ -730,6 +998,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      configure_teacher_recruitment: {
+        Args: {
+          p_date: string
+          p_days: number
+          p_nominated: boolean
+          p_policy: string
+          p_status: Database["public"]["Enums"]["job_role_status"]
+        }
+        Returns: undefined
+      }
       crm_apply_action: {
         Args: {
           p_action: string
@@ -754,6 +1032,13 @@ export type Database = {
         Returns: number
       }
       format_crm_lead_id: { Args: { n: number }; Returns: string }
+      has_recruitment_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["recruitment_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       help_ai_outcome: { Args: { p_outcome: string }; Returns: undefined }
       help_ai_take: {
         Args: { p_global_cap: number; p_ip_hash: string; p_user_cap: number }
@@ -805,13 +1090,43 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_teacher_application: {
+        Args: {
+          p_answers: Json
+          p_attribution: Json
+          p_email: string
+          p_flags: string[]
+          p_full_name: string
+          p_future_consent: boolean
+          p_idempotency_key: string
+          p_ip_hash: string
+          p_notice_version: string
+          p_payload_hash: string
+          p_reference: string
+          p_role_slug: string
+          p_whatsapp: string
+        }
+        Returns: Json
+      }
       try_automation_lock: {
         Args: { p_name: string; p_owner: string; p_seconds: number }
         Returns: boolean
       }
     }
     Enums: {
-      [_ in never]: never
+      application_status:
+        | "new"
+        | "under_review"
+        | "shortlisted"
+        | "interview"
+        | "demo"
+        | "verification"
+        | "selected"
+        | "on_hold"
+        | "not_selected"
+        | "withdrawn"
+      job_role_status: "open" | "paused" | "closed"
+      recruitment_role: "reviewer" | "manager"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -938,6 +1253,21 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      application_status: [
+        "new",
+        "under_review",
+        "shortlisted",
+        "interview",
+        "demo",
+        "verification",
+        "selected",
+        "on_hold",
+        "not_selected",
+        "withdrawn",
+      ],
+      job_role_status: ["open", "paused", "closed"],
+      recruitment_role: ["reviewer", "manager"],
+    },
   },
 } as const
