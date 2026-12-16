@@ -86,6 +86,7 @@ export const SHIFT_GUIDE: BlogPost = {
     },
     { type: "h2", text: "Can you switch groups every week?" },
     { type: "p", text: ONLINE_CLASS.makeup },
+    { type: "p", text: "For one missed session, use this [replacement request and credit example](/blog/missed-live-online-yoga-class)." },
     {
       type: "p",
       text: "If you already know you’ll miss alternate weeks, ask about private availability before choosing a regular group. A single trial on your easiest day can make a whole month look more manageable than it really is.",

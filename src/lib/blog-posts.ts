@@ -1,3 +1,4 @@
+import { MAKEUP_GUIDE } from "./blog/makeup";
 import { SHIFT_GUIDE } from "./blog/shift-guide";
 import { VI_BLOG_SLUGS } from "./locale-routes";
 import { WORKDAY_POSTS } from "./blog/workday";
@@ -15,6 +16,7 @@ export type { BlogPost, BlogFaq, BlogBlock, BlogCluster, BlogCta } from "@/lib/b
 
 export const BLOG_POSTS: BlogPost[] = [
   SHIFT_GUIDE,
+  MAKEUP_GUIDE,
   ...WORKDAY_POSTS,
   ...BOOKING_GUIDES,
   ...BUYER_POSTS,

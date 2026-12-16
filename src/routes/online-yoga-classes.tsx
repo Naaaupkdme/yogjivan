@@ -1,5 +1,5 @@
 import { ArrowRight, Clock3, ChevronDown, UsersRound, Sunrise } from "lucide-react";
-import { hreflangLinks, PAIR_ONLINE_GROUP } from "@/lib/locale-routes";
+import { groupLanguageLinks } from "@/lib/locale-routes";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FurtherReading } from "@/components/site/FurtherReading";
 import { TRIAL, ONLINE_CLASS } from "@/lib/facts";
@@ -59,7 +59,7 @@ const FAQS = [
   },
 ];
 export const Route = createFileRoute("/online-yoga-classes")({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: ONLINE_TITLE },
       { name: "description", content: ONLINE_DESC },
@@ -72,7 +72,7 @@ export const Route = createFileRoute("/online-yoga-classes")({
       { name: "twitter:title", content: ONLINE_TITLE },
       { name: "twitter:description", content: ONLINE_DESC },
     ],
-    links: [{ rel: "preload", as: "image", href: "/morning.svg" }, { rel: "canonical", href: CANONICAL }, ...hreflangLinks(PAIR_ONLINE_GROUP)],
+    links: [{ rel: "preload", as: "image", href: "/morning.svg" }, { rel: "canonical", href: CANONICAL }, ...groupLanguageLinks(match.search)],
     scripts: [
       {
         type: "application/ld+json",
@@ -206,6 +206,7 @@ function OnlineYogaClassesPage() {
         heading="Yoga around your working day"
         slugs={[
           "online-yoga-before-or-after-work",
+          "missed-live-online-yoga-class",
           "live-online-yoga-canadian-winter",
           "online-yoga-camera-setup",
           "first-live-online-yoga-class",

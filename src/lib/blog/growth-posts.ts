@@ -356,6 +356,9 @@ export const GROWTH_POSTS: BlogPost[] = [
         "Sit down, then lie on the mat. Check both ends of the mat stay visible without moving the phone."
       ] },
       { type: "p", text: "If space is tight, try the opposite corner of the room. Ask your teacher to check your position before you start." },
+      { type: "h2", text: "My feet disappear when I sit down. What should I move?" },
+      { type: "p", text: "Leave your phone where it is for a moment. If the near end of your mat is cut off, tilt the camera down slightly. If that cuts off your head when you stand, move the phone farther back and test both positions again. Try a corner before you buy a wider lens." },
+      { type: "p", text: "Practising alone? Use the preview to check both positions before your [first live class](/blog/first-live-online-yoga-class). For two people, check the [two-mat camera layout](/blog/online-yoga-for-two-camera-setup) before the call." },
       { type: "h2", text: "Find the right camera angle" },
       {
         type: "p",
