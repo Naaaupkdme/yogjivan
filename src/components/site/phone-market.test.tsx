@@ -38,6 +38,16 @@ describe("Phone defaults after first render", () => {
     expect((field as HTMLInputElement).value.replace(/\D/g, "")).toBe("7700900123");
   });
 
+  it.each([["au", "61"], ["in", "91"], ["vn", "84"]] as const)(
+    "offers a manual trunk correction for %s", async (market, prefix) => {
+      render(<Demo market={market} />);
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "0412345678" } });
+      await waitFor(() => expect(screen.getByTestId("number").textContent).toBe("+" + prefix + "0412345678"));
+      fireEvent.click(screen.getByRole("button", { name: "Remove the first 0" }));
+      await waitFor(() => expect(screen.getByTestId("number").textContent).toBe("+" + prefix + "412345678"));
+    },
+  );
+
   it("keeps the number if a market hint arrives after typing", async () => {
     const { rerender } = render(<Demo market="vn" />);
     const field = screen.getByRole("textbox");

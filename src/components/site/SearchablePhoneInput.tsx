@@ -35,7 +35,7 @@ export function SearchablePhoneInput({
   });
 
   const digits = inputValue.replace(/\D/g, "");
-  const showUkHint = country.iso2 === "gb" && /^0[1-9]/.test(digits);
+  const showTrunkHint = ["gb", "au", "in", "vn"].includes(country.iso2) && /^0[1-9]/.test(digits);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -130,7 +130,7 @@ export function SearchablePhoneInput({
           autoComplete="tel-national"
           name={name}
           aria-label={ariaLabel}
-          aria-describedby={showUkHint ? name + "-uk-hint" : undefined}
+          aria-describedby={showTrunkHint ? name + "-trunk-hint" : undefined}
           placeholder={placeholder}
           value={inputValue}
           onChange={handlePhoneValueChange}
@@ -139,17 +139,17 @@ export function SearchablePhoneInput({
 
       </div>
 
-      {showUkHint && (
-        <div id={name + "-uk-hint"} className="mt-2 text-sm text-foreground">
+      {showTrunkHint && (
+        <div id={name + "-trunk-hint"} className="mt-2 text-sm text-foreground">
           <span role="status">
             {vi
-              ? "Với mã +44, hãy bỏ số 0 đầu tiên và kiểm tra lại số WhatsApp."
-              : "With +44 selected, leave off the first 0. Please check your WhatsApp number."}
+              ? `Với mã +${country.dialCode}, hãy bỏ số 0 đầu tiên và kiểm tra lại số WhatsApp.`
+              : `With +${country.dialCode} selected, leave off the first 0. Please check your WhatsApp number.`}
           </span>{" "}
           <button
             type="button"
             className="py-2 font-semibold underline underline-offset-4"
-            onClick={() => onChange("+44" + digits.slice(1))}
+            onClick={() => onChange("+" + country.dialCode + digits.slice(1))}
           >
             {vi ? "Bỏ số 0 đầu tiên" : "Remove the first 0"}
           </button>

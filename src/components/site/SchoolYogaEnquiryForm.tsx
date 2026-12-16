@@ -1,3 +1,4 @@
+import { RepeatEnquiry } from "./RepeatEnquiry";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -66,6 +67,7 @@ export function SchoolYogaEnquiryForm({
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [repeat, setRepeat] = useState(false);
   const [attribution, setAttribution] = useState<Attribution>({});
   const [country, setCountry] = useState<CountryIso2>("vn");
   const submission = useLeadSubmission();
@@ -132,7 +134,11 @@ export function SchoolYogaEnquiryForm({
           ...leadAttributionMeta(attribution),
         },
       }),
-      onSuccess: () => {
+      onSuccess: ({ outcome }) => {
+        if (outcome === "duplicate") {
+          setRepeat(true);
+          return;
+        }
         setDone(true);
         toast.success(
           isVi
@@ -145,6 +151,8 @@ export function SchoolYogaEnquiryForm({
       },
     });
   }
+
+  if (repeat) return <RepeatEnquiry intent="general" vi={isVi} zalo={isVi} />;
 
   if (done) {
     return (

@@ -15,8 +15,8 @@ WITH bounds AS (
   WHERE l.source = 'website' AND l.status = 'submitted'
     AND l.created_at >= b.until_at - interval '672 hours' AND l.created_at < b.until_at
     AND lower(trim(coalesce(l.meta->>'is_test','false'))) NOT IN ('true','1','yes')
-    -- Confirmed synthetic production checks from the December owner, PR 23 and PR 25 checks.
-    AND coalesce(l.crm_lead_id, '') NOT IN ('YJ-WEB-0034','YJ-WEB-0035','YJ-WEB-0036','YJ-WEB-0037','YJ-WEB-0038','YJ-WEB-0039')
+    -- Confirmed synthetic production checks from the December owner, PR 23, PR 25 and PR 29 checks.
+    AND coalesce(l.crm_lead_id, '') NOT IN ('YJ-WEB-0034','YJ-WEB-0035','YJ-WEB-0036','YJ-WEB-0037','YJ-WEB-0038','YJ-WEB-0039','YJ-WEB-0040')
 ), milestones AS (
   SELECT c.funnel, c.event_key,
          bool_or(e.action = 'Trial Booked') AS booked,
