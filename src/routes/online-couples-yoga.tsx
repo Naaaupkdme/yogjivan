@@ -339,6 +339,9 @@ function CouplesYogaPage() {
                 Setting up for two is simple with household gear. For step-by-step instructions, see our{" "}
                 <Link to="/blog/$slug" params={{ slug: "online-yoga-for-two-camera-setup" }} className="text-[color:var(--gold)] hover:underline">
                   online yoga camera setup guide for two at home
+                </Link>. For a first session, see{" "}
+                <Link to="/blog/$slug" params={{ slug: "partner-yoga-poses-for-two-beginners" }} className="font-semibold underline underline-offset-4">
+                  three partner yoga poses you can try side by side
                 </Link>
                 .
               </p>

@@ -16,6 +16,10 @@ const ONLINE_DESC =
   "Try a free 60-minute live online yoga class before or after work. Find local times for small groups of up to eight. Get 8 classes for US$19 or 16 for US$29.";
 const FAQS = [
   {
+    q: "How can I try live online yoga classes before joining?",
+    a: TRIAL.summary + " Choose your city and select a class in local time. Request a place with your name and WhatsApp number. We’ll confirm availability and send the video link. Selecting a plan only changes the preview.",
+  },
+  {
     q: "How do small group yoga classes work for office workers?",
     a: "Pick an hour that fits your commute. In January 2027, Toronto and New York have 06:30 and 19:00 starts. London has 07:00 and 19:30 starts. Sydney and Melbourne have 06:30 and 18:00 starts. The timetable shows the date in your city.",
   },
@@ -24,10 +28,8 @@ const FAQS = [
     a: "Try a supported balance, gentle hip and shoulder mobility, or a short breathing practice. Your teacher can offer a seated variation or a slower transition. Open a lesson in the weekly plan to see its focus.",
   },
   {
-    q: "How does the free trial work?",
-    a:
-      TRIAL.summary +
-      " Choose a plan to preview your timetable. We’ll contact you on WhatsApp to confirm an available class. There’s no obligation to join.",
+    q: "What if I can’t make any of the times?",
+    a: "Choose Suggest another time and share your preferred days and start time. We’ll check what’s possible before confirming a place. If your shifts change every week, ask about a private lesson instead.",
   },
   {
     q: "Which plan fits a busy workweek?",
