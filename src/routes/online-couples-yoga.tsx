@@ -20,6 +20,10 @@ const CANONICAL = "https://www.yogjivan.com/online-couples-yoga";
 
 const FAQS = [
   {
+    q: "What is couples yoga online?",
+    a: "Two adults share one private video class with a teacher. You can be partners, friends or relatives. Each person can practise a different version of the same movement on their own mat.",
+  },
+  {
     q: "Can we be beginners?",
     a: "Yes. Tell the teacher each person’s experience before booking so they can offer suitable options and adapt the movements.",
   },

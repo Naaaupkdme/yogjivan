@@ -56,6 +56,11 @@ function ViHaiDuong() {
       />
 
       <ViSection heading="Hai cơ sở Yog Jivan">
+        <p>
+          Bạn muốn tìm lớp yoga gần nhà? Mở bản đồ của từng cơ sở để so sánh quãng đường,
+          rồi <a className="font-semibold underline underline-offset-4" href="#lich-lop">xem lịch học</a>{" "}
+          và xác nhận địa điểm với chúng tôi trước khi đến.
+        </p>
         <ViStudioCards />
         <p className="text-xs leading-relaxed text-foreground/65">{ADMIN_NOTE_VI}</p>
       </ViSection>

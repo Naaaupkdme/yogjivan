@@ -151,7 +151,7 @@ function OnlineYogaClassesPage() {
             Small groups · Live in English
           </div>
           <h1>
-            Live online yoga <em>before or after work</em>
+            Live online yoga classes <em>before or after work</em>
           </h1>
           <p>
             Practise at home with a teacher who can see you, guide you and adapt each pose.
@@ -167,12 +167,12 @@ function OnlineYogaClassesPage() {
               Up to 8 people
             </li>
             <li>
-              From <strong>US$19</strong> / 4 weeks
+              From <strong>US${ONLINE_PLANS[0].priceUSD}</strong> / {ONLINE_PLANS[0].weeks} weeks
             </li>
           </ul>
           <div className="yj-actions">
             <a className="btn-gold" href="#schedule" data-cta-location="online_group_hero_enquiry">
-              Find a free trial <ArrowRight size={17} />
+              Free trial times <ArrowRight size={17} />
             </a>
             <a href="#pricing">
               Compare plans <ChevronDown size={16} />

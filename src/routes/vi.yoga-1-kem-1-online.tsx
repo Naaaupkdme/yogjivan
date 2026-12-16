@@ -21,7 +21,7 @@ const VI_PACKAGE_CARDS = [
 ] as const;
 
 const CANONICAL = `${SITE_ORIGIN}/vi/yoga-1-kem-1-online`;
-const TITLE = "Yoga 1 Kèm 1 Online | Yog Jivan";
+const TITLE = "Yoga 1 kèm 1 online với giáo viên trực tiếp, 60 phút | Yog Jivan";
 const DESC =
   "Tập yoga trực tuyến 1 kèm 1 với giáo viên Yog Jivan có chứng chỉ. Yêu cầu buổi trải nghiệm yoga riêng miễn phí 60 phút. Xem các gói và gửi yêu cầu đặt lịch.";
 
@@ -304,6 +304,11 @@ function ViPrivate() {
             </li>
           ))}
         </ol>
+        <h3 className="mt-6 font-display text-xl">Tôi ở TP.HCM có thể học yoga 1 kèm 1 online không?</h3>
+        <p className="mt-2 text-sm leading-relaxed text-foreground/85">
+          Có. Bạn có thể tập tại nhà qua video, không cần đến phòng tập ở Hải Dương.
+          Hãy cho chúng tôi biết khung giờ phù hợp để giáo viên xác nhận lịch với bạn.
+        </p>
       </ViSection>
 
       <ViSection heading="Về giáo viên">

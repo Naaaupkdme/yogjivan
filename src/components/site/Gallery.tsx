@@ -143,7 +143,7 @@ const CATEGORIES: Category[] = [
   },
 ];
 
-export function Gallery() {
+export function Gallery({ standalone = false }: { standalone?: boolean } = {}) {
   const [activeCat, setActiveCat] = useState<Category | null>(null);
   const [idx, setIdx] = useState(0);
 
@@ -192,26 +192,41 @@ export function Gallery() {
   return (
     <section
       className="relative overflow-hidden"
-      style={{ paddingTop: "clamp(48px, 6vw, 72px)", paddingBottom: "clamp(48px, 6vw, 72px)" }}
+      style={{ paddingTop: standalone ? "calc(var(--hdr-h, 72px) + 2rem)" : "clamp(48px, 6vw, 72px)", paddingBottom: "clamp(48px, 6vw, 72px)" }}
     >
       <div className="mx-auto px-5 sm:px-8" style={{ maxWidth: "1500px" }}>
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="eyebrow justify-center">
-            <span className="h-px w-10 bg-primary" />Immersive gallery<span className="h-px w-10 bg-primary" />
-          </p>
-          <h2 className="mt-4 font-display leading-[1.1]" style={{ fontSize: "clamp(1.6rem, 3.4vw, 2.7rem)" }}>
-            Moments of Practice.
-            <br />
-            <span className="italic text-gold-gradient">Depth of Practice.</span>
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-            Real moments from our studios, community gatherings and outdoor sessions.
-          </p>
-        </div>
+        {standalone ? (
+          <div className="mx-auto mb-6 max-w-2xl text-center">
+            <p className="eyebrow justify-center">Studio gallery</p>
+            <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">
+              Inside our <em>Hải Dương studios</em>
+            </h1>
+            <p className="mt-3 text-base leading-relaxed">
+              See how students practise together in class, meet our teachers and explore our outdoor sessions.
+            </p>
+            <a className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href="#gallery-visit">
+              Find a studio and get directions
+            </a>
+          </div>
+        ) : (
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <p className="eyebrow justify-center">
+              <span className="h-px w-10 bg-primary" />Immersive gallery<span className="h-px w-10 bg-primary" />
+            </p>
+            <h2 className="mt-4 font-display leading-[1.1]" style={{ fontSize: "clamp(1.6rem, 3.4vw, 2.7rem)" }}>
+              Moments of Practice.
+              <br />
+              <span className="italic text-gold-gradient">Depth of Practice.</span>
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+              Real moments from our studios, community gatherings and outdoor sessions.
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
           {CATEGORIES.map((c, i) => (
-            <CategoryCard key={c.key} category={c} index={i} onOpen={() => open(c)} />
+            <CategoryCard key={c.key} category={c} index={i} priority={standalone && i === 0} onOpen={() => open(c)} />
           ))}
         </div>
       </div>
@@ -290,7 +305,7 @@ export function Gallery() {
   );
 }
 
-function CategoryCard({ category, index, onOpen }: { category: Category; index: number; onOpen: () => void }) {
+function CategoryCard({ category, index, onOpen, priority }: { priority: boolean; category: Category; index: number; onOpen: () => void }) {
   return (
     <motion.button
       initial={{ opacity: 0.95, y: 12 }}
@@ -302,9 +317,10 @@ function CategoryCard({ category, index, onOpen }: { category: Category; index: 
     >
       <div className="relative aspect-[4/5] w-full overflow-hidden">
         <img
-          {...practicePhoto(category.cover, "(min-width: 1024px) 320px, 50vw")} decoding="async"
+          {...practicePhoto(category.cover, "(min-width: 1500px) 460px, (min-width: 1024px) 32vw, (min-width: 640px) 48vw, 94vw")} decoding="async"
           alt={category.label}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           className="h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-[1.05]"
         />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,color-mix(in_oklab,var(--onyx)_45%,transparent)_70%,color-mix(in_oklab,var(--onyx)_82%,transparent))]" />

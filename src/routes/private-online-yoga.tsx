@@ -74,7 +74,7 @@ const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "Is private online yoga better than a group class?",
-    a: `It depends on what you want. A private session gives you the whole hour, a practice built around your body and level, and flexible timing. A live group class costs less each month, follows a fixed schedule and is capped at ${ONLINE_CLASS.maxGroupSize} students so corrections are still personal.`,
+    a: `It depends on what you want. A private session gives you the whole hour, a practice built around your body and level, and flexible timing. Live group classes cost less per session, follow a fixed schedule and are capped at ${ONLINE_CLASS.maxGroupSize} students so corrections are still personal.`,
   },
   {
     q: "Can complete beginners take private online yoga?",
@@ -667,7 +667,7 @@ function PrivateYogaPage() {
             className="mt-4 font-display leading-[1.15]"
             style={{ fontSize: "clamp(1.5rem, 3vw, 2.3rem)" }}
           >
-            Compare private yoga plans
+            Private online yoga plans and prices
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground/80 md:text-base">
             {privatePriceAnswer(pricingPhase)}

@@ -150,8 +150,10 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Classes are 60 minutes with a maximum of eight students and real-time verbal guidance.",
       ONLINE_CLASS.makeup,
     ],
-    updated: "2026-12-14",
+    updated: "2026-12-16",
     body: [
+      { type: "h2", text: "How do online yoga classes work?" },
+      { type: "p", text: "Choose a [group time in your city](/online-yoga-classes#schedule) or arrange a [private session](/private-online-yoga). Once the time is confirmed, join by video from home. Your teacher watches you move, explains each step and can suggest a different option while you practise." },
       { type: "p", text: "A teacher can give clearer feedback if both ends of your mat are visible. Check the [camera setup guide](/blog/online-yoga-camera-setup), then confirm the date in your city. A UK Friday evening can be Saturday morning in Australia." },
       { type: "p", text: "Your first live online class with Yog Jivan starts before the class itself. There is a short 15-minute onboarding and practice-safety conversation, then a 60-minute live session with a maximum of eight students. If you are completely new to yoga, tell the team when you enquire. You can start with a scheduled small group or [request a free private demo](/private-online-yoga#private-enquiry) for one-to-one guidance." },
       { type: "h2", text: "How to find a class time that fits" },
@@ -276,8 +278,10 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Work within a comfortable range — this is general mobility, not treatment.",
       "Numbness, weakness or worsening pain means see a clinician, not a mat.",
     ],
-    updated: "2026-12-14",
+    updated: "2026-12-16",
     body: [
+      { type: "h2", text: "Yoga for office workers before or after a shift" },
+      { type: "p", text: "Start with your calendar. If meetings often run late, [check morning groups in your city](/online-yoga-classes#schedule). If your rota changes weekly, [compare options for shift workers](/blog/online-yoga-for-shift-workers) before committing to fixed days." },
       { type: "p", text: "In a shared home office, test the chair position with your laptop open. Can you reach both arms out without touching a shelf? If the meeting that follows leaves no time to change, [compare morning and evening times](/blog/online-yoga-before-or-after-work)." },
       { type: "p", text: "If you sit for most of the working day and your back, neck or shoulders feel stiff by the afternoon, the most useful change is usually frequency rather than intensity: short movement breaks through the day, plus a brief routine in the evening. What follows is general wellness guidance, not medical advice." },
       { type: "h2", text: "Movement breaks during the working day" },

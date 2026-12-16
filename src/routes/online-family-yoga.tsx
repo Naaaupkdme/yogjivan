@@ -20,6 +20,10 @@ const CANONICAL = "https://www.yogjivan.com/online-family-yoga";
 
 const FAQS = [
   {
+    q: "What is family yoga online?",
+    a: "One teacher guides your household live on video. Choose a shared session for three or four, or ask about a parent and child practising together. Two adults can choose the separate yoga for two session.",
+  },
+  {
     q: "Can three or four family members join?",
     a: "Yes. Choose the group size in the enquiry and we’ll confirm availability.",
   },
