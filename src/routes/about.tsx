@@ -63,8 +63,12 @@ function AnswerCapsule() {
           </dl>
           <p className="mt-5 text-sm leading-relaxed">
             Interested in teaching with us?{" "}
+            <Link to="/careers" className="font-semibold underline underline-offset-4">
+              Explore careers at Yog Jivan
+            </Link>{" "}
+            or{" "}
             <Link to="/careers/online-yoga-teacher" className="font-semibold underline underline-offset-4">
-              Check the online yoga teacher requirements
+              check the online yoga teacher requirements
             </Link>.
           </p>
         </div>

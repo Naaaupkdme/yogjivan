@@ -102,6 +102,12 @@ function ViHome() {
             <p className="mt-3 text-sm leading-relaxed">Tìm hiểu buổi yoga đầu tiên cho học sinh, vai trò của giáo viên nhà trường và cách đăng ký cho lớp.</p>
           </a>
         </div>
+        <p className="mt-4 text-sm leading-relaxed">
+          Nhà trường sắp tổ chức buổi tập đầu tiên?{" "}
+          <a href="/blog/chuan-bi-buoi-yoga-hoc-duong-dau-tien" className="font-semibold underline underline-offset-4">
+            Xem hướng dẫn chuẩn bị phòng tập và phân công giáo viên
+          </a>.
+        </p>
       </ViSection>
 
       <ViTrustStrip />

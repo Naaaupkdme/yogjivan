@@ -418,6 +418,10 @@ export const GROWTH_POSTS: BlogPost[] = [
           ],
         ],
       },
+      {
+        type: "p",
+        text: "Sharing a screen with a child? Count everyone who will practise, including the adult. [Compare parent and child sessions with family bookings for three or four](/blog/choose-family-yoga-booking).",
+      },
       { type: "h2", text: "Check the space and sound" },
       {
         type: "p",
