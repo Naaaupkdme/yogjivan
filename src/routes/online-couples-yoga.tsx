@@ -13,7 +13,7 @@ import { usePricingPhase } from "@/lib/pricing/phase";
 import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 import { Users, Video, Clock, Globe2, ShieldCheck, HeartHandshake, Sparkles, CheckCircle2 } from "lucide-react";
 
-const TITLE = "Online Couples & Partner Yoga, Private for Two | Yog Jivan";
+const TITLE = "Online Couples Yoga Classes | Private Yoga for Two | Yog Jivan";
 const DESCRIPTION =
   "Take a private live yoga class for two adults. Practise with a partner or friend, with movement options for each person and guidance from one teacher.";
 const CANONICAL = "https://www.yogjivan.com/online-couples-yoga";
@@ -25,7 +25,7 @@ const FAQS = [
   },
   {
     q: "Can we be beginners?",
-    a: "Yes. Tell the teacher each person’s experience before booking so they can offer suitable options and adapt the movements.",
+    a: "Yes. If you are both new, start side by side on separate mats. Ask your teacher to check the camera view before you begin. You can pause separately and neither person needs to support the other’s weight.",
   },
   {
     q: "Do we need to be a couple?",
@@ -33,11 +33,11 @@ const FAQS = [
   },
   {
     q: "How do we set up?",
-    a: "Leave room to move and position the camera so the teacher can see both people on their mats.",
+    a: "Put the device sideways and stand at opposite ends of the practice area. Check that both pairs of feet are visible, then sit down and check the view again. If space is tight, tell us before booking.",
   },
   {
     q: "What if one of us is new to yoga?",
-    a: "Tell us each person's level before booking. Your teacher can guide a shared warm-up and give each adult a suitable version of the movement.",
+    a: "You can do the same sequence at two levels. In a balance, one person might hold a chair while the other practises without support. Your instructor can check both versions on screen.",
   },
   {
     q: "Do we need partner poses or special equipment?",
@@ -129,17 +129,13 @@ function CouplesYogaPage() {
       {/* 1 — FIRST SCREEN: HERO */}
       <PageHero
         eyebrow="Partner & Couples Yoga · Live Online"
-        title="Live Online Yoga for Two"
+        title="Online Couples Yoga Classes for Two"
         sub="Private live online yoga for two adults: a partner, friend or family member. One teacher guides you both on a shared camera, with individual movement options and real-time cues for each of you. Ask the team about joining from separate locations."
         image768="/assets/hero/couples-online-yoga-live-for-two-768.webp"
         image1400="/assets/hero/couples-online-yoga-live-for-two-1440.webp"
         frame16x9
         imageAlt="Illustrative image: two adults seated on yoga mats at home doing a side stretch together while following a teacher on a laptop"
       >
-        <HeroOfferStrip variant="couples" />
-        <p className="mt-3 text-xs font-semibold text-foreground/90">
-          Every session is led by an experienced, certified Yog Jivan yoga teacher. Friends, partners and household pairs welcome.
-        </p>
         <div className="mt-5 flex flex-wrap items-center gap-4">
           <a
             href="#book-session"
@@ -188,6 +184,10 @@ function CouplesYogaPage() {
             See how the session works &rarr;
           </a>
         </div>
+        <div className="mt-5"><HeroOfferStrip variant="couples" /></div>
+        <p className="mt-3 text-xs font-semibold text-foreground/90">
+          Every session is led by an experienced, certified Yog Jivan yoga teacher. Friends, partners and household pairs welcome.
+        </p>
       </PageHero>
 
       {/* 2 — SECOND SWIPE: DIFFERENT LEVELS? YOU CAN STILL PRACTISE TOGETHER */}
@@ -517,6 +517,10 @@ function CouplesYogaPage() {
                   </AccordionItem>
                 ))}
               </Accordion>
+              <Link to="/blog/$slug" params={{ slug: "planning-online-yoga-together" }}
+                className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                Plan a shared hour and compare costs for two
+              </Link>
             </div>
           </div>
         </div>

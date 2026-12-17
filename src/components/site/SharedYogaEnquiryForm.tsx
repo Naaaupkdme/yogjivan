@@ -10,6 +10,7 @@ import { SearchablePhoneInput } from "@/components/site/SearchablePhoneInput";
 import { LeadGuardFields } from "@/components/site/LeadGuardFields";
 import { waHref } from "@/lib/wa";
 import { captureAttribution, detectMarket, leadAttributionMeta, onConsentAttributionSync, type Attribution } from "@/lib/attribution";
+import { trackFormStart } from "@/lib/analytics";
 import { useLeadSubmission, getTimezone } from "@/lib/leads/form-submission";
 import {
   SHARED_LANGUAGES,
@@ -303,7 +304,18 @@ export function SharedYogaEnquiryForm({
         <p className="mt-1 text-sm text-muted-foreground">{subheading}</p>
       </div>
 
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="space-y-4"
+        onChangeCapture={(e) => {
+          const field = e.target;
+          if (!(field instanceof HTMLElement) || !field.id.startsWith("shared-")) return;
+          const format = field instanceof HTMLSelectElement && field.id === "shared-format-select"
+            ? field.value : form.format;
+          trackFormStart("shared_yoga_" + format);
+        }}
+      >
         <LeadGuardFields />
 
         <div>

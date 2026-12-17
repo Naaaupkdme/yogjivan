@@ -16,7 +16,7 @@ Group uses online_group_quick_enquiry + online_group. Private uses private_yoga_
 
 ## Read-only review
 
-Run booking-funnel.sql only through an existing authorised reporting session with read access to both tables. The last 28 complete Vietnam days define the acquisition cohort. Follow-up events through query time count once. A newer lead may still be awaiting its trial. Archived real leads remain in the cohort. Exclude additional unmarked tests separately. The seven known launch checks and test flags are already filtered. Never paste raw records, contact details or health information into reporting tools. Do not publish internal totals.
+Run booking-funnel.sql only through an existing authorised reporting session with read access to both tables. The last 28 complete Vietnam days define the acquisition cohort. Follow-up events through query time count once. A newer lead may still be awaiting its trial. Archived real leads remain in the cohort. Exclude additional unmarked tests separately. The eight known launch checks and test flags are already filtered. Never paste raw records, contact details or health information into reporting tools. Do not publish internal totals.
 
 For trial-to-conversion rate use converted_with_trial divided by trial_attended, leaving a zero denominator blank. Keep converted_without_trial_record separate. For enquiry conversion use crm_converted divided by accepted in the same row. These are lead cohorts, not distinct people or confirmed revenue.
 
@@ -39,3 +39,13 @@ Deploy the 0010 migration before the web client. Keep the old 0003 guard availab
 3. Confirm the deployed flow with one owner-controlled contact across the two services, one request each. Expect two distinct CRM IDs, rows and Telegram receipts. A same-service repeat opens an update option and fires no conversion. Do not re-send uncertain deliveries or expose lead data in analytics. Report unique contacts separately from service enquiries.
 4. In GA4 the /contact page_view rule should only emit contact_page_view. It must never be a lead. Verify each accepted service in DebugView under permitted consent. Compare against delivery receipts, exclude clearly labelled QA rows and keep the pre-correction reporting window separate.
 5. To roll back the service rule, restore only the submit_lead_guarded function and grants from 0003, then remove the unused yj_enquiry_service helper. Preserve all existing submissions and their queue states. Do not replay the rest of the earlier migration.
+
+## Shared online sessions
+
+Use shared_enquiry_click for the couples and family form links. Neither is a free trial.
+The family entry link identifies the page. A visitor may then switch to parent–child.
+Use booking_form_start on the first edited field of each shared format, then generate_lead
+only after acceptance. Separate the three shared formats using form_id and funnel.
+All use the private_online product category. Do not interpret that category alone as solo demand.
+Aggregate family and parent–child for the four-service report, retaining the split for operations.
+Exclude QA and repeated event keys. A CRM status alone cannot verify a settled payment.

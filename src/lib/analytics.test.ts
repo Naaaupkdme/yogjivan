@@ -178,6 +178,9 @@ describe("analytics - privacy-safe lead categorization", () => {
     });
 
     it.each([
+      ["private_online", "couples_yoga_enquiry", true],
+      ["private_online", "family_yoga_enquiry", false],
+      ["private_online", "parent_child_yoga_enquiry", false],
       ["private_online", "private_yoga_demo", true],
       ["private_online", "private_yoga_demo", false],
       ["online_group", "online_group_inline", true],
@@ -195,6 +198,17 @@ describe("analytics - privacy-safe lead categorization", () => {
       } else {
         expect(mockFbq).not.toHaveBeenCalled();
       }
+    });
+
+    it("omits unknown and mismatched funnels from GA4", () => {
+      window.localStorage.setItem("yj_cookie_consent_v2", JSON.stringify({ analytics: true, marketing: false }));
+      for (const value of ["family_yoga_enquiry", "free text", { name: "test" }]) {
+        trackGenerateLead("online_group", "online_group_quick_enquiry", "test", value);
+        const event = mockGtag.mock.calls.at(-1);
+        expect(event?.[1]).toBe("generate_lead");
+        expect(event?.[2]).not.toHaveProperty("funnel");
+      }
+      expect(mockFbq).not.toHaveBeenCalled();
     });
 
     it("verifies approved production hosts vs localhost/preview domains", async () => {

@@ -385,7 +385,7 @@ const SESSION_DETAILS = [
   { t: "Scheduling", d: "Arranged on WhatsApp around your time zone and preferred days." },
 ];
 
-/** Visible FAQ only. Deliberately NO FAQPage JSON-LD. */
+/** Rendered answers also supply the page FAQ structured data. */
 const PT_FAQS = [
   {
     q: "Can I start as a complete beginner?",
@@ -396,12 +396,20 @@ const PT_FAQS = [
     a: "Yes. You and your teacher meet on a video call for 60 minutes.",
   },
   {
+    q: "What should I ask a private yoga instructor during my demo?",
+    a: "Pick one movement you find hard to follow on video. Ask the teacher to watch you try it, explain one change and check your next attempt. Then decide whether the pace and explanations suit you before choosing a plan.",
+  },
+  {
+    q: "Can I take private online yoga classes if my work hours change?",
+    a: "Yes. For example, if you work shifts, send your city and two times that suit you this week. We’ll check teacher availability and confirm a time with you on WhatsApp. If a shift changes, ask us to check another slot before you change your plans.",
+  },
+  {
     q: "How do I schedule and pay?",
     a: "Tell us your preferred times on WhatsApp. We confirm availability and explain payment there.",
   },
   {
     q: "Can I practise with a friend?",
-    a: "Yes. See Partner Yoga for Two (/online-couples-yoga) for a shared session with separate movement options.",
+    a: "For two adults, choose a private class for two. You share the hour and the camera, and each of you can practise a different version of a movement.",
   },
   {
     q: "Will I have the same teacher every session?",
@@ -596,7 +604,7 @@ function PrivateYogaPage() {
       <PageHero
         eyebrow="60 minutes · Live online"
         title="Private Online Yoga Classes, One-to-One"
-        sub="Practise live for 60 minutes with a Yog Jivan teacher. Get real-time feedback and movement options matched to your level and goals."
+        sub="Meet your private yoga instructor on a live video call. Try a movement, ask a question and see how your teacher adapts the next step to your level."
         image768="/assets/hero/private-online-yoga-live-1to1-768.webp"
         image1400="/assets/hero/private-online-yoga-live-1to1-1440.webp"
         frame16x9

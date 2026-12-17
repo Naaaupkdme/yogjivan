@@ -2,19 +2,7 @@ import { useRef, useState } from "react";
 import { ChevronDown, Search, Check, X } from "lucide-react";
 import { cities, countries } from "@/lib/facts/group-schedule";
 
-const names = Object.keys(cities).sort();
-const aliases: Record<string, string> = {
-  "United States": "usa us america",
-  "United Kingdom": "uk britain england",
-  "United Arab Emirates": "uae",
-  Vietnam: "viet nam",
-};
-const normalized = (v: string) =>
-  v
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
+import { cityLocation, matchingCities } from "@/lib/group-city-search";
 
 export function GroupCityPicker({
   city,
@@ -26,15 +14,7 @@ export function GroupCityPicker({
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
-  const list = names.filter((c) => {
-    const nation = countries[cities[c]];
-    const tokens = normalized(
-      c + (c === "New York" ? " nyc " : " ") + nation + " " + (aliases[nation] || ""),
-    ).split(" ");
-    return normalized(q)
-      .split(/\s+/)
-      .every((word) => tokens.some((t) => t.startsWith(word)));
-  });
+  const list = matchingCities(q);
   const select = (value: string) => {
     onChange(value);
     dialog.current?.close();
@@ -70,7 +50,7 @@ export function GroupCityPicker({
         <div className="flex max-h-[84dvh] flex-col">
           <div className="flex items-center justify-between px-4 pt-2">
             <h3 id="city-title" className="font-display text-2xl">
-              City or country
+              Find your city
             </h3>
             <button
               type="button"
@@ -88,8 +68,8 @@ export function GroupCityPicker({
               type="search"
               className="min-h-12 w-full min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
               ref={search}
-              aria-label="Search by city or country"
-              placeholder="Try Toronto, UK or Australia"
+              aria-label="Search city, state, province or country"
+              placeholder="Try Ontario, Texas or Bengaluru"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -125,7 +105,7 @@ export function GroupCityPicker({
                 <span>
                   {c}
                   <span className="block text-sm text-muted-foreground">
-                    {countries[cities[c]]}
+                    {cityLocation(c)}
                   </span>
                 </span>
                 {c === city && <Check size={19} aria-hidden />}

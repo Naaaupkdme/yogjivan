@@ -152,6 +152,9 @@ const markets = [
       "Buffalo",
       "Minneapolis",
       "Chicago",
+      "Dallas",
+      "Houston",
+      "San Francisco",
       "Denver",
       "Los Angeles",
     ],
@@ -159,7 +162,8 @@ const markets = [
   ["United Kingdom", ["London", "Birmingham", "Manchester"]],
   ["Australia", ["Sydney", "Melbourne", "Brisbane", "Perth"]],
   ["United Arab Emirates, Qatar & Saudi Arabia", ["Dubai", "Abu Dhabi", "Doha", "Riyadh"]],
-  ["India & Vietnam", ["Delhi", "Bengaluru", "Mumbai", "Hanoi"]],
+  ["India", ["Delhi", "Bengaluru", "Mumbai", "Pune", "Hyderabad", "Chennai", "Kolkata"]],
+  ["Vietnam", ["Hanoi"]],
 ] as [string, string[]][];
 export function GroupSchedule() {
   const navigate = useNavigate();
@@ -293,7 +297,7 @@ export function GroupSchedule() {
               }}
             />
             <p className={muted}>
-              Search by city or country. Dates and times below are local to your selection.
+              Search by city, state, province or country. Check the date and time in your city.
             </p>
           </div>
           {!city && (
@@ -325,7 +329,7 @@ export function GroupSchedule() {
             {open.length ? "January 2027 starts · " : ""}
             {label} local time · {n} days a week
           </p>
-          <div className={"grid grid-cols-2 gap-3 " + (visible.length > 2 ? "lg:grid-cols-4" : "")}>
+          <div className={"grid gap-3 " + (visible.length === 1 ? "max-w-md" : visible.length > 2 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2")}>
             {visible.map((row) => (
               <button
                 key={row.id}
@@ -378,6 +382,12 @@ export function GroupSchedule() {
             >
               Suggest another time
             </button>
+          )}
+          {!primary.length && open.length > 0 && !showAll && (
+            <p className="my-2 text-sm leading-relaxed" role="status">
+              No class starts between 06:00 and 08:00 or 17:00 and 20:30 here.
+              See all times above or suggest a time below.
+            </p>
           )}
           {!choice && (
             <div className="my-3 rounded-xl bg-card p-4">
@@ -457,6 +467,13 @@ export function GroupSchedule() {
             )}
           </div>
         </div>
+        {chosenZone === "Asia/Kolkata" && open.length === 4 && (
+          <p className="mt-4 text-sm">
+            <a className="underline underline-offset-4" href="/blog/live-online-yoga-class-times-india">
+              Compare January class days and times in India
+            </a>
+          </p>
+        )}
         <p className={"mt-4 " + muted}>
           <strong className={accent}>Missed your morning class?</strong> Ask to join a suitable
           evening group in the same four-week block. We’ll confirm a place if one is free.
@@ -611,6 +628,14 @@ export function GroupSchedule() {
               A Friday evening in London is already Saturday morning in Sydney and Melbourne.
               Brisbane starts an hour earlier on the clock in January. Toronto, Montréal and
               New York share the same local time. Check your dates again when clocks change.
+            </p>
+            <p className="mt-2">
+              <a href="/blog/live-online-yoga-class-times-india" className="underline underline-offset-4">
+                India timetable in IST
+              </a>{" · "}
+              <a href="/blog/live-online-yoga-canadian-winter" className="underline underline-offset-4">
+                Compare Canadian evening classes
+              </a>
             </p>
             {markets.map(([region, places]) => (
               <details key={region} open={places.includes(city)}>

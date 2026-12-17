@@ -19,6 +19,7 @@ export const PARTNER_GUIDE: BlogPost = {
     { type: "h2", text: "Make room for two different versions" },
     { type: "p", text: "Place your mats side by side. Reach your arms out gently. If your hands touch, stagger the mats or take turns. For an online class, check the camera from both mats. A foot can disappear from the picture when one person steps forward." },
     { type: "p", text: "Pick a caller for the first movement. The caller asks “Ready?” and waits for an answer. Switch roles for the next one. No one needs to adjust the other person’s body." },
+    { type: "p", text: "If you want feedback on both mats, [see how a private class for two adults works](/online-couples-yoga). When one person is a child, [ask about a parent and child session](/online-family-yoga#parent-child) so the teacher can plan for their age." },
     { type: "h2", text: "1. Mountain pose with a mirror cue" },
     { type: "p", text: "Face each other at a comfortable distance. Stand with both feet on the floor and arms resting at your sides. The caller slowly turns their palms forward, then lets them rest again. Mirror the change when you are ready. Try leading once each. You can also do the arm movement sitting on a stable chair." },
     { type: "h2", text: "2. A seated side bend with a shared pause" },

@@ -49,6 +49,10 @@ describe("enquiry measurement", () => {
       "online_group",
     );
     expect(read("/online-yoga-classes#group-request")?.destination_type).toBe("form_anchor");
+    expect(read("/online-couples-yoga#book-session")?.form_id).toBe("shared_yoga_couples");
+    expect(read("/online-family-yoga#plan-session")?.form_id).toBe("shared_yoga_family");
+    expect(read("/online-family-yoga#family-plans")).toBeUndefined();
+    expect(read("https://example.org/online-couples-yoga#book-session")).toBeUndefined();
     expect(read("/private-online-yoga#private-plans")).toBeUndefined();
     expect(read("https://example.org/online-yoga-classes#schedule")).toBeUndefined();
   });
@@ -94,6 +98,16 @@ describe("enquiry measurement", () => {
       "enquiry_form_focus",
     ]);
     expect(gtag.mock.calls[3][2].service_category).toBe("private_online");
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/test@|phone=|#private|email=/);
+    gtag.mockClear();
+    for (const id of ["shared_yoga_couples", "shared_yoga_family", "shared_yoga_parent_child"]) {
+      trackFormStart(id);
+      trackFormStart(id);
+    }
+    trackFormStart("shared_yoga_test@example.org");
+    expect(gtag.mock.calls.map((call) => call[2].form_id)).toEqual([
+      "shared_yoga_couples", "shared_yoga_family", "shared_yoga_parent_child",
+    ]);
     expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/test@|phone=|#private|email=/);
   });
 });

@@ -42,12 +42,13 @@ describe("public booking guidance", () => {
         }
     expect(n).toBe(16);
   });
-  it("keeps the four Gulf links as requests instead of assigned seats", () => {
+  it("keeps the four Gulf links and Los Angeles as requests instead of assigned seats", () => {
     const urls =
       JSON.stringify(WORKDAY_POSTS[0].body).match(
         /\/online-yoga-classes\?city=[^)]*batch=custom#schedule/g,
       ) ?? [];
-    expect(urls.length).toBe(4);
+    expect(urls.map((u) => new URL(u, "https://www.yogjivan.com").searchParams.get("city")).sort())
+      .toEqual(["Abu Dhabi", "Doha", "Dubai", "Los Angeles", "Riyadh"]);
     for (const u of urls)
       expect(readSelection(new URL(u, "https://www.yogjivan.com").search, "UTC", slots).slot).toBe(
         "custom",

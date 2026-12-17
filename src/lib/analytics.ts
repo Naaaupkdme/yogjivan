@@ -352,6 +352,7 @@ export function trackPageView() {
 
 export type CtaEvent =
   | "book_trial_click"
+  | "shared_enquiry_click"
   | "whatsapp_click"
   | "zalo_click"
   | "phone_click"
@@ -408,6 +409,12 @@ const bookingForms = {
 export function bookingDestination(url: URL, origin: string) {
   if (url.origin !== origin) return;
   const path = url.pathname.replace(/\/+$/, "");
+  if (path === "/online-couples-yoga" && url.hash === "#book-session") {
+    return { form_id: "shared_yoga_couples", service_category: "private_online", destination_type: "form_anchor" };
+  }
+  if (path === "/online-family-yoga" && url.hash === "#plan-session") {
+    return { form_id: "shared_yoga_family", service_category: "private_online", destination_type: "form_anchor" };
+  }
   const category = path === "/private-online-yoga" && url.hash === "#private-enquiry"
     ? "private_online"
     : path === "/online-yoga-classes" && ["#schedule", "#group-request"].includes(url.hash)
@@ -422,7 +429,9 @@ export function bookingDestination(url: URL, origin: string) {
 }
 
 export function trackFormStart(formId: string) {
-  const service = Object.entries(bookingForms).find(([, id]) => id === formId)?.[0];
+  const service = ["shared_yoga_couples", "shared_yoga_family", "shared_yoga_parent_child"].includes(formId)
+    ? "private_online"
+    : Object.entries(bookingForms).find(([, id]) => id === formId)?.[0];
   // GA4 Enhanced Measurement owns form_start. Our event counts changes to
   // booking fields separately from the focus-only legacy forms.
   if (!readConsent().analytics || typeof w()?.gtag !== "function") return;
@@ -488,8 +497,12 @@ export function sanitizeLeadCategory(category?: string | null): LeadProductCateg
  */
 export function trackGenerateLead(serviceCategory: string, formId: string, eventId?: string, funnel?: unknown) {
   const safeCategory = sanitizeLeadCategory(serviceCategory);
+  // Only named lead flows. Never forward notes, participants or language to GA4.
   const flow =
-    safeCategory === "private_online" && (funnel === "private_yoga_demo" || funnel === "private_yoga_organic")
+    safeCategory === "private_online" &&
+    (funnel === "private_yoga_demo" || funnel === "private_yoga_organic" ||
+      funnel === "couples_yoga_enquiry" || funnel === "family_yoga_enquiry" ||
+      funnel === "parent_child_yoga_enquiry")
       ? funnel
       : safeCategory === "online_group" && funnel === "online_group_inline"
         ? funnel
