@@ -8,7 +8,7 @@
 - Allowlisted events: PageView, ViewContent, Contact, Lead. Custom data always `{}`; Lead carries only an event ID.
 - Like any Pixel, the browser still sends IP address, user agent, page URLs/referrer and Meta cookies.
   Personal contact fields and free-text messages are not added to events.
-- Conversions API: not enabled. No server token exists.
+- Meta Events Manager showed both browser and Conversions API events on 17 December 2026 for 19 November to 16 December. This repository implements the browser path. Verify the server integration owner and event-ID deduplication before adding any sender. Do not count browser and server totals as unique leads.
 
 ## Browser QA note (2026-11-19)
 - Header/menu links are plain `<a href>` links, so each click is a new page load. Each load gets its own Pixel script, `init` and PageView, which is expected.

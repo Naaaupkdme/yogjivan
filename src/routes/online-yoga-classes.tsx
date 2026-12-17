@@ -20,6 +20,10 @@ const FAQS = [
     a: TRIAL.summary + " Choose your city and select a class in local time. Request a place with your name and WhatsApp number. We’ll confirm availability and send the video link. Selecting a plan only changes the preview.",
   },
   {
+    q: "Can the teacher see me in a live online group yoga class?",
+    a: "Yes. Up to eight students practise together with cameras on. For example, if a standing balance is difficult, you can ask for a supported version while the rest of the group continues. Choose a private demo if you want the teacher’s full attention for the hour.",
+  },
+  {
     q: "How do small group yoga classes work for office workers?",
     a: "Pick an hour that fits your commute. In January 2027, Toronto and New York have 06:30 and 19:00 starts. London has 07:00 and 19:30 starts. Sydney and Melbourne have 06:30 and 18:00 starts. The timetable shows the date in your city.",
   },

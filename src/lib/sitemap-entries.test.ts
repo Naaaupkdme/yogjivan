@@ -69,6 +69,7 @@ const LIVE_54 = [
 // Baseline, two booking guides, Vietnamese About and two public Careers pages.
 const EXPECTED_PUBLIC_PATHS = [
   ...LIVE_54,
+  "/blog/live-online-yoga-class-times-india",
   "/blog/live-online-yoga-canadian-winter",
   "/blog/online-yoga-before-or-after-work",
   "/blog/virtual-chair-yoga-for-remote-teams",
@@ -83,7 +84,7 @@ describe("automatic sitemap", () => {
   it("matches the baseline plus workday and booking guides, Vietnamese About and Careers", () => {
     const paths = buildSitemapEntries(generateIndex(join(__dirname, "../routes")), BLOG_POSTS).map((e) => e.path);
     expect([...paths].sort()).toEqual([...EXPECTED_PUBLIC_PATHS].sort());
-    expect(paths.length).toBe(65);
+    expect(paths.length).toBe(66);
     expect(paths[0]).toBe("/");
   });
   it("excludes noindex, redirect and /go routes", () => {

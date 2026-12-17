@@ -363,6 +363,8 @@ export const GROWTH_POSTS: BlogPost[] = [
       { type: "h2", text: "My feet disappear when I sit down. What should I move?" },
       { type: "p", text: "Leave your phone where it is for a moment. If the near end of your mat is cut off, tilt the camera down slightly. If that cuts off your head when you stand, move the phone farther back and test both positions again. Try a corner before you buy a wider lens." },
       { type: "p", text: "Practising alone? Use the preview to check both positions before your [first live class](/blog/first-live-online-yoga-class). For two people, check the [two-mat camera layout](/blog/online-yoga-for-two-camera-setup) before the call." },
+      { type: "p", text: "Sharing one screen? [Two adults](/online-couples-yoga) can stand on separate mats. For [family yoga at home](/online-family-yoga), check that everyone fits in the frame before you choose a class." },
+      { type: "p", text: "Ready to practise? [See live group times in your city](/online-yoga-classes#schedule). If your working hours change each week, [ask about a one-to-one demo](/private-online-yoga#private-enquiry)." },
       { type: "h2", text: "Find the right camera angle" },
       {
         type: "p",

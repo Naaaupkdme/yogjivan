@@ -13,7 +13,7 @@ import { usePricingPhase } from "@/lib/pricing/phase";
 import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 import { Users, Video, Clock, Globe2, ShieldCheck, Heart, Sparkles, CheckCircle2 } from "lucide-react";
 
-const TITLE = "Online Family & Kids Yoga at Home, Private | Yog Jivan";
+const TITLE = "Online Family Yoga Classes at Home | Yog Jivan";
 const DESCRIPTION =
   "Private live family yoga online for 3 or 4 household members, plus a parent–child kids yoga format with an adult joining. Movement options for every age.";
 const CANONICAL = "https://www.yogjivan.com/online-family-yoga";
@@ -25,7 +25,7 @@ const FAQS = [
   },
   {
     q: "Can three or four family members join?",
-    a: "Yes. Choose the group size in the enquiry and we’ll confirm availability.",
+    a: "Yes. Count everyone taking part, including adults. Two parents and one child would choose three participants. An adult and one child can choose the parent–child format. We check age suitability before confirming.",
   },
   {
     q: "Can I practise with my child?",
@@ -33,7 +33,7 @@ const FAQS = [
   },
   {
     q: "Do we need yoga experience?",
-    a: "Tell us your experience and we’ll match the activities to your group.",
+    a: "No. For example, one person can join a movement from a chair while another stands. Tell the teacher who is joining and whether anyone would like a seated version before you start.",
   },
   {
     q: "What ages can join family yoga?",
@@ -45,7 +45,7 @@ const FAQS = [
   },
   {
     q: "Can all participants share one camera and device?",
-    a: "Yes. Sharing a single room and camera is our recommended setup. Positioning your device 2.5 to 3.5 metres back in landscape orientation allows all mats to be framed clearly.",
+    a: "Yes. Use one camera in landscape mode. Ask everyone to stand on their mat, then sit down. Can the teacher see both people at the edges of the picture in each position? If someone is cut off, try a corner of the room and check again.",
   },
 ];
 
@@ -128,17 +128,13 @@ function FamilyYogaPage() {
       {/* 1 — FIRST SCREEN: HERO */}
       <PageHero
         eyebrow="Household & Family Yoga · Live Online"
-        title="Private Online Family Yoga for 3 or 4"
+        title="Online Family Yoga Classes at Home"
         sub="Live private online yoga for a household of three or four. One teacher guides your family together on a shared camera, adapting movement options for each person. An adult can ask separately about the parent–child format."
         image768="/assets/hero/family-online-yoga-live-household-768.webp"
         image1400="/assets/hero/family-online-yoga-live-household-1440.webp"
         frame16x9
         imageAlt="Illustrative image: two adults and a child seated on yoga mats at home, reaching their arms overhead while following a teacher on a laptop"
       >
-        <HeroOfferStrip variant="family" />
-        <p className="mt-3 text-xs font-semibold text-foreground/90">
-          Every session is led by an experienced, certified Yog Jivan yoga teacher.
-        </p>
         <div className="mt-5 flex flex-wrap items-center gap-4">
           <a
             href="#plan-session"
@@ -188,6 +184,10 @@ function FamilyYogaPage() {
             See parent–child option &rarr;
           </a>
         </div>
+        <div className="mt-5"><HeroOfferStrip variant="family" /></div>
+        <p className="mt-3 text-xs font-semibold text-foreground/90">
+          Every session is led by an experienced, certified Yog Jivan yoga teacher.
+        </p>
       </PageHero>
 
       {/* 2 — SECOND SWIPE: ONE FAMILY SESSION, WITH OPTIONS FOR EACH PERSON */}
@@ -678,6 +678,10 @@ function FamilyYogaPage() {
                   </AccordionItem>
                 ))}
               </Accordion>
+              <Link to="/blog/$slug" params={{ slug: "choose-family-yoga-booking" }}
+                className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                Compare family and parent–child bookings
+              </Link>
             </div>
           </div>
         </div>

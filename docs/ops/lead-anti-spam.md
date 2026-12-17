@@ -12,7 +12,7 @@ All final enquiries (`status='submitted'`) from the website and the MCP assistan
 | Per IP fingerprint | 20 accepted / 24 h | → HTTP 429 + 24-h temporary block |
 | Per session | 3 accepted / 15 min | → HTTP 429 (no block) |
 | Identical retry (idempotency key, or session + payload hash) | 24 h | returns original result, no new lead/alert |
-| Same normalized phone or email | 24 h | "already received", no new lead/alert |
+| Same normalized phone or email and same service | 24 h | "already received", no new lead/alert |
 | Honeypot filled | — | fake success to the bot, no lead, logged `honeypot` |
 
 Public errors never say which rule matched. Conversion events (GA4/Meta) fire only on `accepted`.

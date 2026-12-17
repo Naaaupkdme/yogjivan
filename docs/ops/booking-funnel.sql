@@ -5,7 +5,8 @@ WITH bounds AS (
   SELECT date_trunc('day', now() AT TIME ZONE 'Asia/Ho_Chi_Minh')
     AT TIME ZONE 'Asia/Ho_Chi_Minh' AS until_at
 ), routes(funnel) AS (
-  VALUES ('online_group_inline'), ('private_yoga_demo'), ('private_yoga_organic')
+  VALUES ('online_group_inline'), ('private_yoga_demo'), ('private_yoga_organic'),
+         ('couples_yoga_enquiry'), ('family_yoga_enquiry'), ('parent_child_yoga_enquiry')
 ), cohort AS (
   SELECT l.id, l.created_at, r.funnel,
          coalesce(nullif(l.meta->>'lead_event_id', ''), l.id::text) AS event_key

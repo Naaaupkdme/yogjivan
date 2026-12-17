@@ -477,7 +477,8 @@ function RootComponent() {
         const destination = bookingDestination(destinationUrl, window.location.origin);
         if (destination) {
           if (deduped("booking:" + destinationUrl.href)) return;
-          trackCta("book_trial_click", where, destination);
+          const action = destination.form_id.startsWith("shared_yoga_") ? "shared_enquiry_click" : "book_trial_click";
+          trackCta(action, where, destination);
           return;
         }
       }

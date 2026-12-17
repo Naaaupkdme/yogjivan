@@ -50,6 +50,7 @@ export const WORKDAY_POSTS: BlogPost[] = [
         ],
       },
       { type: "p", text: "Each class lasts 60 minutes. Select a start time to check your local weekdays. The team confirms seats on WhatsApp. If a 05:30 start in Chicago or Brisbane is too early, check the evening time against your commute. A 17:00 class only works if you can already be on the mat by then." },
+      { type: "p", text: "In India, compare the [January timetable in IST](/blog/live-online-yoga-class-times-india). In Texas, check [Dallas](/online-yoga-classes?city=Dallas&batch=A#schedule) or [Houston](/online-yoga-classes?city=Houston&batch=A#schedule) for a 6 pm start. On the US West Coast, that class starts at 4 pm. If you work until five, [suggest a later time in California](/online-yoga-classes?city=Los%20Angeles&batch=custom#schedule)." },
       { type: "h2", text: "What if the timetable misses my working hours?" },
       { type: "p", text: "If you work 09:00–18:00 in the Gulf, the January groups may fall during your shift or too late at night. Send a local time and the days that work for you in [Dubai](/online-yoga-classes?city=Dubai&batch=custom#schedule), [Abu Dhabi](/online-yoga-classes?city=Abu%20Dhabi&batch=custom#schedule), [Doha](/online-yoga-classes?city=Doha&batch=custom#schedule) or [Riyadh](/online-yoga-classes?city=Riyadh&batch=custom#schedule). This records a preference. We’ll need to confirm a class separately." },
       { type: "h2", text: "Can an evening class survive a late meeting?" },
