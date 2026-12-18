@@ -23,7 +23,7 @@ import { LanguageSuggestionBanner } from "@/components/site/LanguageSuggestionBa
 import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { CareersStickyCTA } from "@/components/careers/CareersStickyCTA";
-import { bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
+import { bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, CONSENT_DEFAULTS, QA_SOURCE, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
 import { captureAttribution, onConsentAttributionSync } from "@/lib/attribution";
 import { pageViewKey } from "@/lib/group-navigation";
 import { LanguageProvider } from "@/lib/language";
@@ -46,7 +46,22 @@ const ORG_ID = "https://www.yogjivan.com/#organization";
 // direct-code implementations via src/lib/analytics.ts and MUST NOT also be
 // configured inside GTM unless a deliberate future migration/dedup plan is approved.
 const GTM_ID = "GTM-WPKJ5BWP";
-const GTM_HEAD_SCRIPT = `(function(w,d,s,l,i){if(!${JSON.stringify([...PUBLIC_ANALYTICS_HOSTS])}.includes(w.location.hostname))return;w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`;
+// Establish consent before the container can process its first event.
+// bootGoogle also covers routes where this bootstrap is deliberately absent.
+const GTM_HEAD_SCRIPT = `(function(w,d){
+  if(new URLSearchParams(w.location.search).get("utm_source")===${JSON.stringify(QA_SOURCE)})return;
+  if(!${JSON.stringify([...PUBLIC_ANALYTICS_HOSTS])}.includes(w.location.hostname))return;
+  w.dataLayer=w.dataLayer||[];
+  if(!w.yjConsentDefaults){
+    (function(){w.dataLayer.push(arguments)})("consent","default",${JSON.stringify(CONSENT_DEFAULTS)});
+    w.yjConsentDefaults=true;
+  }
+  w.dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});
+  var j=d.createElement("script");
+  j.async=true;
+  j.src="https://www.googletagmanager.com/gtm.js?id=${GTM_ID}";
+  d.head.appendChild(j);
+})(window,document);`;
 
 
 function NotFoundComponent() {
@@ -322,20 +337,6 @@ function RootComponent() {
       if (key === lastKey) return; // ignore hash-only / repeat resolutions
       lastKey = key;
       trackPageView();
-      // Meta ViewContent on key service pages (consent-gated inside metaEvent).
-      // Sensitive health-condition routes are excluded to comply with health data policy.
-      const path = window.location.pathname.replace(/\/+$/, "") || "/";
-      const VIEW_CONTENT_MAP: Record<string, { content_name: string; content_category: string }> = {
-        "/": { content_name: "Home — Yog Jivan Sanctuary", content_category: "Home" },
-        "/online-yoga-classes": { content_name: "Online Yoga Classes", content_category: "Online Classes" },
-        "/private-online-yoga": { content_name: "Private Online Yoga", content_category: "Private Sessions" },
-        "/contact": { content_name: "Contact Yog Jivan", content_category: "Contact" },
-        "/book-online-yoga": { content_name: "Book Online Yoga (paid landing)", content_category: "Online Classes" },
-      };
-      const match = VIEW_CONTENT_MAP[path];
-      if (match) {
-        metaEvent("ViewContent");
-      }
     };
     // Initial load (gtag config runs with send_page_view:false).
     sendPageView();

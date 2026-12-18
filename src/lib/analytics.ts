@@ -20,6 +20,17 @@ import { pruneStoredAttribution } from "@/lib/consent-attribution";
 export const GA_MEASUREMENT_ID = "G-LFV05NVEJZ";
 export const META_PIXEL_ID = "1752860699056785";
 
+// Use only in a fresh, dedicated QA tab. This never changes a CRM record,
+// consent choice, submission outcome or server-side validation.
+export const QA_SOURCE = "yogjivan_qa";
+const qaWindows = new WeakSet<Window>();
+function isQaVisit(win: Window): boolean {
+  if (qaWindows.has(win)) return true;
+  if (new URLSearchParams(win.location?.search).get("utm_source") !== QA_SOURCE) return false;
+  qaWindows.add(win);
+  return true;
+}
+
 const STORAGE_KEY = "yj_cookie_consent_v2";
 const LEGACY_KEY = "yj_cookie_consent";
 export const CONSENT_EVENT = "yj:consent-changed";
@@ -32,6 +43,7 @@ export const DENIED: Consent = { analytics: false, marketing: false };
 
 type Gtag = (...args: unknown[]) => void;
 type W = Window & {
+  yjConsentDefaults?: boolean;
   dataLayer?: unknown[];
   gtag?: Gtag;
   fbq?: ((...args: unknown[]) => void) & { callMethod?: unknown; queue?: unknown[] };
@@ -126,27 +138,32 @@ function ensureGtag(): Gtag {
   return win.gtag!;
 }
 
+export const CONSENT_DEFAULTS = {
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+  analytics_storage: "denied",
+  functionality_storage: "granted",
+  security_storage: "granted",
+  wait_for_update: 500,
+} as const;
+
 let googleBooted = false;
 
 /** Sets denied defaults, then loads gtag.js in restricted consent mode. */
 export function bootGoogle() {
   const win = w();
-  if (!win || googleBooted || !isPublicAnalyticsHost(win.location?.hostname)) return;
+  if (!win || isQaVisit(win) || googleBooted || !isPublicAnalyticsHost(win.location?.hostname)) return;
   googleBooted = true;
 
   const gtag = ensureGtag();
   const stored = readConsent();
 
   // 1. Defaults — must be pushed BEFORE any config/event command.
-  gtag("consent", "default", {
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-    analytics_storage: "denied",
-    functionality_storage: "granted",
-    security_storage: "granted",
-    wait_for_update: 500,
-  });
+  if (!win.yjConsentDefaults) {
+    gtag("consent", "default", { ...CONSENT_DEFAULTS });
+    win.yjConsentDefaults = true;
+  }
   gtag("set", "ads_data_redaction", true);
   gtag("set", "url_passthrough", true);
 
@@ -167,7 +184,8 @@ export function bootGoogle() {
 }
 
 function pushConsentUpdate(c: Consent) {
-  if (!isPublicAnalyticsHost(w()?.location?.hostname ?? "")) return;
+  const win = w();
+  if (!win || isQaVisit(win) || !isPublicAnalyticsHost(win.location?.hostname ?? "")) return;
   const gtag = ensureGtag();
   gtag("consent", "update", {
     analytics_storage: c.analytics ? "granted" : "denied",
@@ -202,7 +220,7 @@ export function resetMetaPageViewTracking() {
 
 function bootMeta() {
   const win = w();
-  if (!win || metaBooted) return;
+  if (!win || isQaVisit(win) || metaBooted) return;
   const host = win.location?.hostname || "";
   if (!isMetaAllowedHost(host)) {
     // Suppress real Meta network injection on non-approved hosts (localhost, preview domains).
@@ -237,14 +255,18 @@ function bootMeta() {
   win.fbq!("init", META_PIXEL_ID);
 }
 
+const CONTENT_ROUTES = new Set([
+  "/", "/online-yoga-classes", "/private-online-yoga", "/contact", "/book-online-yoga",
+]);
+
 export function emitMetaPageView(pathOverride?: string) {
   const win = w();
-  if (!win) return;
+  if (!win || isQaVisit(win)) return;
   const host = win.location?.hostname || "";
   if (!isMetaAllowedHost(host)) return;
   if (!readConsent().marketing) return;
   const path = pathOverride ?? pagePath();
-  if (isSensitiveHealthPath(path)) return;
+  if (isSensitiveHealthPath(path) || isSensitiveHealthPath(pagePath())) return;
   if (!metaBooted) {
     bootMeta();
   }
@@ -252,6 +274,9 @@ export function emitMetaPageView(pathOverride?: string) {
   if (lastMetaPageViewPath === path) return;
   win.fbq("track", "PageView");
   lastMetaPageViewPath = path;
+  // One path for an initial grant and an already-consented route change.
+  const route = win.location.pathname.replace(/\/+$/, "") || "/";
+  if (CONTENT_ROUTES.has(route)) metaEvent("ViewContent");
 }
 
 /** Applies a consent decision to both platforms. */
@@ -298,7 +323,7 @@ export function pagePath(): string {
 /** GA4 event. Safe while consent is denied (cookieless / modelled). */
 export function gaEvent(name: string, params: Record<string, string | number | boolean> = {}) {
   const win = w();
-  if (!win || !isPublicAnalyticsHost(win.location?.hostname) || typeof win.gtag !== "function") return;
+  if (!win || isQaVisit(win) || !isPublicAnalyticsHost(win.location?.hostname) || typeof win.gtag !== "function") return;
   const pathname = win.location.pathname;
   if (/^\/admin(?:\/|$)/i.test(pathname)) return;
   if (/^\/careers(?:\/|$)/i.test(pathname) && !readConsent().analytics) return;
@@ -336,7 +361,7 @@ export function metaEvent(
   eventId?: string,
 ) {
   const win = w();
-  if (!win) return;
+  if (!win || isQaVisit(win)) return;
   if (!(META_EVENTS as readonly string[]).includes(name)) return;
   const host = win.location?.hostname || "";
   if (!isMetaAllowedHost(host)) return;
@@ -503,6 +528,8 @@ export function sanitizeLeadCategory(category?: string | null): LeadProductCateg
   return "general";
 }
 
+const leadEvents = new WeakMap<Window, Set<string>>();
+
 /**
  * Only ever call after a confirmed successful lead insert (result.outcome === 'accepted') + success state.
  * Emits ONLY an allowlisted LeadProductCategory to analytics.
@@ -522,13 +549,28 @@ export function trackGenerateLead(serviceCategory: string, formId: string, event
           (funnel === "online_group_inline" || funnel === "online_yoga_paid_landing")
         ? funnel
         : undefined;
-  gaEvent("generate_lead", {
-    ...(flow ? { funnel: flow } : {}),
-    form_id: formId,
-    service_category: safeCategory,
-    ...(eventId ? { lead_event_id: eventId } : {}),
-  });
-  metaEvent("Lead", undefined, eventId);
+  const win = w();
+  if (!win || isQaVisit(win) || !isPublicAnalyticsHost(win.location?.hostname)) return;
+  if (eventId) {
+    const ids = leadEvents.get(win) ?? new Set<string>();
+    if (ids.has(eventId)) return;
+    ids.add(eventId);
+    if (ids.size > 128) ids.delete(ids.values().next().value!);
+    leadEvents.set(win, ids);
+  }
+  // A provider error must not turn an accepted enquiry into a failed form,
+  // or suppress the other independently consented platform.
+  try {
+    gaEvent("generate_lead", {
+      ...(flow ? { funnel: flow } : {}),
+      form_id: formId,
+      service_category: safeCategory,
+      ...(eventId ? { lead_event_id: eventId } : {}),
+    });
+  } catch { /* Tracking cannot undo a successful submission. */ }
+  try {
+    metaEvent("Lead", undefined, eventId);
+  } catch { /* Do not prompt the visitor to submit the same enquiry again. */ }
 }
 
 
