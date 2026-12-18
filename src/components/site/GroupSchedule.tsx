@@ -256,8 +256,7 @@ export function GroupSchedule() {
             Pick your plan
           </h2>
           <p className={"mb-4 " + muted}>
-            Practise two or four days a week. Gold and Platinum savings are based on the same number
-            of Silver classes.
+            Start with 2 or 4 classes a week. Prices are per person for the full plan.
           </p>
           <GroupPlans selected={plan} onSelect={(plan) => select({ plan })} />
           <div id="plan-summary" className="yj-tier-panel mt-4 p-4 sm:p-5">
@@ -267,9 +266,9 @@ export function GroupSchedule() {
               </h3>
               <p className="my-2">{benefits[plan.id]}</p>
               <p className={"yj-tier-muted " + muted}>
-                {cost(plan)} {plan.classes <= 16 ? "every 4 weeks" : "total"} per person · US$
+                {plan.classes / plan.weeks} classes a week · {cost(plan)} total per person · US$
                 {(plan.priceUSD / plan.classes).toFixed(2)} per class
-                {plan.months ? " · 24 teaching weeks" : ""}
+                {plan.months ? ` · ${plan.weeks} teaching weeks` : ""}
               </p>
             </div>
             <p className={"yj-tier-muted " + muted}>
@@ -327,7 +326,7 @@ export function GroupSchedule() {
           )}
           <p className="my-4 font-medium" role="status">
             {open.length ? "January 2027 starts · " : ""}
-            {label} local time · {n} days a week
+            {label} local time · {n} classes a week
           </p>
           <div className={"grid gap-3 " + (visible.length === 1 ? "max-w-md" : visible.length > 2 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2")}>
             {visible.map((row) => (
@@ -480,11 +479,11 @@ export function GroupSchedule() {
         </p>
         <div id="curriculum" className="mt-10 scroll-mt-24">
           <p className="yj-plan-label mb-2">
-            {plan.label} · {n} days a week
+            {plan.label} · {n} classes a week
           </p>
           <h2 className={h}>What will we practise in {plan.classes} classes?</h2>
           <p className={muted}>
-            {n} classes a week · {plan.weeks} teaching weeks.{" "}
+            {plan.classes} classes over {plan.weeks} teaching weeks.{" "}
             {choice
               ? "Dates in " + label + " for the first four weeks."
               : "Sample sequence for a new group."}{" "}
