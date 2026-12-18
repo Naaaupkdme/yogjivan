@@ -429,16 +429,18 @@ export function bookingDestination(url: URL, origin: string) {
 }
 
 export function trackFormStart(formId: string) {
-  const service = ["shared_yoga_couples", "shared_yoga_family", "shared_yoga_parent_child"].includes(formId)
-    ? "private_online"
-    : Object.entries(bookingForms).find(([, id]) => id === formId)?.[0];
+  const service = formId === "book_online_yoga"
+    ? "online_group"
+    : ["shared_yoga_couples", "shared_yoga_family", "shared_yoga_parent_child"].includes(formId)
+      ? "private_online"
+      : Object.entries(bookingForms).find(([, id]) => id === formId)?.[0];
   // GA4 Enhanced Measurement owns form_start. Our event counts changes to
   // booking fields separately from the focus-only legacy forms.
   if (!readConsent().analytics || typeof w()?.gtag !== "function") return;
   if (formStarted.has(formId)) return;
   if (service) {
     gaEvent("booking_form_start", { form_id: formId, service_category: service });
-  } else if (formId === "smart_consultation" || formId === "book_online_yoga") {
+  } else if (formId === "smart_consultation") {
     gaEvent("enquiry_form_focus", { form_id: formId });
   } else {
     return;
@@ -504,7 +506,8 @@ export function trackGenerateLead(serviceCategory: string, formId: string, event
       funnel === "couples_yoga_enquiry" || funnel === "family_yoga_enquiry" ||
       funnel === "parent_child_yoga_enquiry")
       ? funnel
-      : safeCategory === "online_group" && funnel === "online_group_inline"
+      : safeCategory === "online_group" &&
+          (funnel === "online_group_inline" || funnel === "online_yoga_paid_landing")
         ? funnel
         : undefined;
   gaEvent("generate_lead", {

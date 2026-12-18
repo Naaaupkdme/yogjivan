@@ -185,6 +185,8 @@ describe("analytics - privacy-safe lead categorization", () => {
       ["private_online", "private_yoga_demo", false],
       ["online_group", "online_group_inline", true],
       ["online_group", "online_group_inline", false],
+      ["online_group", "online_yoga_paid_landing", true],
+      ["online_group", "online_yoga_paid_landing", false],
     ] as const)("tracks %s / %s with marketing consent %s", (category, funnel, marketing) => {
       window.localStorage.setItem("yj_cookie_consent_v2", JSON.stringify({ analytics: true, marketing }));
       const id = "test-" + funnel;

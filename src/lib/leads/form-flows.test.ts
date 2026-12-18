@@ -99,6 +99,7 @@ describe("Form flows — production submission coordinator, outcome gating, mute
       const gaPayload = gaCall[2];
       expect(gaPayload.service_category).toBe("online_group");
       expect(gaPayload.form_id).toBe("book_online_yoga");
+      expect(gaPayload.funnel).toBe("online_yoga_paid_landing");
       expect(gaPayload.lead_event_id).toBe(leadEventId);
 
       // Verify ZERO health goal or PII in GA payload

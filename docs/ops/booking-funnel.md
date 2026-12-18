@@ -12,7 +12,7 @@ The report is for the operator. No public dashboard, scheduled job, schema chang
 | Attended | CRM event history | After a real trial, use Trial Attended. A later status cannot erase this milestone. |
 | Converted | CRM event history | Mark Converted after payment is confirmed. This is an operator signal, not payment processor evidence. A direct package can convert without a trial. Reconcile with the payment register. |
 
-Group uses online_group_quick_enquiry + online_group. Private uses private_yoga_enquiry + private_online. Accepted requests distinguish online_group_inline, private_yoga_demo and private_yoga_organic. Never sum browser and database leads. Advertising permissions, blockers, different devices and later follow-ups make a raw ratio between browser counts and server counts unreliable.
+Group uses online_group_quick_enquiry + online_group. The separate /book-online-yoga landing form uses book_online_yoga + online_group. Its first field edit with analytics consent now triggers booking_form_start. Earlier enquiry_form_focus events measured focus only and are not comparable. Accepted landing submissions use online_yoga_paid_landing and the database source website_paid_online_yoga. This identifies a form. Verify the acquisition channel before reporting ad conversions. Private uses private_yoga_enquiry + private_online. Accepted requests distinguish online_group_inline, private_yoga_demo and private_yoga_organic. Never sum browser and database leads. Advertising permissions, blockers, different devices and later follow-ups make a raw ratio between browser counts and server counts unreliable.
 
 ## Read-only review
 

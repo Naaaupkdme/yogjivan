@@ -11,9 +11,9 @@ import {
 import { masterImages, socialImageMeta } from "@/lib/images";
 import { GroupSchedule } from "@/components/site/GroupSchedule";
 const CANONICAL = "https://www.yogjivan.com/online-yoga-classes";
-const ONLINE_TITLE = "Live Online Yoga Classes Before or After Work | Yog Jivan";
+const ONLINE_TITLE = "Live Online Group Yoga Classes | Free Trial | Yog Jivan";
 const ONLINE_DESC =
-  "Try a free 60-minute live online yoga class before or after work. Find local times for small groups of up to eight. Get 8 classes for US$19 or 16 for US$29.";
+  `Try a free 60-minute online group yoga class before or after work. Up to 8 people. See local times and plans from US$${ONLINE_PLANS[0].priceUSD} for ${ONLINE_PLANS[0].classes} classes in ${ONLINE_PLANS[0].weeks} weeks.`;
 const FAQS = [
   {
     q: "How can I try live online yoga classes before joining?",
@@ -173,12 +173,12 @@ function OnlineYogaClassesPage() {
               Up to 8 people
             </li>
             <li>
-              From <strong>US${ONLINE_PLANS[0].priceUSD}</strong> / {ONLINE_PLANS[0].weeks} weeks
+              {ONLINE_PLANS[0].classes} classes in {ONLINE_PLANS[0].weeks} weeks for <strong>US${ONLINE_PLANS[0].priceUSD}</strong>
             </li>
           </ul>
           <div className="yj-actions">
             <a className="btn-gold" href="#schedule" data-cta-location="online_group_hero_enquiry">
-              Free trial times <ArrowRight size={17} />
+              See free trial times <ArrowRight size={17} />
             </a>
             <a href="#pricing">
               Compare plans <ChevronDown size={16} />
