@@ -49,9 +49,9 @@ import liveGuidanceFloor from "@/assets/paid/live-guidance-floor.webp.asset.json
    4) STUDENT PROOF (NOT RENDERED) — only once written permission exists.
 --------------------------------------------------------------------------- */
 
-const PT_TITLE = "Private Online Yoga Classes, 1-to-1 | Yog Jivan";
+const PT_TITLE = "Private Online Yoga Classes | Free 1-to-1 Demo | Yog Jivan";
 const PT_DESC =
-  "Explore private online yoga classes with a teacher who adapts each pose to your level. Request a free 60-minute one-to-one demo with Yog Jivan.";
+  "Request a free 60-minute private online yoga demo. Meet your teacher one-to-one, discuss your goals and try poses adapted to your level. Compare packages.";
 const PT_URL = "https://www.yogjivan.com/private-online-yoga";
 
 /** AEO/GEO direct-answer capsule. Fact-first and chunkable. */

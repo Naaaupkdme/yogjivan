@@ -661,6 +661,20 @@ describe("Rendered forms — actual component validation, submission wiring, out
       expect(mockGtag).not.toHaveBeenCalled();
     });
 
+    it("counts an edit once without treating focus as a booking start", () => {
+      render(<BookOnlineYogaForm />);
+      const name = screen.getByPlaceholderText("Your full name");
+      fireEvent.focus(name);
+      expect(mockGtag).not.toHaveBeenCalled();
+      fireEvent.change(name, { target: { value: "Test Reader" } });
+      fireEvent.change(name, { target: { value: "Test Reader Two" } });
+      expect(mockGtag).toHaveBeenCalledTimes(1);
+      expect(mockGtag).toHaveBeenCalledWith("event", "booking_form_start",
+        expect.objectContaining({ form_id: "book_online_yoga", service_category: "online_group" }));
+      expect(JSON.stringify(mockGtag.mock.calls)).not.toContain("Test Reader");
+      expect(submitLead).not.toHaveBeenCalled();
+    });
+
     it("accepted response: maps health goal without leaking goal text to analytics", async () => {
       (submitLead as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         outcome: "accepted",
@@ -694,6 +708,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
         "generate_lead",
         expect.objectContaining({
           form_id: "book_online_yoga",
+          funnel: "online_yoga_paid_landing",
           service_category: "online_group",
           lead_event_id: eventId,
         }),

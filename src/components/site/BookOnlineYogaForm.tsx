@@ -194,7 +194,13 @@ export function BookOnlineYogaForm() {
   return (
     <form
       onSubmit={onSubmit}
-      onFocusCapture={() => trackFormStart(FORM_ID)}
+      onChangeCapture={(event) => {
+        const field = event.target;
+        if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement) &&
+            ["name", "whatsapp", "email", "goal", "time"].includes(field.name)) {
+          trackFormStart(FORM_ID);
+        }
+      }}
       data-cta-location="book_online_yoga_form"
       className="glass-luxe rounded-[1.5rem] p-6 sm:p-8"
       noValidate

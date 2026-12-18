@@ -5,15 +5,19 @@ WITH bounds AS (
   SELECT date_trunc('day', now() AT TIME ZONE 'Asia/Ho_Chi_Minh')
     AT TIME ZONE 'Asia/Ho_Chi_Minh' AS until_at
 ), routes(funnel) AS (
+  -- The landing page identifies the form, not proof of paid acquisition.
   VALUES ('online_group_inline'), ('private_yoga_demo'), ('private_yoga_organic'),
-         ('couples_yoga_enquiry'), ('family_yoga_enquiry'), ('parent_child_yoga_enquiry')
+         ('couples_yoga_enquiry'), ('family_yoga_enquiry'), ('parent_child_yoga_enquiry'),
+         ('online_yoga_paid_landing')
 ), cohort AS (
   SELECT l.id, l.created_at, r.funnel,
          coalesce(nullif(l.meta->>'lead_event_id', ''), l.id::text) AS event_key
   FROM public.leads l
   JOIN routes r ON r.funnel = l.meta->>'funnel'
   CROSS JOIN bounds b
-  WHERE l.source = 'website' AND l.status = 'submitted'
+  WHERE l.source = CASE WHEN r.funnel = 'online_yoga_paid_landing'
+                        THEN 'website_paid_online_yoga' ELSE 'website' END
+    AND l.status = 'submitted'
     AND l.created_at >= b.until_at - interval '672 hours' AND l.created_at < b.until_at
     AND lower(trim(coalesce(l.meta->>'is_test','false'))) NOT IN ('true','1','yes')
     -- Confirmed synthetic production checks from the December owner, PR 23, PR 25 and PR 29 checks.

@@ -95,8 +95,9 @@ describe("enquiry measurement", () => {
       "generate_lead",
       "booking_form_start",
       "enquiry_form_focus",
-      "enquiry_form_focus",
+      "booking_form_start",
     ]);
+    expect(gtag.mock.calls[5][2].service_category).toBe("online_group");
     expect(gtag.mock.calls[3][2].service_category).toBe("private_online");
     expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/test@|phone=|#private|email=/);
     gtag.mockClear();
