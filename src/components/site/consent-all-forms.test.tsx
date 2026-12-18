@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MotionGlobalConfig } from "framer-motion";
-import { writeConsent } from "@/lib/analytics";
+import { GA_MEASUREMENT_ID, writeConsent } from "@/lib/analytics";
 import { submitLead } from "@/lib/leads";
 import { PrivateYogaEnquiryForm } from "./PrivateYogaEnquiryForm";
 import { BookOnlineYogaForm } from "./BookOnlineYogaForm";
@@ -96,6 +96,12 @@ describe("All 6 forms consent enforcement, withdrawal, storage-blocked submit, a
     window.localStorage.clear();
     window.sessionStorage.clear();
     window.history.replaceState({}, "", CAMPAIGN_URL);
+    // Represent the already loaded mock tag without fetching a real script.
+    const stub = document.createElement("script");
+    stub.type = "application/json";
+    stub.id = "ga-test-stub";
+    stub.src = "/gtag/js?id=" + GA_MEASUREMENT_ID;
+    document.head.appendChild(stub);
     mockGtag = vi.fn();
     mockFbq = vi.fn();
     (window as any).gtag = mockGtag;
@@ -104,6 +110,7 @@ describe("All 6 forms consent enforcement, withdrawal, storage-blocked submit, a
   });
 
   afterEach(() => {
+    document.getElementById("ga-test-stub")?.remove();
     cleanup();
     window.localStorage.clear();
     window.sessionStorage.clear();

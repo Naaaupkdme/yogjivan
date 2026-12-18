@@ -119,6 +119,23 @@ describe("analytics - privacy-safe lead categorization", () => {
       );
     });
 
+    it("counts a receipt once while keeping the other service separate", () => {
+      trackGenerateLead("online group", "group", "first", "online_group_inline");
+      trackGenerateLead("online group", "group", "first", "online_group_inline");
+      trackGenerateLead("private", "private", "second", "private_yoga_demo");
+      expect(mockGtag.mock.calls.map((call: any[]) => call[2].lead_event_id)).toEqual(["first", "second"]);
+      expect(mockFbq.mock.calls.map((call: any[]) => call[3].eventID)).toEqual(["first", "second"]);
+    });
+
+    it("keeps an accepted form successful when either or both tags fail", () => {
+      mockGtag.mockImplementation(() => { throw new Error("GA blocked"); });
+      expect(() => trackGenerateLead("private", "private", "id-a")).not.toThrow();
+      expect(mockFbq).toHaveBeenCalledWith("track", "Lead", {}, { eventID: "id-a" });
+      mockFbq.mockImplementation(() => { throw new Error("Meta blocked"); });
+      expect(() => trackGenerateLead("private", "private", "id-b")).not.toThrow();
+      expect(mockGtag).toHaveBeenCalledTimes(2);
+    });
+
     it("suppresses raw health goal even if directly passed to trackGenerateLead", () => {
       trackGenerateLead("Back, neck or posture support", "book_online_yoga");
 
@@ -269,6 +286,51 @@ describe("analytics - privacy-safe lead categorization", () => {
       expect(isSensitiveHealthPath("/private-online-yoga")).toBe(false);
       expect(isSensitiveHealthPath("/online-yoga-classes")).toBe(false);
       expect(isSensitiveHealthPath("/contact")).toBe(false);
+    });
+
+    it.each(["/private-online-yoga", "/online-yoga-classes", "/book-online-yoga/", "/contact", "/"])(
+      "pairs ViewContent with the first permitted PageView on %s", async (route) => {
+        const api = await import("./analytics");
+        api.resetMetaPageViewTracking();
+        window.location.pathname = route;
+        api.trackPageView();
+        expect(mockFbq).not.toHaveBeenCalled();
+        const granted = { analytics: true, marketing: true };
+        window.localStorage.setItem("yj_cookie_consent_v2", JSON.stringify(granted));
+        api.applyConsent(granted);
+        api.applyConsent(granted);
+        const hits = mockFbq.mock.calls.filter((c: any[]) => c[0] === "track");
+        expect(hits).toEqual([["track", "PageView"], ["track", "ViewContent", {}]]);
+        expect(mockGtag.mock.calls.filter((c: any[]) => c[1] === "page_view")).toHaveLength(1);
+      }
+    );
+
+    it("leaves editor QA out of both providers across SPA navigation", async () => {
+      const api = await import("./analytics");
+      api.resetMetaPageViewTracking();
+      window.location.search = "?utm_source=yogjivan_qa";
+      const granted = { analytics: true, marketing: true };
+      window.localStorage.setItem("yj_cookie_consent_v2", JSON.stringify(granted));
+      api.initAnalytics();
+      api.applyConsent(granted);
+      api.trackPageView();
+      window.location.search = "";
+      api.trackPageView();
+      api.trackGenerateLead("private", "private", "qa");
+      expect(document.head.appendChild).not.toHaveBeenCalled();
+      expect(mockGtag).not.toHaveBeenCalled();
+      expect(mockFbq).not.toHaveBeenCalled();
+    });
+
+    it("does not add ViewContent on unrelated pages or reuse health-page traffic", async () => {
+      const api = await import("./analytics");
+      api.resetMetaPageViewTracking();
+      window.localStorage.setItem("yj_cookie_consent_v2", JSON.stringify({ analytics: true, marketing: true }));
+      window.location.pathname = "/about";
+      api.trackPageView();
+      window.location.pathname = "/yoga-for-thyroid";
+      api.emitMetaPageView("/contact");
+      expect(mockFbq.mock.calls.filter((c: any[]) => c[0] === "track")).toEqual([["track", "PageView"]]);
     });
 
     it("reproduces consent denied -> marketing granted: emits missed Meta PageView without duplicating GA", async () => {
