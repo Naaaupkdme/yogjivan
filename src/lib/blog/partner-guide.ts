@@ -32,6 +32,7 @@ export const PARTNER_GUIDE: BlogPost = {
   ],
   related: [
     { label: "Camera setup for two people", to: "/blog/online-yoga-for-two-camera-setup" },
+    { label: "Plan your first month around two schedules", to: "/blog/planning-online-yoga-together" },
     { label: "Compare private sessions for two", to: "/online-couples-yoga" },
   ],
   cta: {
