@@ -94,6 +94,26 @@ export function getConsent(): "accepted" | "rejected" | null {
 
 /* ------------------------------------------------------------------- google */
 
+export const PUBLIC_ANALYTICS_HOSTS = new Set([
+  "yogjivan.com",
+  "www.yogjivan.com",
+  "yogjivan.in",
+  "www.yogjivan.in",
+]);
+
+export function isPublicAnalyticsHost(hostname: string): boolean {
+  if (!hostname) return false;
+  return PUBLIC_ANALYTICS_HOSTS.has(hostname.toLowerCase());
+}
+
+export function isPublicAnalyticsOrigin(origin: string): boolean {
+  try {
+    return isPublicAnalyticsHost(new URL(origin).hostname);
+  } catch {
+    return false;
+  }
+}
+
 function ensureGtag(): Gtag {
   const win = w()!;
   win.dataLayer = win.dataLayer || [];
@@ -111,7 +131,7 @@ let googleBooted = false;
 /** Sets denied defaults, then loads gtag.js in restricted consent mode. */
 export function bootGoogle() {
   const win = w();
-  if (!win || googleBooted) return;
+  if (!win || googleBooted || !isPublicAnalyticsHost(win.location?.hostname)) return;
   googleBooted = true;
 
   const gtag = ensureGtag();
@@ -147,6 +167,7 @@ export function bootGoogle() {
 }
 
 function pushConsentUpdate(c: Consent) {
+  if (!isPublicAnalyticsHost(w()?.location?.hostname ?? "")) return;
   const gtag = ensureGtag();
   gtag("consent", "update", {
     analytics_storage: c.analytics ? "granted" : "denied",
@@ -158,17 +179,8 @@ function pushConsentUpdate(c: Consent) {
 
 /* --------------------------------------------------------------- meta pixel */
 
-export const APPROVED_META_HOSTS = new Set([
-  "yogjivan.com",
-  "www.yogjivan.com",
-  "yogjivan.in",
-  "www.yogjivan.in",
-]);
-
-export function isMetaAllowedHost(hostname: string): boolean {
-  if (!hostname) return false;
-  return APPROVED_META_HOSTS.has(hostname.toLowerCase());
-}
+export const APPROVED_META_HOSTS = PUBLIC_ANALYTICS_HOSTS;
+export const isMetaAllowedHost = isPublicAnalyticsHost;
 
 // Also covers the teacher application, receipt and admin screens so candidate
 // journeys never reach Meta.
@@ -286,7 +298,7 @@ export function pagePath(): string {
 /** GA4 event. Safe while consent is denied (cookieless / modelled). */
 export function gaEvent(name: string, params: Record<string, string | number | boolean> = {}) {
   const win = w();
-  if (!win || typeof win.gtag !== "function") return;
+  if (!win || !isPublicAnalyticsHost(win.location?.hostname) || typeof win.gtag !== "function") return;
   const pathname = win.location.pathname;
   if (/^\/admin(?:\/|$)/i.test(pathname)) return;
   if (/^\/careers(?:\/|$)/i.test(pathname) && !readConsent().analytics) return;

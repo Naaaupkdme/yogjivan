@@ -23,7 +23,7 @@ import { LanguageSuggestionBanner } from "@/components/site/LanguageSuggestionBa
 import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { CareersStickyCTA } from "@/components/careers/CareersStickyCTA";
-import { bookingDestination, initAnalytics, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
+import { bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
 import { captureAttribution, onConsentAttributionSync } from "@/lib/attribution";
 import { pageViewKey } from "@/lib/group-navigation";
 import { LanguageProvider } from "@/lib/language";
@@ -46,7 +46,7 @@ const ORG_ID = "https://www.yogjivan.com/#organization";
 // direct-code implementations via src/lib/analytics.ts and MUST NOT also be
 // configured inside GTM unless a deliberate future migration/dedup plan is approved.
 const GTM_ID = "GTM-WPKJ5BWP";
-const GTM_HEAD_SCRIPT = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`;
+const GTM_HEAD_SCRIPT = `(function(w,d,s,l,i){if(!${JSON.stringify([...PUBLIC_ANALYTICS_HOSTS])}.includes(w.location.hostname))return;w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`;
 
 
 function NotFoundComponent() {
@@ -276,6 +276,7 @@ function RootShell({ children }: { children: ReactNode }) {
   // Language is determined by the URL, never by client state or geo-IP:
   // /vi/* serves Vietnamese, everything else English.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const publicOrigin = isPublicAnalyticsOrigin(useRouter().origin);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
   return (
     <html data-theme="ivory" lang={isViPath(pathname) ? "vi" : "en"}>
@@ -286,7 +287,7 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {/* Google Tag Manager (noscript) */}
-        {!isRecruitment && <noscript>
+        {publicOrigin && !isRecruitment && <noscript>
           <iframe
             src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
             height="0"
@@ -504,6 +505,7 @@ function RootComponent() {
   const isBareLanding = pathname.replace(/\/+$/, "") === "/book-online-yoga";
   // Careers and recruitment admin replace student widgets with a role-aware CTA.
   const isCareersPublic = /^\/careers(\/|$)/.test(pathname) && !/^\/careers\/(apply|application-received)/.test(pathname);
+  const publicOrigin = isPublicAnalyticsOrigin(useRouter().origin);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
 
   if (isBareLanding) {

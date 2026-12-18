@@ -213,6 +213,36 @@ describe("analytics - privacy-safe lead categorization", () => {
       expect(mockFbq).not.toHaveBeenCalled();
     });
 
+    it.each(["localhost", "127.0.0.1", "id-preview--x.lovable.app", "www.yogjivan.com.example.org"])(
+      "keeps Google and Meta off %s even with an existing tag and consent",
+      async (hostname) => {
+        const analytics = await import("./analytics");
+        analytics.resetMetaPageViewTracking();
+        (window as any).location.hostname = hostname;
+        expect(analytics.isPublicAnalyticsOrigin("https://" + hostname)).toBe(false);
+        analytics.initAnalytics();
+        analytics.applyConsent({ analytics: true, marketing: true });
+        analytics.trackPageView();
+        analytics.trackGenerateLead("online_group", "online_group_quick_enquiry", "test");
+        expect(document.head.appendChild).not.toHaveBeenCalled();
+        expect(mockGtag).not.toHaveBeenCalled();
+        expect(mockFbq).not.toHaveBeenCalled();
+      },
+    );
+
+    it("retains production GA with a single load and denied defaults", async () => {
+      const analytics = await import("./analytics");
+      analytics.resetMetaPageViewTracking();
+      expect(analytics.isPublicAnalyticsOrigin("https://www.yogjivan.com")).toBe(true);
+      expect(analytics.isPublicAnalyticsOrigin("null")).toBe(false);
+      analytics.initAnalytics();
+      analytics.initAnalytics();
+      expect(document.head.appendChild).toHaveBeenCalledTimes(1);
+      expect(mockGtag).toHaveBeenCalledWith("consent", "default", expect.objectContaining({ analytics_storage: "denied" }));
+      analytics.trackPageView();
+      expect(mockGtag).toHaveBeenCalledWith("event", "page_view", expect.any(Object));
+    });
+
     it("verifies approved production hosts vs localhost/preview domains", async () => {
       const { isMetaAllowedHost } = await import("./analytics");
       expect(isMetaAllowedHost("yogjivan.com")).toBe(true);
