@@ -16,17 +16,9 @@ export function GroupPlans({ selected, onSelect, vi }: Props) {
       {ONLINE_PLANS.map((p) => {
         const active = p.id === selected?.id;
         const perWeek = p.classes / p.weeks;
-        const length = p.months
-          ? vi
-            ? p.months + " tháng"
-            : p.months + " months total"
-          : p.weeks === 4
-            ? vi
-              ? "Mỗi 4 tuần"
-              : "Every 4 weeks"
-            : vi
-              ? p.weeks + " tuần"
-              : p.weeks + " weeks total";
+        const duration = p.months
+          ? (vi ? `${p.months} tháng` : `${p.months} months`)
+          : (vi ? `${p.weeks} tuần` : `${p.weeks} weeks`);
         const body = (
           <>
             <span className="yj-plan-heading">
@@ -57,12 +49,16 @@ export function GroupPlans({ selected, onSelect, vi }: Props) {
               <span>US$</span>
               {p.priceUSD}
             </span>
-            <span className="font-semibold">
-              {p.classes} {vi ? "buổi" : "classes"}
+            <span className="yj-plan-term font-semibold">
+              {perWeek} {vi ? "buổi mỗi tuần" : "classes a week"}
             </span>
-            <span className="yj-plan-term">{length}</span>
             <span className="yj-plan-days">
-              {perWeek} {vi ? "buổi mỗi tuần" : "days a week"}
+              {p.classes} {vi ? "buổi trong" : "classes in"} {duration}
+              {p.months > 0 && (
+                <span className="block">
+                  {p.weeks} {vi ? "tuần học" : "teaching weeks"}
+                </span>
+              )}
             </span>
           </>
         );
