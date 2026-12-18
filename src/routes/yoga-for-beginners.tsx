@@ -369,7 +369,7 @@ function YogaForBeginnersPage() {
               <h3 className="font-display text-lg">Live online — worldwide</h3>
               <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
                 <li>{ONLINE_CLASS.durationMinutes}-minute live sessions on {ONLINE_CLASS.platform}.</li>
-                <li>Maximum {ONLINE_CLASS.maxGroupSize} students, so you are corrected by name.</li>
+                <li>In a group of up to {ONLINE_CLASS.maxGroupSize}, the teacher can give you individual cues.</li>
                 <li>{ONLINE_CLASS.cameraNote}</li>
                 <li>Scheduled online groups are in English. For private lessons, ask about {ONLINE_CLASS.languages.join(", ")}.</li>
               </ul>
@@ -381,6 +381,38 @@ function YogaForBeginnersPage() {
                   Request a free private demo
                 </Link>
               </div>
+              <p className="mt-4 text-sm leading-relaxed text-foreground/85">
+                Joining from India?{" "}
+                <Link to="/blog/$slug" params={{ slug: "live-online-yoga-class-times-india" }} className="underline underline-offset-4">
+                  Check group class days and times in IST
+                </Link>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="starting-together" className="container-luxe">
+        <div className="border-y border-border py-8">
+          <h2 id="starting-together" className="font-display text-3xl">Taking your first class together?</h2>
+          <div className="mt-4 grid gap-6 text-base leading-relaxed md:grid-cols-2">
+            <div>
+              <h3 className="font-semibold">Two adults</h3>
+              <p className="mt-1 text-foreground/85">
+                If one of you has practised before, tell the teacher who is new. Ask for two versions of the same movement so you can follow along together.
+              </p>
+              <Link to="/online-couples-yoga" hash="couples-plans" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
+                Compare private yoga plans for two
+              </Link>
+            </div>
+            <div>
+              <h3 className="font-semibold">A parent and child</h3>
+              <p className="mt-1 text-foreground/85">
+                Start with the child’s age and how long they like to stay with one activity. Ask how the teacher would adapt the class for both of you.
+              </p>
+              <Link to="/online-family-yoga" hash="parent-child" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
+                Explore parent and child yoga
+              </Link>
             </div>
           </div>
         </div>
