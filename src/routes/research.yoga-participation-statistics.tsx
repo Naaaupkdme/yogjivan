@@ -88,7 +88,7 @@ const TABLE_ROWS = [
 ] as const;
 
 const ATTRIBUTION =
-  "Yog Jivan Editorial Team (2026). “Yoga Participation Statistics and Sources (2026).” Reviewed 24 September 2026. https://yogjivan.com/research/yoga-participation-statistics";
+  `Yog Jivan Editorial Team (2026). “Yoga Participation Statistics and Sources (2026).” Updated 19 December 2026. ${SITE}${PATH}`;
 
 export const Route = createFileRoute("/research/yoga-participation-statistics")({
   head: () => ({
@@ -117,7 +117,7 @@ export const Route = createFileRoute("/research/yoga-participation-statistics")(
           headline: TITLE,
           description: DESCRIPTION,
           datePublished: "2026-09-24",
-          dateModified: "2026-09-24",
+          dateModified: "2026-12-19",
           author: { "@type": "Organization", name: "Yog Jivan Editorial Team", url: SITE },
           publisher: { "@type": "Organization", name: "Yog Jivan", url: SITE },
           mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE}${PATH}` },
@@ -170,13 +170,24 @@ function ResearchPage() {
         </p>
         <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-y border-border/60 py-4 text-xs text-muted-foreground">
           <span>By Yog Jivan Editorial Team</span>
-          <span>First edition</span>
-          <time dateTime="2026-09-24">Reviewed 24 Sep 2026</time>
+          <span>Updated edition</span>
+          <time dateTime="2026-12-19">Updated 19 Dec 2026</time>
         </div>
       </header>
 
       <div className="container-luxe grid max-w-5xl gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start">
-        <div className="min-w-0 space-y-14">
+        <div className="min-w-0 space-y-14 [&_h2]:scroll-mt-28">
+          <section aria-labelledby="beginner-count">
+            <h2 id="beginner-count" className="font-display text-3xl">How many people worldwide are new to yoga?</h2>
+            <p className="mt-4 text-base leading-relaxed text-foreground/85">
+              These sources cannot give a worldwide count of beginners. The <SourceLink source={SOURCES.cdc} label="2022 U.S. survey" /> counted adults who practised yoga in the previous year. A first class and years of weekly practice both qualify. A count of beginners would need a separate question about when people started.
+            </p>
+            <p className="mt-4 text-base leading-relaxed">
+              Planning your own first class?{" "}
+              <Link to="/yoga-for-beginners" className="underline underline-offset-4">See what to expect as a beginner</Link>.
+            </p>
+          </section>
+
           <section aria-labelledby="methodology">
             <h2 id="methodology" className="font-display text-3xl">Methodology</h2>
             <div className="mt-5 space-y-4 text-base leading-relaxed text-foreground/85">
@@ -273,7 +284,7 @@ function ResearchPage() {
               <li>This is an editorial review of primary sources, not original research, a market-size estimate or evidence that yoga causes a health outcome.</li>
             </ul>
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-              First published and reviewed 24 September 2026. We will revise this page when a relevant official source is corrected, superseded or replaced by a newer comparable survey. Material changes will be reflected in the reviewed date and page text.
+              First published and reviewed 24 September 2026. On 19 December 2026 we clarified why the surveys cannot estimate the number of beginners worldwide. The figures and survey years are unchanged.
             </p>
           </section>
 
@@ -306,6 +317,7 @@ function ResearchPage() {
           <div className="rounded-lg border border-border/70 bg-white/[0.02] p-5">
             <p className="text-[0.62rem] uppercase tracking-[0.18em] text-[color:var(--gold)]">On this page</p>
             <nav aria-label="On this page" className="mt-4 grid gap-3 text-sm text-muted-foreground">
+              <a href="#beginner-count" className="hover:text-foreground">Can we count beginners?</a>
               <a href="#methodology" className="hover:text-foreground">Methodology</a>
               <a href="#us-findings" className="hover:text-foreground">U.S. findings</a>
               <a href="#context-not-yoga" className="hover:text-foreground">Viet Nam &amp; global context</a>
