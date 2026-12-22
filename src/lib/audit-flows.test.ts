@@ -1,6 +1,6 @@
 import { matchesJournal } from "./journal-search";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { planDestination, bookingDestination, trackFormStart, trackGenerateLead } from "./analytics";
+import { trackCta, planDestination, bookingDestination, trackFormStart, trackGenerateLead } from "./analytics";
 import { BLOG_POSTS, formatJournalDate } from "./blog-posts";
 import { WORKDAY_POSTS } from "./blog/workday";
 import { cities, slots } from "./facts/group-schedule";
@@ -67,6 +67,24 @@ describe("enquiry measurement", () => {
     expect(read("https://example.org/online-couples-yoga#book-session")).toBeUndefined();
     expect(read("/private-online-yoga#private-plans")).toBeUndefined();
     expect(read("https://example.org/online-yoga-classes#schedule")).toBeUndefined();
+  });
+  it("only queues comparison clicks during analytics opt-in", () => {
+    let analytics = false;
+    const gtag = vi.fn();
+    vi.stubGlobal("window", {
+      location: new URL(origin + "/programs"),
+      localStorage: { getItem: () => JSON.stringify({ analytics, marketing: false }) },
+      gtag,
+    });
+    const compare = () => trackCta("class_plan_click", "body", { class_format: "couples" });
+    compare();
+    expect(gtag).not.toHaveBeenCalled();
+    analytics = true;
+    compare();
+    analytics = false;
+    compare();
+    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(gtag).toHaveBeenCalledWith("event", "class_plan_click", expect.objectContaining({ class_format: "couples" }));
   });
   it("gates starts, keeps accepted flows distinct and drops untrusted values", () => {
     let analytics = false;

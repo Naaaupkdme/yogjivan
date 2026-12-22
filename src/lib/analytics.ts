@@ -425,6 +425,8 @@ export function trackCta(
   ctaLocation: string,
   extra: Record<string, string> = {},
 ) {
+  // Price comparisons, like booking-field interactions, require analytics opt-in.
+  if (name === "class_plan_click" && !readConsent().analytics) return;
   gaEvent(name, {
     cta_location: ctaLocation,
     device_type: deviceType(),
