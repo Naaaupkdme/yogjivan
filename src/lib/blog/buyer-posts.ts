@@ -61,6 +61,7 @@ export const BUYER_POSTS: BlogPost[] = [
       { label: "Live online yoga vs YouTube", to: "/blog/live-online-yoga-vs-youtube" },
     ],
     faqs: [
+      { q: "Is the bigger group plan cheaper if I only attend twice a week?", a: "Compare the total with the classes you can actually attend. Divide both four-week prices by eight if you can only make eight dates. The smaller plan costs less for that schedule. Choose the larger one when the extra dates fit your week." },
       { q: "Is the couples yoga price per person?", a: "The couples package covers both adults practising together with one teacher. The family package covers the listed three or four participants. Group memberships are priced individually." },
       { q: "How much does a live online yoga class cost?", a: `Live online group membership starts at ${groupEntryPrice}. Classes last ${ONLINE_CLASS.durationMinutes} minutes and are capped at ${ONLINE_CLASS.maxGroupSize} students.` },
       { q: "Do you charge for a trial class?", a: "New students can request one free live group class without a card. Choose your city and a suitable time, then wait for the team to confirm a place." },

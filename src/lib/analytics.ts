@@ -210,11 +210,13 @@ export function isSensitiveHealthPath(path: string): boolean {
 }
 
 let metaBooted = false;
+let metaRevoked = false;
 let lastMetaPageViewPath: string | null = null;
 
 export function resetMetaPageViewTracking() {
   lastMetaPageViewPath = null;
   metaBooted = false;
+  metaRevoked = false;
   googleBooted = false;
 }
 
@@ -257,6 +259,7 @@ function bootMeta() {
 
 const CONTENT_ROUTES = new Set([
   "/", "/online-yoga-classes", "/private-online-yoga", "/contact", "/book-online-yoga",
+  "/online-couples-yoga", "/online-family-yoga", "/vi/lop-yoga-online", "/vi/yoga-1-kem-1-online",
 ]);
 
 export function emitMetaPageView(pathOverride?: string) {
@@ -271,6 +274,10 @@ export function emitMetaPageView(pathOverride?: string) {
     bootMeta();
   }
   if (typeof win.fbq !== "function") return;
+  if (metaRevoked) {
+    win.fbq("consent", "grant");
+    metaRevoked = false;
+  }
   if (lastMetaPageViewPath === path) return;
   win.fbq("track", "PageView");
   lastMetaPageViewPath = path;
@@ -294,6 +301,10 @@ export function applyConsent(c: Consent) {
       }
     }
   } else {
+    if (metaBooted && !metaRevoked && typeof win.fbq === "function") {
+      win.fbq("consent", "revoke");
+      metaRevoked = true;
+    }
     lastMetaPageViewPath = null;
   }
 }
@@ -320,6 +331,16 @@ export function pagePath(): string {
   return pageViewKey(window.location);
 }
 
+// Align plan clicks, starts and accepted requests without using form answers.
+const FORM_FORMATS = new Map<string, string>([
+  ["online_group_quick_enquiry", "group"],
+  ["book_online_yoga", "group"],
+  ["private_yoga_enquiry", "private"],
+  ["shared_yoga_couples", "couples"],
+  ["shared_yoga_family", "family"],
+  ["shared_yoga_parent_child", "parent_child"],
+]);
+
 /** GA4 event. Safe while consent is denied (cookieless / modelled). */
 export function gaEvent(name: string, params: Record<string, string | number | boolean> = {}) {
   const win = w();
@@ -332,8 +353,10 @@ export function gaEvent(name: string, params: Record<string, string | number | b
   try {
     if (typeof document !== "undefined" && document.referrer) referrer = new URL(document.referrer).origin;
   } catch { /* A non-URL referrer is intentionally omitted. */ }
+  const format = typeof params.form_id === "string" ? FORM_FORMATS.get(params.form_id) : undefined;
   win.gtag("event", name, {
     ...params,
+    ...(format ? { class_format: format } : {}),
     page_path: pathname,
     page_location: (win.location.origin || "") + pathname,
     page_referrer: referrer,
