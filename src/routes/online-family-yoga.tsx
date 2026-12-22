@@ -15,7 +15,7 @@ import { Users, Video, Clock, Globe2, ShieldCheck, Heart, Sparkles, CheckCircle2
 
 const TITLE = "Online Family Yoga Classes at Home | Yog Jivan";
 const DESCRIPTION =
-  "Private live family yoga online for 3 or 4 household members, plus a parent–child kids yoga format with an adult joining. Movement options for every age.";
+  "Explore live online yoga for families. Compare total prices for three or four people in one home, or ask about a separate parent and child class.";
 const CANONICAL = "https://www.yogjivan.com/online-family-yoga";
 
 const FAQS = [
@@ -129,7 +129,7 @@ function FamilyYogaPage() {
       <PageHero
         eyebrow="Household & Family Yoga · Live Online"
         title="Online Family Yoga Classes at Home"
-        sub="Live private online yoga for a household of three or four. One teacher guides your family together on a shared camera, adapting movement options for each person. An adult can ask separately about the parent–child format."
+        sub={`Practise together on one camera with a private teacher. A 60-minute session costs US$${SHARED_PRICING_TABLE.family3.singleUSD} total for three household members or US$${SHARED_PRICING_TABLE.family4.singleUSD} for four. Joining with one child? See the parent–child option below.`}
         image768="/assets/hero/family-online-yoga-live-household-768.webp"
         image1400="/assets/hero/family-online-yoga-live-household-1440.webp"
         frame16x9

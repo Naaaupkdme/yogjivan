@@ -338,11 +338,11 @@ export const GROWTH_POSTS: BlogPost[] = [
     cluster: "online",
     primaryKeyword: "how to set up a camera for online yoga",
     title: "How to set up your camera for online yoga",
-    seoTitle: "Online Yoga Camera Setup for Students",
+    seoTitle: "Online Yoga Camera Setup & Zoom Equipment",
     excerpt:
       "Place your camera on a stable surface in landscape, aim diagonally toward your mat, and check both standing and floor views before class starts.",
     metaDescription:
-      "Try a 30-second phone camera check before live online yoga. See how to frame your mat, hands and feet for one person, a couple or a family.",
+      "What do you need for Zoom yoga? Check your phone, sound and lighting, then test two camera views so your teacher can see you standing and on the mat.",
     read: "6 min",
     date: "2026-08-06",
     keyTakeaways: [
@@ -351,9 +351,12 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Keep lighting in front of you rather than behind to avoid becoming a dark silhouette.",
       "Use recommended distances as starting points: 2–2.5 m for solo, ~3 m for two adults, and 3.5–4.5 m for family.",
     ],
-    updated: "2026-12-15",
+    updated: "2026-12-22",
     body: [
-      { type: "h2", text: "Can your teacher see you? Try this 30-second phone check" },
+      { type: "h2", id: "zoom-equipment", text: "What equipment do I need for Zoom yoga sessions?" },
+      { type: "p", text: "Start with a phone or laptop with a camera, a microphone and speakers, a stable internet connection and a clear space for your mat. A steady shelf can hold the phone. Try the two views below before buying a tripod or a wider lens." },
+      { type: "p", text: "Check your invitation for Zoom or Google Meet. Open the preview, check that you can hear the teacher when you join and keep other people and personal screens out of shot." },
+      { type: "h2", id: "frame-check", text: "Can your teacher see you? Try this 30-second phone check" },
       { type: "ol", items: [
         "Turn your phone sideways, prop it securely and open the video preview. Keep the doorway and private screens outside the frame.",
         "Stand at the far end of the mat and lift your hands. If your fingertips disappear, move the phone back a little.",

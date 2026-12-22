@@ -8,14 +8,14 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { socialImageMeta } from "@/lib/images";
 import { breadcrumbSchema, serviceSchema } from "@/lib/schema";
 import { waHref } from "@/lib/wa";
-import { COUPLES_OFFER, COUPLES_PLANS, sharedPlansFor } from "@/lib/facts/shared-offers";
+import { COUPLES_OFFER, COUPLES_PLANS, SHARED_PRICING_TABLE, sharedPlansFor } from "@/lib/facts/shared-offers";
 import { usePricingPhase } from "@/lib/pricing/phase";
 import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 import { Users, Video, Clock, Globe2, ShieldCheck, HeartHandshake, Sparkles, CheckCircle2 } from "lucide-react";
 
 const TITLE = "Online Couples Yoga Classes | Private Yoga for Two | Yog Jivan";
 const DESCRIPTION =
-  "Take a private live yoga class for two adults. Practise with a partner or friend, with movement options for each person and guidance from one teacher.";
+  "Live online yoga classes for couples or friends. Share one private teacher, practise at different levels and see the full price for two adults.";
 const CANONICAL = "https://www.yogjivan.com/online-couples-yoga";
 
 const FAQS = [
@@ -130,7 +130,7 @@ function CouplesYogaPage() {
       <PageHero
         eyebrow="Partner & Couples Yoga · Live Online"
         title="Online Couples Yoga Classes for Two"
-        sub="Private live online yoga for two adults: a partner, friend or family member. One teacher guides you both on a shared camera, with individual movement options and real-time cues for each of you. Ask the team about joining from separate locations."
+        sub={`One teacher, two adults and one shared camera. You can use a chair while your partner stands. A single 60-minute class costs US$${SHARED_PRICING_TABLE.couples.singleUSD} total for both of you.`}
         image768="/assets/hero/couples-online-yoga-live-for-two-768.webp"
         image1400="/assets/hero/couples-online-yoga-live-for-two-1440.webp"
         frame16x9

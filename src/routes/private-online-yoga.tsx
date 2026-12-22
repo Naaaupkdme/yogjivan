@@ -51,7 +51,7 @@ import liveGuidanceFloor from "@/assets/paid/live-guidance-floor.webp.asset.json
 
 const PT_TITLE = "Private Online Yoga Classes | Free 1-to-1 Demo | Yog Jivan";
 const PT_DESC =
-  "Request a free 60-minute private online yoga demo. Meet your teacher one-to-one, discuss your goals and try poses adapted to your level. Compare packages.";
+  "Meet a private yoga instructor online for a free 60-minute demo. Try one-to-one guidance at your pace, ask about times and compare lesson packages.";
 const PT_URL = "https://www.yogjivan.com/private-online-yoga";
 
 /** AEO/GEO direct-answer capsule. Fact-first and chunkable. */
@@ -60,6 +60,10 @@ const DIRECT_ANSWER =
 
 /** Short, self-contained answers (40–60 words) for search and answer engines. */
 const QUICK_ANSWERS: { q: string; a: string }[] = [
+  {
+    q: "How do I find a private yoga instructor who suits me?",
+    a: "Share your schedule, preferred language and one thing you want to practise. In the free demo, ask the teacher to explain a movement a second way. Notice whether you can follow the cue and feel comfortable asking for a change before you choose a package.",
+  },
   {
     q: "How does a private 1-on-1 online yoga session work?",
     a: `You are matched with a Yog Jivan teacher based on your level, goals and language. Sessions run live on video for ${ONLINE_CLASS.durationMinutes} minutes, with the full hour shaped around you. Times are arranged around your week, and sessions are generally kept with the same matched teacher.`,
@@ -604,7 +608,7 @@ function PrivateYogaPage() {
       <PageHero
         eyebrow="60 minutes · Live online"
         title="Private Online Yoga Classes, One-to-One"
-        sub="Meet your private yoga instructor on a live video call. Try a movement, ask a question and see how your teacher adapts the next step to your level."
+        sub="Try a private yoga lesson on video. Your instructor can watch you move, answer questions and adjust the pace. Tell us your preferred time and we’ll confirm it with you."
         image768="/assets/hero/private-online-yoga-live-1to1-768.webp"
         image1400="/assets/hero/private-online-yoga-live-1to1-1440.webp"
         frame16x9
