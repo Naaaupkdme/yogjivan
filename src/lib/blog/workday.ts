@@ -10,7 +10,7 @@ export const WORKDAY_POSTS: BlogPost[] = [
     primaryKeyword: "online yoga classes for office workers",
     title: "Online yoga before or after work? Try the commute test",
     seoTitle: "Online Yoga Before or After Work? Local Class Times",
-    updated: "2026-12-15",
+    updated: "2026-12-22",
     excerpt:
       "Use your real departure time, the last meeting of the day and a four-week calendar to choose a live yoga class you can keep.",
     metaDescription:
@@ -50,6 +50,8 @@ export const WORKDAY_POSTS: BlogPost[] = [
         ],
       },
       { type: "p", text: "Each class lasts 60 minutes. Select a start time to check your local weekdays. The team confirms seats on WhatsApp. If a 05:30 start in Chicago or Brisbane is too early, check the evening time against your commute. A 17:00 class only works if you can already be on the mat by then." },
+      { type: "h2", text: "What if I finish work at 6 pm in Dubai, Delhi or Hanoi?" },
+      { type: "p", text: "The same January class starts at [3:30 pm in Dubai](/online-yoga-classes?city=Dubai&batch=C#schedule), [5 pm in Delhi](/online-yoga-classes?city=Delhi&batch=C#schedule) and [6:30 pm in Hanoi](/online-yoga-classes?city=Hanoi&batch=C#schedule). That leaves half an hour in Hanoi to get home and set up. In Dubai and Delhi the class would already be over by the time you finish work." },
       { type: "p", text: "In India, compare the [January timetable in IST](/blog/live-online-yoga-class-times-india). In Texas, check [Dallas](/online-yoga-classes?city=Dallas&batch=A#schedule) or [Houston](/online-yoga-classes?city=Houston&batch=A#schedule) for a 6 pm start. On the US West Coast, that class starts at 4 pm. If you work until five, [suggest a later time in California](/online-yoga-classes?city=Los%20Angeles&batch=custom#schedule)." },
       { type: "h2", text: "What if the timetable misses my working hours?" },
       { type: "p", text: "If you work 09:00–18:00 in the Gulf, the January groups may fall during your shift or too late at night. Send a local time and the days that work for you in [Dubai](/online-yoga-classes?city=Dubai&batch=custom#schedule), [Abu Dhabi](/online-yoga-classes?city=Abu%20Dhabi&batch=custom#schedule), [Doha](/online-yoga-classes?city=Doha&batch=custom#schedule) or [Riyadh](/online-yoga-classes?city=Riyadh&batch=custom#schedule). This records a preference. We’ll need to confirm a class separately." },

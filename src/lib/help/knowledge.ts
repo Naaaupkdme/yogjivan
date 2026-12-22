@@ -1,6 +1,6 @@
 // Help knowledge — generated from the shared facts modules (single source of
 // truth). Never hand-copy prices or facts here.
-import { DECEMBER_OFFER_DEADLINE_LABEL, ONLINE_PLANS, PRIVATE_PRICING, pricingPhaseAt, privatePhaseAt, PRIVATE_DEADLINE, PRIVATE_DEADLINE_VI, groupDescription, privatePackagesFor, SHARED_OFFER_NAME, PRIVATE_OFFER_NAME, STUDIO_PRICING_NOTE } from "@/lib/facts/pricing";
+import { sharedPhaseAt, SHARED_DEADLINE, SHARED_DEADLINE_VI, DECEMBER_OFFER_DEADLINE_LABEL, ONLINE_PLANS, PRIVATE_PRICING, pricingPhaseAt, privatePhaseAt, PRIVATE_DEADLINE, PRIVATE_DEADLINE_VI, groupDescription, privatePackagesFor, SHARED_OFFER_NAME, PRIVATE_OFFER_NAME, STUDIO_PRICING_NOTE } from "@/lib/facts/pricing";
 import { SHARED_PRICING_TABLE, sharedPackagesFor } from "@/lib/facts/shared-offers";
 import { TRIAL } from "@/lib/facts/trial";
 import { ONLINE_CLASS } from "@/lib/facts/online-class";
@@ -63,11 +63,16 @@ export function factsFor(ids: readonly string[]) {
 export function priceAnswer(q: string, lang: HelpLang, nowMs: number = Date.now()): { text: string; sources: string[] } {
   const phase = pricingPhaseAt(nowMs);
   const dec = phase === "december2026";
-  const cp = sharedPackagesFor("couples", phase).map((r) => r.totalUSD).join("/");
+  const sharedPhase = sharedPhaseAt(nowMs);
+  const totals = (kind: "couples" | "family3" | "family4") =>
+    sharedPackagesFor(kind, sharedPhase).map((row) => row.totalUSD).join("/");
+  const cp = totals("couples"), three = totals("family3"), four = totals("family4");
   const solo = privatePhaseAt(nowMs);
   const offerP = solo === "regular" ? "" : ` (${PRIVATE_OFFER_NAME} until ${PRIVATE_DEADLINE})` +
     (dec ? ` (20/24 sessions until ${DECEMBER_OFFER_DEADLINE_LABEL})` : "");
-  const offerS = dec ? ` (${SHARED_OFFER_NAME}, until ${DECEMBER_OFFER_DEADLINE_LABEL})` : "";
+  const offerS = sharedPhase === "regular" ? "" : lang === "VI"
+    ? ` (ưu đãi đến ${SHARED_DEADLINE_VI})`
+    : lang === "HI" ? ` (ऑफ़र ${SHARED_DEADLINE} तक)` : ` (${SHARED_OFFER_NAME}, until ${SHARED_DEADLINE})`;
   const n = norm(q);
   const want = (re: RegExp) => re.test(n) || re.test(q);
   const couples = want(/couple|cap doi|partner|कपल|जोड़/);
@@ -89,13 +94,13 @@ export function priceAnswer(q: string, lang: HelpLang, nowMs: number = Date.now(
     },
     couples: {
       EN: `Couples online (2 people): US$${shared.couples.singleUSD} per session total; 6/12/24 sessions US$${cp}${offerS}.`,
-      VI: `Yoga cặp đôi online: ${shared.couples.singleUSD} USD/buổi cho 2 người; gói 6/12/24 buổi ${cp} USD${dec ? " (ưu đãi tháng 12)" : ""}.`,
+      VI: `Yoga cặp đôi online: ${shared.couples.singleUSD} USD/buổi cho 2 người; gói 6/12/24 buổi ${cp} USD${offerS}.`,
       HI: `कपल ऑनलाइन (2 लोग): US$${shared.couples.singleUSD} प्रति सेशन; 6/12/24 सेशन US$${cp}${offerS}।`,
     },
     family: {
-      EN: `Family online: 3 people US$${shared.family3.singleUSD}/session, 4 people US$${shared.family4.singleUSD}/session; packages on the page.`,
-      VI: `Yoga gia đình online: 3 người ${shared.family3.singleUSD} USD/buổi, 4 người ${shared.family4.singleUSD} USD/buổi; xem gói trên trang.`,
-      HI: `फैमिली ऑनलाइन: 3 लोग US$${shared.family3.singleUSD}/सेशन, 4 लोग US$${shared.family4.singleUSD}/सेशन; पैकेज पेज पर।`,
+      EN: `Family online: 3 people US$${shared.family3.singleUSD}/session, 4 people US$${shared.family4.singleUSD}/session. Total for 6/12/24 sessions for three US$${three}, for four US$${four}${offerS}.`,
+      VI: `Yoga gia đình online: 3 người ${shared.family3.singleUSD} USD/buổi, 4 người ${shared.family4.singleUSD} USD/buổi. Tổng gói 6/12/24 buổi cho 3 người ${three} USD, cho 4 người ${four} USD${offerS}.`,
+      HI: `फैमिली ऑनलाइन: 3 लोग US$${shared.family3.singleUSD}/सेशन, 4 लोग US$${shared.family4.singleUSD}/सेशन। 6/12/24 सेशन का कुल दाम 3 लोगों के लिए US$${three}, 4 लोगों के लिए US$${four}${offerS}।`,
     },
     studio: {
       EN: STUDIO_PRICING_NOTE,

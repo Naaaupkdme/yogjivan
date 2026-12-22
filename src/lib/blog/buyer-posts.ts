@@ -15,11 +15,11 @@ export const BUYER_POSTS: BlogPost[] = [
     cluster: "online",
     primaryKeyword: "online yoga classes cost",
     title: "How much do live online yoga classes cost? A clear price breakdown",
-    seoTitle: "How Much Do Live Online Yoga Classes Cost?",
+    seoTitle: "Online Yoga Class Prices | Group, Private, Couples & Family",
     excerpt:
       `Compare group package prices with the cost of 1-on-1 yoga. ${PRIVATE_ONLINE_SINGLE_SUMMARY}`,
     metaDescription:
-      `See group package prices and what each class includes. ${PRIVATE_ONLINE_SINGLE_SUMMARY}`,
+      `Compare live group class prices and 12-session private yoga packages for one to four people. See the total, cost per person and how to try a class.`,
     read: "6 min",
     date: "2026-09-26",
     keyTakeaways: [
@@ -27,7 +27,7 @@ export const BUYER_POSTS: BlogPost[] = [
       "Every membership includes live 60-minute classes with a maximum of eight students and real-time correction.",
       PRIVATE_ONLINE_SINGLE_SUMMARY,
     ],
-    updated: "2026-12-16",
+    updated: "2026-12-22",
     body: [
       { type: "p", text: "Check the [weekly timetable](/online-yoga-classes#schedule) against your actual office days. Divide the full price by the dates you can attend live. A lower listed cost per class can be more expensive for your calendar." },
       { type: "p", text: "Most people comparing online yoga are really comparing two different products: a video library you watch alone, and a live class where a teacher can see you and correct you. The prices below are for live classes with a real teacher on screen, which is the only format Yog Jivan teaches online." },
@@ -44,6 +44,11 @@ export const BUYER_POSTS: BlogPost[] = [
       ]},
       { type: "h2", text: "What does a private online session cost?" },
       { type: "p", text: "Yog Jivan prices private online yoga in USD per package. Choose 12, 20 or 24 live 60-minute one-to-one sessions, or ask for a custom plan. The [private yoga plans](/private-online-yoga#private-plans) show current totals and any offer deadline. You can [request a free 60-minute private demo](/private-online-yoga#private-enquiry), and the team confirms the time with you." },
+      { type: "h2", id: "session-totals", text: "How much do 12 private yoga sessions cost for one to four people?" },
+      { type: "p", text: "If you and your partner want the same hour with one teacher, compare a shared booking with two separate plans. If one of you works shifts and needs different dates, ask about individual lessons first." },
+      { type: "p", text: "For two different experience levels, [tell the teacher what each of you needs](/online-couples-yoga#book-session). For a child joining an adult, [ask about parent and child yoga](/online-family-yoga#parent-child) before choosing a package." },
+      { type: "h2", text: "How do I choose an online yoga teacher?" },
+      { type: "p", text: "Ask for one change you can try during the demo. For example, if you cannot comfortably reach the floor, see whether the teacher spots it, suggests a chair or blocks, then watches you try again. Can you follow the cue without turning towards the screen? Ask who will teach the next session and what happens if you miss one." },
       { type: "h2", text: "Is live online yoga worth it compared with free videos?" },
       { type: "p", text: "Free videos are excellent for following along when you already know the postures. What they cannot do is tell you that your knee is tracking inward, that your lower back is compensating, or that a posture should be modified for you today. A live class is the paid part of that difference. If you practise mainly for relaxation and already move well, free video may be enough; if you want your alignment watched and adjusted, a live class is the reason to pay." },
       { type: "h2", text: "How to work out your real cost" },
@@ -56,6 +61,7 @@ export const BUYER_POSTS: BlogPost[] = [
       { label: "Live online yoga vs YouTube", to: "/blog/live-online-yoga-vs-youtube" },
     ],
     faqs: [
+      { q: "Is the couples yoga price per person?", a: "The couples package covers both adults practising together with one teacher. The family package covers the listed three or four participants. Group memberships are priced individually." },
       { q: "How much does a live online yoga class cost?", a: `Live online group membership starts at ${groupEntryPrice}. Classes last ${ONLINE_CLASS.durationMinutes} minutes and are capped at ${ONLINE_CLASS.maxGroupSize} students.` },
       { q: "Do you charge for a trial class?", a: "New students can request one free live group class without a card. Choose your city and a suitable time, then wait for the team to confirm a place." },
       { q: "How much is a private 1-on-1 online yoga session?", a: PRIVATE_ONLINE_SINGLE_SUMMARY },

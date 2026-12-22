@@ -57,7 +57,15 @@ export const PRIVATE_OFFER_NAME = "12-session private yoga offer";
 export const PRIVATE_OFFER_END = Date.UTC(2027, 1, 1);
 export const PRIVATE_DEADLINE = "31 January 2027, 11:59 pm UK time (GMT)";
 export const PRIVATE_DEADLINE_VI = "23:59 ngày 31/01/2027, giờ Anh (GMT)";
-export const SHARED_OFFER_NAME = "December Launch Offer";
+export const SHARED_OFFER_NAME = "Couples and family offer";
+export const SHARED_OFFER_END = Date.UTC(2027, 1, 1);
+export const SHARED_DEADLINE = "31 January 2027, 11:59 pm UK time (GMT)";
+export const SHARED_DEADLINE_VI = "23:59 ngày 31/01/2027, giờ Anh (GMT)";
+export type SharedPhase = "offer" | "regular";
+
+export function sharedPhaseAt(ms: number): SharedPhase {
+  return Number.isFinite(ms) && ms < SHARED_OFFER_END ? "offer" : "regular";
+}
 
 export type PricingPhase = "december2026" | "regular";
 

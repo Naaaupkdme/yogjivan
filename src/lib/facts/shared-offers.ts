@@ -3,10 +3,10 @@
 // Regular package totals below stay unchanged; the December 2026 launch offer
 // (owner-confirmed 2026-12-01) is layered on via sharedPlansFor()/phase args.
 import {
-  DECEMBER_OFFER_DEADLINE_LABEL,
+  SHARED_DEADLINE,
   SHARED_OFFER_NAME,
   perSessionUSD,
-  type PricingPhase,
+  type SharedPhase,
 } from "./pricing";
 
 export const SHARED_PLAN_OPTIONS = [
@@ -70,8 +70,8 @@ export const SHARED_PRICING_TABLE = {
 
 export type SharedKind = keyof typeof SHARED_PRICING_TABLE;
 
-/** December Launch Offer totals — cover ALL participants. 6/12/24 sessions. */
-export const SHARED_DECEMBER_PRICES: Record<SharedKind, Record<6 | 12 | 24, number>> = {
+/** Shared offer totals — cover ALL participants. 6/12/24 sessions. */
+export const SHARED_OFFER_PRICES: Record<SharedKind, Record<6 | 12 | 24, number>> = {
   couples: { 6: 75, 12: 139, 24: 259 },
   family3: { 6: 95, 12: 179, 24: 339 },
   family4: { 6: 115, 12: 219, 24: 409 },
@@ -80,10 +80,10 @@ export const SHARED_DECEMBER_PRICES: Record<SharedKind, Record<6 | 12 | 24, numb
 export type SharedPackageRow = { sessions: 6 | 12 | 24; totalUSD: number; perSessionUSD: string; saveUSD?: number };
 
 /** Package rows for a shared format in the given phase (regular = unchanged File 29 table). */
-export function sharedPackagesFor(kind: SharedKind, phase: PricingPhase): SharedPackageRow[] {
+export function sharedPackagesFor(kind: SharedKind, phase: SharedPhase): SharedPackageRow[] {
   return ([6, 12, 24] as const).map((n) => {
-    if (phase === "december2026") {
-      const t = SHARED_DECEMBER_PRICES[kind][n];
+    if (phase === "offer") {
+      const t = SHARED_OFFER_PRICES[kind][n];
       return { sessions: n, totalUSD: t, perSessionUSD: perSessionUSD(t, n) };
     }
     const r = SHARED_PRICING_TABLE[kind].plans[n];
@@ -91,19 +91,19 @@ export function sharedPackagesFor(kind: SharedKind, phase: PricingPhase): Shared
   });
 }
 
-/** Plan cards for the phase. December swaps totals/per-session and drops savings claims. */
-export function sharedPlansFor(cards: SharedPlanCard[], kind: SharedKind, phase: PricingPhase): SharedPlanCard[] {
+/** Plan cards for the phase. The offer swaps totals/per-session and drops savings claims. */
+export function sharedPlansFor(cards: SharedPlanCard[], kind: SharedKind, phase: SharedPhase): SharedPlanCard[] {
   if (phase === "regular") return cards;
   return cards.map((c) => {
     const n = c.sessions as 6 | 12 | 24;
     if (n !== 6 && n !== 12 && n !== 24) return c;
-    const t = SHARED_DECEMBER_PRICES[kind][n];
+    const t = SHARED_OFFER_PRICES[kind][n];
     const { comparison: _c, discountNote: _d, ...rest } = c;
     return {
       ...rest,
       pricing: c.pricing.replace(/^US\$\d+ total/, `US$${t} total`),
       effective: c.effective.replace(/US\$[\d.]+/, `US$${perSessionUSD(t, n)}`),
-      note: `${SHARED_OFFER_NAME} until ${DECEMBER_OFFER_DEADLINE_LABEL}. ${c.note}`,
+      note: `${SHARED_OFFER_NAME} until ${SHARED_DEADLINE}. ${c.note}`,
     };
   });
 }
@@ -112,18 +112,18 @@ export function getSharedPlanSummary(
   format: "couples" | "family" | "parent_child",
   participants: number,
   plan?: string,
-  phase: PricingPhase = "regular",
+  phase: SharedPhase = "regular",
 ): { headline: string; details: string } | null {
   const base = regularSharedPlanSummary(format, participants, plan);
   if (!base || phase === "regular" || format === "parent_child" || !plan) return base;
   const n = ({ "6-Session Plan": 6, "12-Session Plan": 12, "24-Session Plan": 24 } as const)[plan as "6-Session Plan"];
   if (!n) return base;
   const kind: SharedKind = format === "couples" ? "couples" : participants === 4 ? "family4" : "family3";
-  const t = SHARED_DECEMBER_PRICES[kind][n];
+  const t = SHARED_OFFER_PRICES[kind][n];
   const who = format === "couples" ? "2 adults" : `${participants === 4 ? 4 : 3} participants`;
   return {
     headline: `${plan} · US$${t} total for ${who} (${SHARED_OFFER_NAME})`,
-    details: `${n} sessions · US$${perSessionUSD(t, n)} per session for ${format === "couples" ? "both" : "group"} · Offer until ${DECEMBER_OFFER_DEADLINE_LABEL}.`,
+    details: `${n} sessions · US$${perSessionUSD(t, n)} per session for ${format === "couples" ? "both" : "group"} · Offer until ${SHARED_DEADLINE}.`,
   };
 }
 

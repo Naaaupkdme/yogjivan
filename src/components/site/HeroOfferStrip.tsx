@@ -1,6 +1,6 @@
 import {
-  DECEMBER_OFFER_DEADLINE_LABEL,
-  DECEMBER_OFFER_DEADLINE_LABEL_VI,
+  SHARED_DEADLINE,
+  SHARED_DEADLINE_VI,
   PRIVATE_OFFER_NAME,
   PRIVATE_DEADLINE,
   PRIVATE_DEADLINE_VI,
@@ -10,7 +10,7 @@ import {
   privatePackagesFor,
 } from "@/lib/facts/pricing";
 import { sharedPackagesFor, type SharedKind } from "@/lib/facts/shared-offers";
-import { usePrivatePhase, usePricingPhase } from "@/lib/pricing/phase";
+import { usePrivatePhase, useSharedPhase } from "@/lib/pricing/phase";
 
 type Row = { label: string; total: string; per: string };
 
@@ -19,9 +19,9 @@ type Row = { label: string; total: string; per: string };
  * the current phase; December wording disappears after the offer ends.
  */
 export function HeroOfferStrip({ variant, lang = "EN" }: { variant: "private" | "couples" | "family"; lang?: "EN" | "VI" }) {
-  const phase = usePricingPhase();
+  const phase = useSharedPhase();
   const solo = usePrivatePhase();
-  const active = variant === "private" ? solo !== "regular" : phase === "december2026";
+  const active = variant === "private" ? solo !== "regular" : phase === "offer";
   const vi = lang === "VI";
 
   const shared = (kind: SharedKind) => sharedPackagesFor(kind, phase).find((r) => r.sessions === 12)!;
@@ -47,7 +47,7 @@ export function HeroOfferStrip({ variant, lang = "EN" }: { variant: "private" | 
   }
 
   const heading = active
-    ? variant === "private" ? (vi ? "Ưu đãi yoga riêng 12 buổi" : PRIVATE_OFFER_NAME) : SHARED_OFFER_NAME
+    ? variant === "private" ? (vi ? "Ưu đãi yoga riêng 12 buổi" : PRIVATE_OFFER_NAME) : (vi ? "Ưu đãi yoga cặp đôi và gia đình" : SHARED_OFFER_NAME)
     : vi ? "Gói tập riêng" : "Package price";
 
   return (
@@ -69,8 +69,8 @@ export function HeroOfferStrip({ variant, lang = "EN" }: { variant: "private" | 
       {active && (
         <p className="mt-1 text-xs text-[color:var(--offer-muted)]">
           {vi
-            ? `Đến ${variant === "private" ? PRIVATE_DEADLINE_VI : DECEMBER_OFFER_DEADLINE_LABEL_VI} · chi tiết ở phần gói tập.`
-            : `Until ${variant === "private" ? PRIVATE_DEADLINE : DECEMBER_OFFER_DEADLINE_LABEL} · full details with the plans below.`}
+            ? `Đến ${variant === "private" ? PRIVATE_DEADLINE_VI : SHARED_DEADLINE_VI} · chi tiết ở phần gói tập.`
+            : `Until ${variant === "private" ? PRIVATE_DEADLINE : SHARED_DEADLINE} · full details with the plans below.`}
         </p>
       )}
     </div>

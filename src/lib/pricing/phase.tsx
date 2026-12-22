@@ -6,7 +6,7 @@
 // cached or long-open pages cannot keep showing an expired offer.
 // There is deliberately no URL/preview date override.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { DECEMBER_OFFER_END_UTC_MS, pricingPhaseAt, privatePhaseAt, PRIVATE_OFFER_END, type PricingPhase } from "@/lib/facts/pricing";
+import { sharedPhaseAt, SHARED_OFFER_END, type SharedPhase, DECEMBER_OFFER_END_UTC_MS, pricingPhaseAt, privatePhaseAt, PRIVATE_OFFER_END, type PricingPhase } from "@/lib/facts/pricing";
 
 const PricingAsOfContext = createContext<number | undefined>(undefined);
 
@@ -72,6 +72,10 @@ export function useOfferClock(endMs: number) {
     }, endMs);
   }, [endMs]);
   return Math.max(ctx ?? serverAsOf, clientNow ?? -Infinity);
+}
+
+export function useSharedPhase(): SharedPhase {
+  return sharedPhaseAt(useOfferClock(SHARED_OFFER_END));
 }
 
 export function usePricingPhase(): PricingPhase {

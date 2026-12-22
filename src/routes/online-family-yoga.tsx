@@ -9,7 +9,7 @@ import { socialImageMeta } from "@/lib/images";
 import { breadcrumbSchema, serviceSchema } from "@/lib/schema";
 import { waHref } from "@/lib/wa";
 import { FAMILY_OFFER, PARENT_CHILD_SECTION, FAMILY_3_PLANS, FAMILY_4_PLANS, SHARED_PRICING_TABLE, sharedPackagesFor, sharedPlansFor } from "@/lib/facts/shared-offers";
-import { usePricingPhase } from "@/lib/pricing/phase";
+import { useSharedPhase } from "@/lib/pricing/phase";
 import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 import { Users, Video, Clock, Globe2, ShieldCheck, Heart, Sparkles, CheckCircle2 } from "lucide-react";
 
@@ -118,7 +118,7 @@ function FamilyYogaPage() {
     }
   }
 
-  const pricingPhase = usePricingPhase();
+  const pricingPhase = useSharedPhase();
   const activeFamilyPlans = selectedPax === 4
     ? sharedPlansFor(FAMILY_4_PLANS, "family4", pricingPhase)
     : sharedPlansFor(FAMILY_3_PLANS, "family3", pricingPhase);
