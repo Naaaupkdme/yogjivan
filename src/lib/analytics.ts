@@ -388,6 +388,7 @@ export function trackPageView() {
 }
 
 export type CtaEvent =
+  | "class_plan_click"
   | "book_trial_click"
   | "shared_enquiry_click"
   | "whatsapp_click"
@@ -442,6 +443,18 @@ const bookingForms = {
   private_online: "private_yoga_enquiry",
   online_group: "online_group_quick_enquiry",
 } as const;
+
+// A price comparison is interest only. Use fixed service names and discard URL data.
+export function planDestination(url: URL, origin: string) {
+  if (url.origin !== origin) return;
+  const path = url.pathname.replace(/\/+$/, "") + url.hash;
+  switch (path) {
+    case "/private-online-yoga#private-plans": return "private";
+    case "/online-couples-yoga#couples-plans": return "couples";
+    case "/online-family-yoga#family-plans": return "family";
+    case "/online-yoga-classes#pricing": return "group";
+  }
+}
 
 export function bookingDestination(url: URL, origin: string) {
   if (url.origin !== origin) return;
@@ -540,6 +553,7 @@ export function trackGenerateLead(serviceCategory: string, formId: string, event
   const safeCategory = sanitizeLeadCategory(serviceCategory);
   // Only named lead flows. Never forward notes, participants or language to GA4.
   const flow =
+    formId === "smart_consultation" && funnel === "smart_consultation" ? "smart_consultation" :
     safeCategory === "private_online" &&
     (funnel === "private_yoga_demo" || funnel === "private_yoga_organic" ||
       funnel === "couples_yoga_enquiry" || funnel === "family_yoga_enquiry" ||

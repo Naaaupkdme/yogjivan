@@ -6,6 +6,14 @@ import { buildInstructions } from "./ask.server";
 import { HELP_AI } from "./ask-config";
 
 describe("help knowledge", () => {
+  it("uses the current shared package totals across languages, including expiry", () => {
+    for (const lang of ["EN", "VI", "HI"] as const) {
+      const ask = (ms: number) => priceAnswer("couple family", lang, ms).text;
+      const jan = ask(Date.UTC(2027, 0, 31, 23, 59));
+      for (const prices of ["75/139/259", "95/179/339", "115/219/409"]) expect(jan).toContain(prices);
+      expect(ask(Date.UTC(2027, 1, 1))).not.toMatch(/75\/139|95\/179|115\/219/);
+    }
+  });
   it("EN private price comes from facts", () => {
     const dec = priceAnswer("How much is a private 1-on-1 session?", "EN", Date.UTC(2026, 11, 31, 23, 59, 59));
     expect(dec.text).toContain("12 sessions US$99, 20 sessions US$159, 24 sessions US$185");

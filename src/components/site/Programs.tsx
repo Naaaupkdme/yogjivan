@@ -8,14 +8,14 @@ import {
   privatePackagesFor,
   STUDIO_PRICING_NOTE,
   PRIVATE_DEADLINE,
-  DECEMBER_OFFER_DEADLINE_LABEL,
+  SHARED_DEADLINE,
 } from "@/lib/facts/pricing";
 import { sharedPackagesFor, type SharedKind } from "@/lib/facts/shared-offers";
-import { usePrivatePhase, usePricingPhase } from "@/lib/pricing/phase";
+import { usePrivatePhase, useSharedPhase } from "@/lib/pricing/phase";
 
 export function Programs() {
   const privatePhase = usePrivatePhase();
-  const sharedPhase = usePricingPhase();
+  const sharedPhase = useSharedPhase();
   const group = ONLINE_PLANS[0];
   const solo = privatePackagesFor(privatePhase)[0];
   const sharedTotal = (kind: SharedKind) =>
@@ -109,7 +109,7 @@ export function Programs() {
       )}
       {sharedPhase !== "regular" && (
         <p className="mt-1 text-sm">
-          Couples and family offers end {DECEMBER_OFFER_DEADLINE_LABEL}.
+          Couples and family offers end {SHARED_DEADLINE}.
         </p>
       )}
       <div

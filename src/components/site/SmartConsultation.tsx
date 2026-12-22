@@ -95,6 +95,7 @@ export function SmartConsultation() {
           status: "submitted",
           meta: {
             lead_event_id: leadEventId,
+            funnel: "smart_consultation",
           },
         }),
         onSuccess: ({ outcome }) => {

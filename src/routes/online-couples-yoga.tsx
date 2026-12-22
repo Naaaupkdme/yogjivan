@@ -9,7 +9,7 @@ import { socialImageMeta } from "@/lib/images";
 import { breadcrumbSchema, serviceSchema } from "@/lib/schema";
 import { waHref } from "@/lib/wa";
 import { COUPLES_OFFER, COUPLES_PLANS, SHARED_PRICING_TABLE, sharedPlansFor } from "@/lib/facts/shared-offers";
-import { usePricingPhase } from "@/lib/pricing/phase";
+import { useSharedPhase } from "@/lib/pricing/phase";
 import { DecemberOfferNote } from "@/components/site/DecemberOfferNote";
 import { Users, Video, Clock, Globe2, ShieldCheck, HeartHandshake, Sparkles, CheckCircle2 } from "lucide-react";
 
@@ -112,7 +112,7 @@ export const Route = createFileRoute("/online-couples-yoga")({
 
 function CouplesYogaPage() {
   const [selectedPlan, setSelectedPlan] = useState<string>("");
-  const couplesPlans = sharedPlansFor(COUPLES_PLANS, "couples", usePricingPhase());
+  const couplesPlans = sharedPlansFor(COUPLES_PLANS, "couples", useSharedPhase());
 
   function handleSelectPlan(plan: string) {
     setSelectedPlan(plan);

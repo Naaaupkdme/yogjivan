@@ -1,6 +1,6 @@
 import { matchesJournal } from "./journal-search";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bookingDestination, trackFormStart, trackGenerateLead } from "./analytics";
+import { planDestination, bookingDestination, trackFormStart, trackGenerateLead } from "./analytics";
 import { BLOG_POSTS, formatJournalDate } from "./blog-posts";
 import { WORKDAY_POSTS } from "./blog/workday";
 import { cities, slots } from "./facts/group-schedule";
@@ -42,6 +42,18 @@ describe("journal links and dates", () => {
 describe("enquiry measurement", () => {
   afterEach(() => vi.unstubAllGlobals());
   const origin = "https://www.yogjivan.com";
+  it("keeps plan visits distinct from bookings without sending URL fields", () => {
+    for (const [path, format] of [
+      ["/online-couples-yoga#couples-plans", "couples"], ["/online-family-yoga#family-plans", "family"],
+      ["/private-online-yoga?name=test#private-plans", "private"], ["/online-yoga-classes#pricing", "group"],
+    ] as const) {
+      const url = new URL(path, origin);
+      expect(planDestination(url, origin)).toBe(format);
+      expect(bookingDestination(url, origin)).toBeUndefined();
+      expect(planDestination(new URL(path, "https://example.org"), origin)).toBeUndefined();
+    }
+    expect(planDestination(new URL("/careers#pricing", origin), origin)).toBeUndefined();
+  });
   it("only counts first-party enquiry targets", () => {
     const read = (path: string) => bookingDestination(new URL(path, origin), origin);
     expect(read("/private-online-yoga#private-enquiry")?.service_category).toBe("private_online");

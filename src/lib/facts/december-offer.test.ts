@@ -1,3 +1,4 @@
+import { sharedPhaseAt } from "./pricing";
 import { describe, expect, it } from "vitest";
 import {
   DECEMBER_OFFER_DEADLINE_LABEL,
@@ -63,13 +64,13 @@ describe("solo private packages", () => {
   });
 });
 
-describe("shared December Launch Offer (totals cover all participants)", () => {
+describe("shared offer (totals cover all participants)", () => {
   it("Couples 6/12/24 = $75/$139/$259", () => {
-    expect(totals(sharedPackagesFor("couples", "december2026"))).toEqual([75, 139, 259]);
+    expect(totals(sharedPackagesFor("couples", "offer"))).toEqual([75, 139, 259]);
   });
   it("Family of 3 = $95/$179/$339; Family of 4 = $115/$219/$409", () => {
-    expect(totals(sharedPackagesFor("family3", "december2026"))).toEqual([95, 179, 339]);
-    expect(totals(sharedPackagesFor("family4", "december2026"))).toEqual([115, 219, 409]);
+    expect(totals(sharedPackagesFor("family3", "offer"))).toEqual([95, 179, 339]);
+    expect(totals(sharedPackagesFor("family4", "offer"))).toEqual([115, 219, 409]);
   });
   it("after December falls back to the unchanged regular prices", () => {
     expect(totals(sharedPackagesFor("couples", "regular"))).toEqual([192, 349, 669]);
@@ -80,16 +81,16 @@ describe("shared December Launch Offer (totals cover all participants)", () => {
     expect([SHARED_PRICING_TABLE.couples.singleUSD, SHARED_PRICING_TABLE.family3.singleUSD, SHARED_PRICING_TABLE.family4.singleUSD]).toEqual([36, 44, 52]);
   });
   it("December cards carry no savings claim and keep plan values", () => {
-    const dec = sharedPlansFor(COUPLES_PLANS, "couples", "december2026");
+    const dec = sharedPlansFor(COUPLES_PLANS, "couples", "offer");
     expect(dec.map((c) => c.planValue)).toEqual(COUPLES_PLANS.map((c) => c.planValue));
     expect(dec[1]?.pricing).toBe("US$139 total for 2 adults");
     expect(dec.some((c) => c.comparison || c.discountNote)).toBe(false);
     expect(dec[3]?.pricing).toBe("Quote by enquiry");
   });
   it("form summary matches cards for the phase", () => {
-    expect(getSharedPlanSummary("couples", 2, "12-Session Plan", "december2026")?.headline).toContain("US$139 total");
+    expect(getSharedPlanSummary("couples", 2, "12-Session Plan", "offer")?.headline).toContain("US$139 total");
     expect(getSharedPlanSummary("couples", 2, "12-Session Plan", "regular")?.headline).toContain("US$349 total");
-    expect(getSharedPlanSummary("couples", 2, "Single Session", "december2026")?.headline).toContain("US$36 total");
+    expect(getSharedPlanSummary("couples", 2, "Single Session", "offer")?.headline).toContain("US$36 total");
   });
 });
 
@@ -103,12 +104,18 @@ describe("December offer eligibility", () => {
   });
 });
 
-describe("shared December totals expire at the cutoff", () => {
-  it("12-session totals switch at 2027-01-01T00:00:00Z", () => {
-    const at = (ms: number) => sharedPackagesFor("couples", pricingPhaseAt(ms))[1]?.totalUSD;
-    expect(at(Date.UTC(2026, 11, 31, 23, 59, 59, 999))).toBe(139);
-    expect(at(Date.UTC(2027, 0, 1))).toBe(349);
-    expect(sharedPackagesFor("family3", pricingPhaseAt(Date.UTC(2027, 0, 1)))[1]?.totalUSD).toBe(429);
-    expect(sharedPackagesFor("family4", pricingPhaseAt(Date.UTC(2026, 11, 15)))[1]?.totalUSD).toBe(219);
+describe("shared packs have their own UK cutoff", () => {
+  it("keeps all nine totals through January independently of private 20/24 prices", () => {
+    const end = Date.UTC(2027, 1, 1);
+    for (const ms of [Date.UTC(2027, 0, 1), end - 1]) {
+      const phase = sharedPhaseAt(ms);
+      expect(totals(sharedPackagesFor("couples", phase))).toEqual([75, 139, 259]);
+      expect(totals(sharedPackagesFor("family3", phase))).toEqual([95, 179, 339]);
+      expect(totals(sharedPackagesFor("family4", phase))).toEqual([115, 219, 409]);
+      expect(pricingPhaseAt(ms)).toBe("regular");
+    }
+    expect(sharedPhaseAt(end)).toBe("regular");
+    expect(sharedPhaseAt(NaN)).toBe("regular");
+    expect(sharedPackagesFor("couples", sharedPhaseAt(end))[1]?.totalUSD).toBe(349);
   });
 });

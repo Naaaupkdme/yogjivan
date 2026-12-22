@@ -1,3 +1,4 @@
+import { SessionComparison } from "@/components/site/SessionComparison";
 import { formatJournalDate, readingTime } from "@/lib/blog-posts";
 import { Fragment, type ReactNode } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
@@ -221,6 +222,7 @@ function BlogArticle() {
                 <h2 id={block.id} className="scroll-mt-28 font-display text-2xl md:text-3xl leading-tight mt-10">{block.text}</h2>
                 {block.id === "choose-a-pose" && <PracticeChoice />}
                 {block.id === "frame-check" && <CameraViews />}
+                {block.id === "session-totals" && <SessionComparison />}
               </Fragment>
             );
             if (block.type === "p") return <p key={i} className="text-base leading-relaxed text-foreground/85">{renderInlineText(block.text)}</p>;

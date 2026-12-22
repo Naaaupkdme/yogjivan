@@ -23,7 +23,7 @@ import { LanguageSuggestionBanner } from "@/components/site/LanguageSuggestionBa
 import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { CareersStickyCTA } from "@/components/careers/CareersStickyCTA";
-import { bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, CONSENT_DEFAULTS, QA_SOURCE, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
+import { planDestination, bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, CONSENT_DEFAULTS, QA_SOURCE, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
 import { captureAttribution, onConsentAttributionSync } from "@/lib/attribution";
 import { pageViewKey } from "@/lib/group-navigation";
 import { LanguageProvider } from "@/lib/language";
@@ -475,6 +475,11 @@ function RootComponent() {
         } else {
           const id = el.getAttribute("aria-controls");
           destinationUrl.hash = id === "start-live-online-yoga" ? "schedule" : id || "";
+        }
+        const plan = planDestination(destinationUrl, window.location.origin);
+        if (plan) {
+          if (!deduped("plan:" + plan)) trackCta("class_plan_click", where, { class_format: plan });
+          return;
         }
         const destination = bookingDestination(destinationUrl, window.location.origin);
         if (destination) {
