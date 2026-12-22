@@ -1,6 +1,7 @@
 import { formatJournalDate, readingTime } from "@/lib/blog-posts";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { PracticeChoice, CameraViews } from "@/components/site/GuideAids";
 import { ArrowLeft } from "lucide-react";
 import { getPostBySlug, relatedPosts, type BlogPost } from "@/lib/blog-posts";
 import { breadcrumbSchema } from "@/lib/schema";
@@ -215,7 +216,13 @@ function BlogArticle() {
 
         <div className="mt-12 space-y-6">
           {post.body.map((block, i) => {
-            if (block.type === "h2") return <h2 key={i} id={block.id} className="scroll-mt-28 font-display text-2xl md:text-3xl leading-tight mt-10">{block.text}</h2>;
+            if (block.type === "h2") return (
+              <Fragment key={i}>
+                <h2 id={block.id} className="scroll-mt-28 font-display text-2xl md:text-3xl leading-tight mt-10">{block.text}</h2>
+                {block.id === "choose-a-pose" && <PracticeChoice />}
+                {block.id === "frame-check" && <CameraViews />}
+              </Fragment>
+            );
             if (block.type === "p") return <p key={i} className="text-base leading-relaxed text-foreground/85">{renderInlineText(block.text)}</p>;
             if (block.type === "ul") return (
               <ul key={i} className="ml-5 list-disc space-y-2 text-foreground/85">

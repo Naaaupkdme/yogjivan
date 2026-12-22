@@ -160,8 +160,7 @@ function OnlineYogaClassesPage() {
             Live online yoga classes <em>before or after work</em>
           </h1>
           <p>
-            Practise at home with a teacher who can see you, guide you and adapt each pose.
-            Beginners are welcome.
+            Choose two or four classes a week. Your teacher watches on video and suggests a version you can try at home. Beginners are welcome.
           </p>
           <ul>
             <li>
@@ -184,7 +183,7 @@ function OnlineYogaClassesPage() {
               Compare plans <ChevronDown size={16} />
             </a>
           </div>
-          <p className="yj-free">One free class per new student. No card needed.</p>
+          <p className="yj-free">One free class per new student. No card needed. Choose your city to see local times.</p>
         </div>
       </header>
       <GroupSchedule />
