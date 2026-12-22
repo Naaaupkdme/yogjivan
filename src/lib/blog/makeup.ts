@@ -16,13 +16,16 @@ export const MAKEUP_GUIDE: BlogPost = {
   metaDescription:
     "Missed a live group yoga class? Check the four-week window, see how one class credit works and use a short message to ask about another time.",
   date: "2026-12-15",
-  updated: "2026-12-16",
+  updated: "2026-12-22",
   read: "2 min",
   keyTakeaways: [
     "Ask about a suitable group within the same four-week block.",
     "Wait for the team to confirm an available place before joining.",
   ],
-  body: [
+  faqs: [
+      { q: "Can I use the make-up option every week on a rotating shift?", a: "A replacement depends on a suitable opening. Before paying, send the dates of both shifts and ask which classes you can attend in a single four-week block. Count only confirmed times when choosing a plan." },
+    ],
+    body: [
     { type: "p", text: ONLINE_CLASS.makeup },
     { type: "h2", text: "Can I join another group if I miss Monday’s class?" },
     {

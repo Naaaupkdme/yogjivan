@@ -4,7 +4,7 @@ import { ONLINE_PLANS, groupDescription, formatUSD } from "./facts/pricing";
 
 function guide(slug: string) {
   const article = getPostBySlug(slug);
-  expect(article?.updated).toBe(slug === "how-much-do-online-yoga-classes-cost" ? "2026-12-22" : "2026-12-16");
+  expect(article?.updated).toBe(slug === "how-much-do-online-yoga-classes-cost" || slug === "first-live-online-yoga-class" ? "2026-12-22" : "2026-12-16");
   return JSON.stringify(article?.body);
 }
 

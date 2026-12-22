@@ -150,7 +150,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Classes are 60 minutes with a maximum of eight students and real-time verbal guidance.",
       ONLINE_CLASS.makeup,
     ],
-    updated: "2026-12-16",
+    updated: "2026-12-22",
     body: [
       { type: "h2", text: "How do online yoga classes work?" },
       { type: "p", text: "Choose a [group time in your city](/online-yoga-classes#schedule) or arrange a [private session](/private-online-yoga). Once the time is confirmed, join by video from home. Your teacher watches you move, explains each step and can suggest a different option while you practise." },
@@ -186,6 +186,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       { label: "About Master Anil", to: "/about" },
     ],
     faqs: [
+      { q: "What should I check before I pay for more classes?", a: "After the trial, see if you can name one instruction you used, hear the teacher clearly from your mat and find two realistic dates for next week. If timing was the only problem, ask about another group before changing format." },
       { q: "Do I have to keep my camera on?", a: "Camera on is expected in live classes, because it is what makes real-time posture correction possible. We explain framing and privacy during onboarding." },
       { q: "What if I miss a class?", a: ONLINE_CLASS.makeup },
       { q: "Which languages are classes taught in?", a: "English." },
@@ -596,7 +597,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Practical one-camera setup for two adults practising online yoga together: mat spacing, standing and floor fit checks, room clearance, and shared booking.",
     read: "5 min",
     date: "2026-11-14",
-    updated: "2026-11-25",
+    updated: "2026-12-22",
     keyTakeaways: [
       "Place two mats parallel with 0.5 to 1 metre between them so both adults can stretch without colliding.",
       "Start with the device about 3 metres away at knee-to-hip height in landscape mode — distance is a starting point, adjust using your camera preview.",
@@ -656,6 +657,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       { label: "Private Online Family Yoga (3–4 people)", to: "/online-family-yoga", hash: "plan-session" },
     ],
     faqs: [
+      { q: "How can we tell if one camera will work for both of us?", a: "Use the self-view with both mats in place. Have one person stand at the far edge while the other sits near the camera, then swap. If either person disappears behind the other, move the mats side by side and test again." },
       {
         q: "Do we need two separate webcams or devices?",
         a: "No. The standard and most comfortable setup is two adults sharing one room, one camera and one screen.",

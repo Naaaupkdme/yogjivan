@@ -20,6 +20,10 @@ const CANONICAL = "https://www.yogjivan.com/online-couples-yoga";
 
 const FAQS = [
   {
+    q: "Do we each need a membership for 12 couples classes?",
+    a: "One shared booking covers two people practising together. A 12-session pack gives you 12 dates together. If you want separate lesson times, compare individual private plans before you book.",
+  },
+  {
     q: "What is couples yoga online?",
     a: "Two adults share one private video class with a teacher. You can be partners, friends or relatives. Each person can practise a different version of the same movement on their own mat.",
   },

@@ -288,7 +288,7 @@ describe("analytics - privacy-safe lead categorization", () => {
       expect(isSensitiveHealthPath("/contact")).toBe(false);
     });
 
-    it.each(["/private-online-yoga", "/online-yoga-classes", "/book-online-yoga/", "/contact", "/"])(
+    it.each(["/private-online-yoga", "/online-yoga-classes", "/book-online-yoga/", "/contact", "/", "/online-couples-yoga", "/online-family-yoga", "/vi/lop-yoga-online", "/vi/yoga-1-kem-1-online"])(
       "pairs ViewContent with the first permitted PageView on %s", async (route) => {
         const api = await import("./analytics");
         api.resetMetaPageViewTracking();
@@ -320,6 +320,32 @@ describe("analytics - privacy-safe lead categorization", () => {
       expect(document.head.appendChild).not.toHaveBeenCalled();
       expect(mockGtag).not.toHaveBeenCalled();
       expect(mockFbq).not.toHaveBeenCalled();
+    });
+
+    it("revokes an initialized pixel once and restores it only with permission", async () => {
+      const api = await import("./analytics");
+      api.resetMetaPageViewTracking();
+      window.location.pathname = "/online-family-yoga";
+      for (const marketing of [true, false, false, true]) {
+        const choice = { analytics: true, marketing };
+        window.localStorage.setItem("yj_cookie_consent_v2", JSON.stringify(choice));
+        api.applyConsent(choice);
+      }
+      expect(mockFbq.mock.calls.filter((c: unknown[]) => c[0] === "consent")).toEqual([
+        ["consent", "revoke"], ["consent", "grant"],
+      ]);
+    });
+
+    it.each([
+      ["book_online_yoga", "group"], ["online_group_quick_enquiry", "group"],
+      ["shared_yoga_couples", "couples"], ["shared_yoga_family", "family"],
+      ["shared_yoga_parent_child", "parent_child"], ["private_yoga_enquiry", "private"],
+      ["other", undefined],
+    ])("attributes a booking only by known form name %s", async (form, format) => {
+      const api = await import("./analytics");
+      window.location.pathname = "/programs";
+      api.gaEvent("booking_form_start", { form_id: form! });
+      expect(mockGtag.mock.calls.at(-1)?.[2].class_format).toBe(format);
     });
 
     it("does not add ViewContent on unrelated pages or reuse health-page traffic", async () => {
@@ -504,7 +530,7 @@ describe("analytics - privacy-safe lead categorization", () => {
       applyConsent({ analytics: true, marketing: false });
 
       metaEvent("Lead", { content_category: "contact" });
-      expect(mockFbq).not.toHaveBeenCalled();
+      expect(mockFbq.mock.calls).toEqual([["consent", "revoke"]]);
 
       // 8. Regrant consent
       window.localStorage.setItem("yj_cookie_consent_v2", JSON.stringify({ analytics: true, marketing: true }));

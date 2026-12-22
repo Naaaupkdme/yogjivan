@@ -22,6 +22,9 @@ export const WORKDAY_POSTS: BlogPost[] = [
       "Test the plan against a busy office day and a work-from-home day.",
       "Check local weekdays as well as the clock.",
     ],
+    faqs: [
+      { q: "Which time should I try if my meetings often run late?", a: "Look at the last two weeks in your calendar. Count the evenings when you were home and ready by class time. Compare that with mornings when you could finish before your first call or commute. Try the slot that survived more real workdays." },
+    ],
     body: [
       {
         type: "p",

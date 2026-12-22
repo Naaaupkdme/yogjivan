@@ -96,6 +96,8 @@ export const BOOKING_GUIDES: BlogPost[] = [
     "metaDescription": "Choose a parent–child, three-person or four-person online yoga session. Compare household prices and see what to include in an adult-led enquiry.",
     "read": "3 min",
     "date": "2026-11-22",
+    "updated": "2026-12-22",
+    "faqs": [{"q": "Is a family pack a pool of individual lessons?", "a": "Each date is shared by the people on the booking. If three relatives want three separate time slots, ask about one-to-one teaching. For a joint class, send the headcount and a time when everyone can be in the room."}],
     "body": [
       {
         "type": "h2",

@@ -213,6 +213,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       "Private sessions let a beginner ask questions without holding a class up.",
       "Choose a frequency you can realistically sustain and discuss it with your teacher.",
     ],
+    updated: "2026-12-22",
     body: [
       { type: "p", text: "Some people put off starting yoga because they do not want to be the least experienced person in the room. Private online sessions remove that room entirely: it is you, your teacher and an hour built around what you can currently do." },
       { type: "h2", text: "You do not need to be flexible" },
@@ -245,6 +246,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       { label: "Live Online Yoga Classes", to: "/online-yoga-classes" },
     ],
     faqs: [
+      { q: "What can I ask the teacher to do in my first lesson?", a: "Try this request. “I lose track when we move from standing to sitting. Could you show me the transition, watch me try it and give me one cue to remember?” That gives you a way to judge whether the pace suits you." },
       { q: "I am not flexible at all. Can I still start?", a: "Yes. Postures are adapted to your current range from the first session; flexibility is a result of practice, not a requirement." },
       { q: "How often should a beginner practise?", a: "Choose a frequency you can realistically sustain, and discuss it with your teacher so your sessions and home practice fit your week." },
       { q: "Is private more suitable than a group class for beginners?", a: "It depends on you. Private gives full attention and privacy; group classes give routine and community at a lower cost." },
@@ -319,6 +321,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       "Clear answers on continuity, privacy and pricing are a good sign.",
       "These checks apply to any teacher, not only to Yog Jivan.",
     ],
+    updated: "2026-12-22",
     body: [
       { type: "p", text: "Booking a private teacher online means working closely with someone you have not met in person. These nine checks are worth applying before you pay for anything — with us or with anyone else." },
       { type: "h2", text: "1. Is the session live and interactive?" },
@@ -357,6 +360,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       { label: "About Yog Jivan", to: "/about" },
     ],
     faqs: [
+      { q: "How do I compare two trial classes fairly?", a: "Ask both teachers to help with the same movement. After each call, write down the instruction you could repeat on your own, whether you had time to try again and which weekly slot you could keep. Compare package prices after that." },
       { q: "What is the most important question to ask?", a: "Whether the session is live and whether the teacher will actually observe and respond to you. Several of the other checks follow from that." },
       { q: "Is a cheaper recorded programme good enough?", a: "It can help you build a routine, but it cannot observe you live or personalise cues in real time." },
       { q: "How do I know a teacher is trustworthy?", a: "Look for a safety-aware conversation before teaching, verifiable public information, clear pricing and no promises of guaranteed medical outcomes." },
