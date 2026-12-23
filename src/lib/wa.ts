@@ -50,6 +50,11 @@ export function waDirectHref(intent: WaIntent = "general"): string {
 /** Best-guess intent from the current route, so generic CTAs stay contextual. */
 export function waIntentForPath(pathname: string): WaIntent {
   const p = (pathname.replace(/\/+$/, "") || "/").toLowerCase();
+  // Setup and comparison articles do not indicate a choice of class.
+  if (p === "/blog/partner-yoga-poses-for-two-beginners") return "couples";
+  if (["/blog/online-yoga-camera-setup", "/blog/online-yoga-for-two-camera-setup",
+    "/blog/how-much-do-online-yoga-classes-cost", "/blog/private-online-yoga-vs-group-classes",
+    "/blog/first-live-online-yoga-class", "/blog/planning-online-yoga-together"].includes(p)) return "general";
   if (p.includes("couples")) return "couples";
   if (p.includes("family")) return "family";
   if (p.includes("private") || p.includes("personal-training") || p.includes("1-on-1")) return "private";

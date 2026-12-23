@@ -66,6 +66,7 @@ export function formatTelegramAlert(p: LeadPayload, reply: string, crmUrl: strin
       `• Experience: ${clip(p.experience_level ?? (p.beginner ? "Beginner" : null), 40)}`,
       `• Preferred Time: ${clip(p.preferred_time, 40)}`,
       `• Source: ${clip(p.landing_page ?? p.source, 60)}`,
+      ...(p.funnel === "website_form_unclassified" ? ["• Check which form the visitor used."] : []),
       `• Priority: ${clip(p.priority, 10)}`,
     ],
     ...(p.ai ? [[

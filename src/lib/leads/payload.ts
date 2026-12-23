@@ -77,7 +77,10 @@ export function priorityFor(service: ServiceKind, phoneValid: boolean, name: str
 export function buildLeadPayload(l: LeadRow): { payload: LeadPayload; reply: string } {
   const meta = (l.meta ?? {}) as Record<string, unknown>;
   const phone = normalizePhone(l.whatsapp);
-  const funnel = str(meta.funnel);
+  // Keep missing form provenance distinct from a confirmed demo or a specific plan.
+  const funnel = str(meta.funnel) ?? (l.source === "website" && str(meta.lead_event_id)
+    ? "website_form_unclassified"
+    : null);
   const health = Boolean(l.health_present);
   const goals = (l.goals ?? []).map((g) => String(g).slice(0, 80)).slice(0, 10);
   const service = classifyService({ preferred_experience: l.preferred_experience, funnel, source: l.source });
