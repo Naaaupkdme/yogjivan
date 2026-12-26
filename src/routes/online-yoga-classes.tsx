@@ -1,3 +1,4 @@
+import { ProgressSample } from "@/components/site/ProgressSample";
 import { ArrowRight, Clock3, ChevronDown, UsersRound, Sunrise } from "lucide-react";
 import { groupLanguageLinks } from "@/lib/locale-routes";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -187,6 +188,7 @@ function OnlineYogaClassesPage() {
         </div>
       </header>
       <GroupSchedule />
+      <ProgressSample page="group" />
       <div className="container-luxe max-w-5xl">
         <h2 className="mb-4 font-display text-3xl">Before your first group class</h2>
         {FAQS.map(({ q, a }) => (

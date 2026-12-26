@@ -1,0 +1,315 @@
+.yj-example-jump {
+  color: var(--action);
+  font-weight: 700;
+  font-size: 15px;
+  display: inline-flex;
+  gap: 0.6rem;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: 6px;
+}
+.yj-preview-link {
+  background: var(--surface-2);
+  max-width: 1120px;
+  margin: 24px auto;
+  padding: 18px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  justify-content: space-between;
+  border-inline-start: 3px solid var(--brass);
+}
+.yj-preview-link a {
+  color: var(--action);
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.yj-example {
+  padding-block: clamp(24px, 3.4vw, 48px);
+  background: var(--paper);
+  border-block: 1px solid var(--fine);
+  scroll-margin-top: 94px;
+  color: var(--ink);
+  font: 500 16px/1.55 var(--font-sans, system-ui);
+}
+.yj-ex-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  column-gap: clamp(32px, 6vw, 90px);
+  align-items: center;
+}
+.yj-explain {
+  align-self: end;
+}
+.yj-explain h2 {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4.3vw, 62px);
+  line-height: 1.03;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  margin: 16px 0;
+}
+.yj-explain p {
+  max-width: 47ch;
+  line-height: 1.65;
+  color: var(--sub);
+}
+.yj-ex-links {
+  align-self: start;
+}
+.yj-ex-links ol {
+  margin: 22px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: moment;
+}
+.yj-ex-links li {
+  position: relative;
+  counter-increment: moment;
+  padding: 9px 0 9px 44px;
+  font-size: 15px;
+}
+.yj-ex-links li:before {
+  content: "0" counter(moment);
+  position: absolute;
+  left: 0;
+  top: 12px;
+  color: var(--brass);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  font-weight: 750;
+}
+.yj-ex-links li b {
+  display: block;
+  font-size: 16px;
+}
+.yj-ex-links p {
+  font-size: 14px;
+  color: var(--sub);
+  max-width: 45ch;
+  margin-bottom: 18px;
+}
+.yj-example-paper {
+  grid-row: 1/3;
+  grid-column: 2;
+  min-width: 0;
+  width: 100%;
+  max-width: 620px;
+  background: var(--light);
+  border-radius: 24px;
+  padding: clamp(18px, 2vw, 28px);
+  border: 1px solid var(--fine);
+  box-shadow: 0 18px 52px #5b492113;
+  font-variant-numeric: tabular-nums;
+}
+.yj-ex-heading,
+.yj-ex-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.yj-ex-heading h3,
+.yj-ex-result strong {
+  font: 650 29px/1.1 var(--font-display, Georgia);
+  letter-spacing: -0.02em;
+}
+.yj-ex-heading span {
+  color: var(--brass);
+  font-size: 14px;
+  font-weight: 750;
+}
+.yj-ex-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 0.88fr 0.74fr;
+  gap: 5px;
+  margin: 15px 0;
+}
+.yj-ex-tabs button {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  min-height: 46px;
+  padding: 6px 3px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.yj-ex-tabs button[aria-pressed="true"] {
+  background: var(--action);
+  color: #fff;
+}
+.yj-ex-tabs button:hover {
+  border-color: var(--brass);
+}
+.yj-example :is(a, button):focus-visible,
+.yj-example-jump:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 3px;
+}
+.yj-ex-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.yj-ex-pair > div {
+  background: #fcf0df;
+  color: #884121;
+  padding: 13px 0 6px;
+  border-radius: 16px;
+  text-align: center;
+}
+.yj-ex-pair > div + div {
+  background: #e0efe5;
+  color: #0c5447;
+}
+.yj-ex-pair span {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+}
+.yj-ex-pair strong {
+  display: block;
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 1.25;
+  font-weight: 720;
+}
+.yj-ex-pair em {
+  font-size: 17px;
+  font-weight: 650;
+  font-style: normal;
+}
+.yj-ex-pair svg {
+  display: block;
+  width: 100%;
+  max-width: 205px;
+  height: clamp(126px, 12vw, 166px);
+  margin: auto;
+}
+.yj-ex-result {
+  margin: 15px 0 12px;
+}
+.yj-ex-result span {
+  color: var(--sub);
+  font-size: 14px;
+}
+.yj-ex-sequence {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  border-top: 1px solid var(--fine);
+  padding: 14px 0;
+}
+.yj-ex-sequence span,
+.yj-ex-sequence b {
+  display: block;
+  font-size: 14px;
+}
+.yj-ex-sequence i {
+  display: block;
+  margin-top: 6px;
+  height: 5px;
+  background: var(--action);
+  border-radius: 4px;
+}
+.yj-ex-note {
+  padding: 13px 16px;
+  background: var(--surface-2);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.yj-ex-note b {
+  color: var(--brass);
+}
+.yj-example-paper .yj-ex-disclaimer {
+  font-size: 13px;
+  margin: 12px 0 0;
+  color: var(--sub);
+}
+@media (max-width: 930px) {
+  .yj-ex-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: stretch;
+    max-width: 680px;
+  }
+  .yj-explain,
+  .yj-ex-links {
+    align-self: auto;
+  }
+  .yj-explain h2 {
+    font-size: clamp(34px, 6.5vw, 42px);
+    margin: 9px 0;
+  }
+  .yj-ex-links ol {
+    margin: 0 0 12px;
+  }
+  .yj-explain p {
+    max-width: none;
+    font-size: 15px;
+  }
+  .yj-ex-links li {
+    padding-block: 6px;
+  }
+  .yj-ex-links li:before {
+    top: 8px;
+  }
+}
+@media (max-width: 560px) {
+  .yj-example-paper {
+    padding: 14px;
+  }
+  .yj-ex-tabs {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 12px 0;
+  }
+  .yj-ex-pair {
+    gap: 6px;
+  }
+  .yj-ex-pair svg {
+    height: auto;
+    aspect-ratio: 184/166;
+  }
+  .yj-ex-heading h3 {
+    font-size: 26px;
+  }
+  .yj-ex-result {
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+  }
+  .yj-ex-links .btn-gold {
+    max-width: 100%;
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yj-ex-pair {
+    animation: yj-appear 0.26s ease-out;
+  }
+  @keyframes yj-appear {
+    from {
+      opacity: 0.65;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
