@@ -293,16 +293,17 @@ function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const publicOrigin = isPublicAnalyticsOrigin(useRouter().origin);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
+  const isMember = /^\/(class-pass|auth)(\/|$)/.test(pathname);
   return (
     <html data-theme="ivory" lang={isViPath(pathname) ? "vi" : "en"}>
       <head>
         {/* Google Tag Manager — container infrastructure only. */}
-        {!isRecruitment && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
+        {!isMember && !isRecruitment && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
         <HeadContent />
       </head>
       <body>
         {/* Google Tag Manager (noscript) */}
-        {publicOrigin && !isRecruitment && <noscript>
+        {publicOrigin && !isMember && !isRecruitment && <noscript>
           <iframe
             src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
             height="0"
@@ -324,14 +325,17 @@ function RootComponent() {
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  const isMember = /^\/(class-pass|auth)(\/|$)/.test(pathname);
   // Google Advanced Consent Mode v2: denied defaults are set before gtag.js
   // loads (cookieless measurement), Meta Pixel stays blocked until marketing
   // consent. See src/lib/analytics.ts.
   useEffect(() => {
+    if (isMember) return;
     initAnalytics();
     captureAttribution();
     let lastKey = "";
     const sendPageView = () => {
+      if (/^\/(class-pass|auth)(\/|$)/.test(window.location.pathname)) return;
       captureAttribution();
       const key = pageViewKey(window.location);
       if (key === lastKey) return; // ignore hash-only / repeat resolutions
@@ -349,7 +353,7 @@ function RootComponent() {
       unsub();
       unsubConsent();
     };
-  }, [router]);
+  }, [router, isMember]);
 
 
   // Global hash-scroll: after any navigation or on initial load, if the URL has
@@ -402,6 +406,7 @@ function RootComponent() {
   // CTA location and destination type are sent. Meta "Lead" is NOT fired here —
   // it only fires after a confirmed lead insert (see SmartConsultation).
   useEffect(() => {
+    if (isMember) return;
     const WHATSAPP_RE = /wa\.me|api\.whatsapp\.com|whatsapp\.com\/send|\/go\/whatsapp/i;
     const TRIAL_RE = /(book\s+(a\s+)?free\s+trial|free\s+trial|book\s+trial|personal\s+consultation|personalize\s+my\s+recommendation)/i;
     let lastKey = "";
@@ -504,7 +509,7 @@ function RootComponent() {
       uninstallWa();
       uninstallReplay();
     };
-  }, []);
+  }, [isMember]);
 
   // Paid-traffic landing pages run without site navigation, footer or floating
   // widgets so the page has exactly one conversion path.
@@ -514,6 +519,7 @@ function RootComponent() {
   const publicOrigin = isPublicAnalyticsOrigin(useRouter().origin);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
 
+  if (pathname.replace(/\/+$/, "") === "/class-pass") return <QueryClientProvider client={queryClient}><Outlet /></QueryClientProvider>;
   if (isBareLanding) {
     return (
       <QueryClientProvider client={queryClient}>
