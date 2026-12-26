@@ -443,6 +443,18 @@ export function languagePreference(): string {
   return nav || "unknown";
 }
 
+// Only classify an explicit, local class CTA. Never forward the link or chat text.
+const WHATSAPP_FORMATS = new Set(["private", "group", "couples", "family"]);
+export function whatsappClassFormat(href: string, origin: string) {
+  try {
+    const url = new URL(href, origin);
+    const choices = url.searchParams.getAll("i");
+    if (url.origin === origin && url.pathname === "/go/whatsapp" &&
+        choices.length === 1 && WHATSAPP_FORMATS.has(choices[0])) return choices[0];
+  } catch { /* Keep unrecognized destinations unclassified. */ }
+  return undefined;
+}
+
 export function trackCta(
   name: CtaEvent,
   ctaLocation: string,

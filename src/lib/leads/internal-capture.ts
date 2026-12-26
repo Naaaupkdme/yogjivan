@@ -22,7 +22,8 @@ export const internalCaptureSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(120),
   whatsapp: z.string().trim().min(5, "Valid phone number required").max(40),
   email: z.union([z.string().trim().email().max(200), z.literal("")]).optional().nullable(),
-  service: z.string().trim().max(120).default("Private 1-on-1 online yoga"),
+  // The operator must confirm the class before creating a sales lead.
+  service: z.string().trim().min(1, "Confirm the class first").max(120),
   shared_format: z.string().trim().refine((v) => !v || VALID_SHARED_FORMATS.has(v as any), "Invalid shared format").optional().nullable(),
   participant_count: z.number().int().refine((v) => !v || VALID_PARTICIPANT_COUNTS.has(v as any), "Invalid participant count").optional().nullable(),
   plan_sessions: z.string().trim().refine((v) => !v || VALID_PLAN_SESSIONS.has(v), "Invalid plan").optional().nullable(),

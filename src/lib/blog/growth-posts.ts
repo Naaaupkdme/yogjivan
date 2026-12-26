@@ -339,11 +339,11 @@ export const GROWTH_POSTS: BlogPost[] = [
     cluster: "online",
     primaryKeyword: "how to set up a camera for online yoga",
     title: "How to set up your camera for online yoga",
-    seoTitle: "Online Yoga Camera Setup & Zoom Equipment",
+    seoTitle: "How to Set Up Your Camera for a Live Online Yoga Class",
     excerpt:
       "Place your camera on a stable surface in landscape, aim diagonally toward your mat, and check both standing and floor views before class starts.",
     metaDescription:
-      "What do you need for Zoom yoga? Check your phone, sound and lighting, then test two camera views so your teacher can see you standing and on the mat.",
+      "Joining a yoga class on Zoom? Position your phone or laptop so your teacher can see your feet, hands and mat. Try this 30-second check before your first class.",
     read: "6 min",
     date: "2026-08-06",
     keyTakeaways: [
@@ -352,7 +352,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Keep lighting in front of you rather than behind to avoid becoming a dark silhouette.",
       "Use recommended distances as starting points: 2–2.5 m for solo, ~3 m for two adults, and 3.5–4.5 m for family.",
     ],
-    updated: "2026-12-22",
+    updated: "2026-12-23",
     body: [
       { type: "h2", id: "zoom-equipment", text: "What equipment do I need for Zoom yoga sessions?" },
       { type: "p", text: "Start with a phone or laptop with a camera, a microphone and speakers, a stable internet connection and a clear space for your mat. A steady shelf can hold the phone. Try the two views below before buying a tripod or a wider lens." },
