@@ -1,0 +1,32 @@
+# WhatsApp checkout and private class reports
+
+Sandbox pull request only. No migrations run on deployment. Keep off in production. This is an opt-in test of an existing approved invoice, not an automated booking engine or a store. No links from public navigation, ads, search or sitemap. No live orders or prices in fixtures.
+
+## What a student sees
+
+1. The team agrees on a time, format, attendance count, currency and one total. The operator creates one PayPal sandbox invoice per reservation. The same invoice is used from both channels.
+2. A consented test contact can write PAY to request a direct link. Otherwise the team can provide a random private booking code for the /class-pass guest form. The guest sees a summary and a PayPal-hosted checkout without signing up to Yog Jivan. PayPal determines available payment methods. A forwarded invoice can expose the billing details on it. Do not include personal practice or health information.
+3. After full payment the team confirms the time. A generic welcome can offer the existing sign-in and sign-up options. Never use a booking code as a login. Use separate member emails and approve each adult separately. No automatic family sharing or minor accounts.
+4. The assigned teacher opens /class-pass to record attendance and an agreed check-in with one adult. Confirm identity and consent before submission. The session date is UTC. Use the same balance protocol, ask for focus and movement comfort ratings, add a plain-language observation and next practice. Do not collect medical details. Compare only when measurements are comparable and at least 14 days apart. No guaranteed outcomes. Members can see their own history and print their latest report.
+
+## Staging checklist
+
+- Use a clean Supabase test project with Auth and the existing transactional queue, sandbox email sink, explicit auth redirect allowlist and no production workers. Apply scripts/class-pass/staging.sql manually there only. Server secrets belong in the deployment secret store. The route requires YJ_PASS_MODE=sandbox. The web form requires VITE_YJ_PASS_SANDBOX=yes. YJ_STAGING_ORIGIN must be the trusted HTTPS staging origin. Exclude the whole preview from analytics and third-party logging.
+- Add YJ_SANDBOX_ID and YJ_SANDBOX_SECRET for a dedicated PayPal sandbox merchant and generate a random YJ_PASS_POLL_KEY of at least 32 characters. Give the worker read-only invoice permissions where supported. Do not use a live invoice. Staff register the approved invoice ID, format, seat count, session count, ISO currency, integer minor amount and future expiry in yj_pass_orders. Use the generated random reservation UUID once per booking. Reject duplicate reservations in the operating workflow. Keep the code private. For the controlled WA test add the confirmed WACRM contact UUID, E.164 phone and explicit consent. Email is optional.
+- In a dedicated test instance import scripts/class-pass/reconcile.n8n.json inactive. Change the invalid placeholder to the exact staging host and select a private Header Auth credential with Authorization set to Bearer plus the poll key. Test manually. Each call checks up to five orders. Keep the pilot to five active invoices or fewer, one poll per minute when approved. An unpaid summary must have a provider-issued sandbox URL checked within two minutes. Pending payments remain under observation. Partial, reversed, late and inconsistent payments go to manual review. Check held or unknown actions before any retry. Never resend automatically.
+- Use the existing WhatsApp automation project as the single inbox. This branch does not change provider links or enable a number. Keep the existing Business app. Confirm Coexistence, verify business ownership and confirm number ID and contact mapping before connection. Register only message.received at POST /api/public/class-pass?mode=whatsapp, with a dedicated signing secret. Configure YJ_WACRM_ACCOUNT, YJ_WACRM_SIGNING_SECRET, YJ_WACRM_URL and YJ_WACRM_KEY. Start with sends off. Do not attach an additional sender to the other workflow. STOP is sticky in this pilot. Team and portal requests stay in the existing human inbox.
+- Only after approval of an isolated test, set YJ_TEST_PHONE to the single controlled number and YJ_WA_TEST_ONLY=enabled. YJ_TEST_EMAIL and YJ_MAIL_TEST_ONLY=enabled separately allow only that email address. Use a test mail sink. No templates, campaigns or payment credentials in the chat. No automated reply if a fresh matching invoice is unavailable. Payment verification and a WhatsApp send attempt are separate events. API acceptance is not delivery.
+- For a fully paid test, staff link yj_pass_seats to the verified student and assigned teacher Auth UUIDs after checking individual consent. Confirm that each member sees only their own report. Revoke the assignment if consent is withdrawn. Never reassign an existing seat with history to someone else.
+- Disable all three server switches and the scheduler to stop. Retain test evidence without personal data. No write access is granted to normal authenticated database clients.
+
+## Remaining production gates
+
+Verify sandbox payloads, actual payment, cancellation and refund outcomes, authenticated sessions, mail sink and one controlled WhatsApp receipt. Require a shared suppression list, original inbound timestamp from Meta, current service window at dispatch and verified delivery callbacks. Protect endpoints with edge limits and limits on request sizes. Require least privilege, staff assignment review and an audit trail, invoice creation deduplication, retention and correction procedures, monitoring, reconciliation and refund handling at scale. The sandbox holds an ambiguous request for the human inbox and does not retry a claimed send. Personalized reports never go into WhatsApp, emails or analytics. No live PayPal endpoints exist here.
+
+## Reproduce
+
+Run npm test, npx tsc --noEmit and npm run build. Run node scripts/class-pass/db-test.mjs with @electric-sql/pglite installed in an isolated development environment or point PGLITE_MODULE at an existing local package entry. The SQL test uses an in-memory database and a fake email queue. The flow test replaces all provider calls with synthetic fixtures. Neither is live delivery evidence.
+
+- [PayPal invoicing events](https://developer.paypal.com/platforms/invoicing/reference/invoicing-webhooks/)
+- [WACRM public API](https://github.com/ArnasDon/wacrm/blob/main/docs/public-api.md)
+- [WhatsApp pricing](https://business.whatsapp.com/products/platform-pricing)

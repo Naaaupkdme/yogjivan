@@ -514,7 +514,7 @@ function RootComponent() {
   const publicOrigin = isPublicAnalyticsOrigin(useRouter().origin);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
 
-  if (isBareLanding) {
+  if (isBareLanding || pathname.replace(/\/+$/, "") === "/class-pass") {
     return (
       <QueryClientProvider client={queryClient}>
         <LanguageProvider>

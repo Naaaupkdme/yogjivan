@@ -7,7 +7,7 @@ import { Dawn } from "@/components/site/Dawn";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
-  validateSearch: (s: Record<string, unknown>) => ({ next: sanitizeAuthRedirect(s.next) }),
+  validateSearch: (s: Record<string, unknown>) => ({ next: sanitizeAuthRedirect(s.next), ...(s.next === "/class-pass" && s.mode === "join" ? {mode:"join" as const} : {}) }),
   head: () => ({
     meta: [
       { title: "Sign in | Yog Jivan" },
@@ -22,10 +22,10 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { next } = Route.useSearch();
+  const { next, mode } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [signup, setSignup] = useState(false);
+  const [signup, setSignup] = useState(mode === "join");
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
