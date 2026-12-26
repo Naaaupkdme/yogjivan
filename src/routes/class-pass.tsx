@@ -225,6 +225,13 @@ function MyPractice() {
                     },
                   );
                   if (result.status !== 201) throw Error();
+                  setRoster((previous) =>
+                    previous.map((person) =>
+                      person.seat === entry.seat
+                        ? { ...person, attended: Number(entry.attended) }
+                        : person,
+                    ),
+                  );
                 }}
               />
             )}

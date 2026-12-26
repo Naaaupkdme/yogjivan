@@ -512,3 +512,59 @@
     font-weight: 700;
   }
 }
+.yj-journal .yj-next {
+  margin: 16px 0 0;
+}
+.yj-pass .yj-teacher {
+  --pad: clamp(16px, 4vw, 30px);
+  padding: var(--pad);
+  overflow: hidden;
+}
+.yj-teacher .yj-intro {
+  margin-bottom: 20px;
+}
+.yj-teacher label {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+}
+.yj-teacher label .yj-sub {
+  display: block;
+  font-weight: 500;
+  margin-top: 6px;
+}
+.yj-teacher input {
+  font-weight: 500;
+  min-width: 0;
+  font-size: 16px;
+}
+.yj-teacher .yj-fields {
+  border: 0;
+  padding: 0;
+  margin: 10px 0 0;
+  min-width: 0;
+}
+.yj-teacher .yj-fields:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 6px 14px;
+}
+.yj-teacher .yj-fields legend {
+  font-weight: 700;
+  padding: 0 0 10px;
+}
+.yj-teacher .yj-fields details {
+  grid-column: 1/-1;
+  margin: 6px 0 0;
+  background: #eff7f2;
+  border-radius: 14px;
+  padding: 4px 14px;
+}
+.yj-teacher summary {
+  font-weight: 650;
+}
+.yj-teacher [role="status"] {
+  padding: 16px;
+  background: #eef7f2;
+  border-radius: 12px;
+}

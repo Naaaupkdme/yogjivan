@@ -193,6 +193,7 @@ function CouplesYogaPage() {
         <p className="mt-3 text-xs font-semibold text-foreground/90">
           Every session is led by an experienced, certified Yog Jivan yoga teacher. Friends, partners and household pairs welcome.
         </p>
+        <a className="yj-example-jump" href="#progress-sample">See a sample progress report <span aria-hidden="true">↓</span></a>
       </PageHero>
       <ProgressSample page="couples" />
 

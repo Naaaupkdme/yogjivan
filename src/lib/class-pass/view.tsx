@@ -13,6 +13,7 @@ export function Practice({
 }) {
   const [index, set] = useState(0);
   const member = reports[index] ?? reports[0];
+  const notes = [...(member?.lessons ?? [])].sort((a, b) => b.lesson - a.lesson);
   if (!member)
     return (
       <section className="yj-card">
@@ -47,24 +48,37 @@ export function Practice({
             <b>
               {member.attended} of {member.sessions}
             </b>{" "}
-            sessions attended
+            sessions attended · {member.sessions - member.attended} left
             <progress aria-label="My attendance" value={member.attended} max={member.sessions} />
           </div>
         </div>
-        {!!member.lessons?.length && (
-          <details open>
-            <summary>Session notes ({member.lessons.length})</summary>
-            {member.lessons.map((l) => (
-              <article className="yj-next" key={l.lesson}>
-                <strong>
-                  Session {l.lesson} · {l.day}
-                </strong>
-                <p>{l.note}</p>
-                <strong>Next practice</strong>
-                <p>{l.next}</p>
-              </article>
-            ))}
-          </details>
+        {notes.length > 0 && (
+          <div className="yj-journal">
+            <article className="yj-next">
+              <small>
+                Latest session note · {notes[0].lesson} of {member.sessions}
+              </small>
+              <div>{notes[0].day}</div>
+              <p>{notes[0].note}</p>
+              <strong>Next practice</strong>
+              <p>{notes[0].next}</p>
+            </article>
+            {notes.length > 1 && (
+              <details key={index}>
+                <summary>Earlier session notes ({notes.length - 1})</summary>
+                {notes.slice(1).map((l) => (
+                  <article className="yj-next" key={l.lesson}>
+                    <strong>
+                      Session {l.lesson} · {l.day}
+                    </strong>
+                    <p>{l.note}</p>
+                    <strong>Next practice</strong>
+                    <p>{l.next}</p>
+                  </article>
+                ))}
+              </details>
+            )}
+          </div>
         )}
         <Trends key={index} reviews={member.reviews} />
         {(member.reviews.length > 0 || !!member.lessons?.length) && (
@@ -194,15 +208,24 @@ export function Checkin({
   const quick = canLog && short;
   if (!current) return null;
   return (
-    <section className="yj-card">
-      <small>Teacher · Assigned members</small>
-      <h2>Record a check-in</h2>
-      <p>
-        {quick
-          ? "Add one observation and the next step. Measurements are optional at a separate check-in."
-          : "Confirm the member and use the same balance setup each time. Ask the member for both ratings."}{" "}
-        Leave out diagnoses and personal contact details.
-      </p>
+    <section className="yj-card yj-teacher">
+      <div className="yj-intro">
+        <div>
+          <small>Teacher · Assigned members</small>
+          <h2>{quick ? "Add a session note" : "Record a check-in"}</h2>
+        </div>
+        <div>
+          <b>
+            {current.attended} of {current.sessions}
+          </b>{" "}
+          attended · {current.sessions - current.attended} left
+          <progress
+            aria-label="Member attendance"
+            value={current.attended}
+            max={current.sessions}
+          />
+        </div>
+      </div>
       <label>
         Member
         <select
@@ -227,7 +250,10 @@ export function Checkin({
             type="button"
             disabled={status === "busy"}
             aria-pressed={!quick}
-            onClick={() => toggle(false)}
+            onClick={() => {
+              toggle(false);
+              mark("idle");
+            }}
           >
             Full check-in
           </button>
@@ -235,7 +261,10 @@ export function Checkin({
             type="button"
             disabled={status === "busy"}
             aria-pressed={quick}
-            onClick={() => toggle(true)}
+            onClick={() => {
+              toggle(true);
+              mark("idle");
+            }}
           >
             Session note
           </button>
@@ -245,7 +274,7 @@ export function Checkin({
         <p role="status">Check-in saved for {current.name}. It is now in their personal report.</p>
       ) : (
         <form
-          key={current.seat + String(quick)}
+          key={current.seat}
           onSubmit={async (e) => {
             e.preventDefault();
             if (status === "busy") return;
@@ -291,6 +320,12 @@ export function Checkin({
             }
           }}
         >
+          <p className="yj-sub">
+            {quick
+              ? "Write one observation and the next step."
+              : "Use the same balance setup. Ask the member to rate focus and movement comfort from 1 (low) to 5 (high)."}{" "}
+            Leave out diagnoses and contact details.
+          </p>
           <label>
             Session date (UTC)
             <input
@@ -301,74 +336,74 @@ export function Checkin({
               max={new Date().toISOString().slice(0, 10)}
             />
           </label>
-          {quick ? (
+          {quick && (
             <p>
               Session {current.attended + 1} of {current.sessions}. Saving counts one class. Use one
               entry per session.
             </p>
-          ) : (
-            <>
-              <label>
-                Total attended out of {current.sessions}
-                <input
-                  required
-                  type="number"
-                  name="attended"
-                  min={Math.max(1, current.attended)}
-                  max={current.sessions}
-                />
-              </label>
-              <label>
-                Balance in seconds
-                <input type="number" name="balance" required min="0" max="600" />
-              </label>
-              <label>
-                Focus (1–5)
-                <input required type="number" min={1} max={5} name="focus" />
-              </label>
-              <label>
-                Movement comfort (1–5)
-                <input required type="number" min={1} max={5} name="mobility" />
-              </label>
-              <details>
-                <summary>Range and meditation · optional</summary>
-                <p className="yj-sub">
-                  Measure the same comfortable position with the same support. Skip any measurement
-                  that cannot be repeated consistently.
-                </p>
-                <label>
-                  Setup name, required for gaps
-                  <span className="yj-sub">
-                    Use “{standardSetup}” only for the illustrated checks. Kneeling backbend
-                    measures vertical fingertip distance to the same block. Standing forward reach
-                    measures fingertip distance to the floor. Give any changed support or position a
-                    new name.
-                  </span>
-                  <input
-                    list="yj-setups"
-                    name="protocol"
-                    maxLength={64}
-                    placeholder="Use the same name each time"
-                  />
-                  <datalist id="yj-setups">
-                    <option value={standardSetup} />
-                  </datalist>
-                </label>
-                <label>
-                  Backbend reference gap (cm)
-                  <input type="number" name="backbend_cm" min="0" max="300" step="0.1" />
-                </label>
-                <label>
-                  Forward reach gap (cm)
-                  <input type="number" name="reach_cm" min="0" max="300" step="0.1" />
-                </label>
-                <label>
-                  Meditation (minutes)
-                  <input type="number" name="meditation_min" min="0" max="180" />
-                </label>
-              </details>
-            </>
           )}
+          <fieldset className="yj-fields" disabled={quick} hidden={quick}>
+            <legend>Attendance &amp; measurements</legend>
+            <label>
+              Total attended out of {current.sessions}
+              <input
+                required
+                type="number"
+                name="attended"
+                min={Math.max(1, current.attended)}
+                max={current.sessions}
+              />
+            </label>
+            <label>
+              Balance in seconds
+              <input type="number" name="balance" required min="0" max="600" />
+            </label>
+            <label>
+              Focus (1–5)
+              <input required type="number" min={1} max={5} name="focus" />
+            </label>
+            <label>
+              Movement comfort (1–5)
+              <input required type="number" min={1} max={5} name="mobility" />
+            </label>
+            <details>
+              <summary>Range and meditation · optional</summary>
+              <p className="yj-sub">
+                Measure the same comfortable position with the same support. Skip any measurement
+                that cannot be repeated consistently.
+              </p>
+              <label>
+                Setup name, required for gaps
+                <span className="yj-sub">
+                  Use “{standardSetup}” only for the illustrated checks. Kneeling backbend measures
+                  vertical fingertip distance to the same block. Standing forward reach measures
+                  fingertip distance to the floor. Give any changed support or position a new name.
+                </span>
+                <input
+                  list="yj-setups"
+                  name="protocol"
+                  maxLength={64}
+                  placeholder="Use the same name each time"
+                />
+                <datalist id="yj-setups">
+                  <option value={standardSetup} />
+                </datalist>
+              </label>
+              <label>
+                Backbend reference gap (cm)
+                <input type="number" name="backbend_cm" min="0" max="300" step="0.1" />
+              </label>
+              <label>
+                Forward reach gap (cm)
+                <input type="number" name="reach_cm" min="0" max="300" step="0.1" />
+              </label>
+              <label>
+                Meditation (minutes)
+                <input type="number" name="meditation_min" min="0" max="180" />
+              </label>
+            </details>
+          </fieldset>
+          <h3>For {current.name}’s personal report</h3>
           <label>
             What you observed
             <input required maxLength={500} name="note" />
