@@ -1,7 +1,7 @@
 import { it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Movement, standardSetup } from "./movement";
-import type { CheckIn } from "./rules";
+import type { CheckIn } from "./progress";
 const first: CheckIn = {
   day: "2026-12-01",
   protocol: standardSetup,

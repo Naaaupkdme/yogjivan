@@ -1,6 +1,6 @@
 import { Drawing } from "../../components/site/PracticeDrawing";
 import { useState } from "react";
-import { type CheckIn, movementSeries } from "./rules";
+import { type CheckIn, movementSeries } from "./progress";
 export const standardSetup = "Block + floor A";
 type Gap = "backbend_cm" | "reach_cm";
 const measures = [
@@ -13,12 +13,14 @@ export function Movement({
   reviews,
   last,
   base,
+  initialReach = false,
 }: {
   reviews: CheckIn[];
   last: CheckIn;
   base?: CheckIn;
+  initialReach?: boolean;
 }) {
-  const [metric, set] = useState<Gap>("backbend_cm");
+  const [metric, set] = useState<Gap>(initialReach ? "reach_cm" : "backbend_cm");
   const available = measures.filter(([k]) => last[k] != null);
   if (!available.length) return null;
   const [key, title] = available.find(([k]) => k === metric) ?? available[0];
