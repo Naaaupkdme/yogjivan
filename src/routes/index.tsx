@@ -1,3 +1,4 @@
+import { ProgressSample } from "@/components/site/ProgressSample";
 import { masterImages, socialImageMeta } from "@/lib/images";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { hreflangLinks, PAIR_HOME } from "@/lib/locale-routes";
@@ -74,6 +75,7 @@ function Index() {
     <>
       <Hero />
       <PrimaryPaths />
+      <ProgressSample page="home" />
       <LocalIntro />
 
       <Lazy>

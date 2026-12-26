@@ -1,3 +1,4 @@
+import { ProgressSample } from "@/components/site/ProgressSample";
 import { waHref } from "@/lib/wa";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -676,7 +677,9 @@ function PrivateYogaPage() {
             निजी डेमो का फ़ॉर्म खोलें
           </a>
         </details>
+        <a className="yj-example-jump" href="#progress-sample">See a sample progress report <span aria-hidden="true">↓</span></a>
       </PageHero>
+      <ProgressSample page="private" onEnquire={(event) => jumpToEnquiry(event, true)} />
 
       {/* 2 — COMPARE PRIVATE YOGA PLANS */}
       <section

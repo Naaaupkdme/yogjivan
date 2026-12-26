@@ -1,3 +1,4 @@
+import { ProgressSample } from "@/components/site/ProgressSample";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { scrollBehavior } from "@/lib/motion";
@@ -193,6 +194,7 @@ function FamilyYogaPage() {
           Every session is led by an experienced, certified Yog Jivan yoga teacher.
         </p>
       </PageHero>
+      <ProgressSample page="family" />
 
       {/* 2 — SECOND SWIPE: ONE FAMILY SESSION, WITH OPTIONS FOR EACH PERSON */}
       <section className="section-pad border-b border-border/40 bg-card/20">

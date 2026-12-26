@@ -17,6 +17,7 @@ const STICKY_FORM_SELECTOR = [
   ".yj-sunrise",
   "#start-live-online-yoga #schedule",
   "#start-live-online-yoga #pricing",
+  "#progress-sample",
   "#private-enquiry",
   "#tu-van",
   "#consultation",
