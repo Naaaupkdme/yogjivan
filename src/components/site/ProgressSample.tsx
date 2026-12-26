@@ -1,6 +1,16 @@
-import { useState, type MouseEventHandler } from "react";
+import { lazy, Suspense, useRef, useState, type MouseEventHandler } from "react";
 import { Drawing } from "./PracticeDrawing";
 import "./progress-sample.css";
+
+const CheckinExample = lazy(() =>
+  import("./CheckinExample").catch(() => ({
+    default: () => (
+      <p role="alert">
+        The sample could not load. Close this window and refresh the page to try again.
+      </p>
+    ),
+  })),
+);
 
 // Only invented examples. This component never loads an account, invoice or student record.
 const examples = [
@@ -47,6 +57,8 @@ export function ProgressSample({
   onEnquire?: MouseEventHandler<HTMLAnchorElement>;
 }) {
   const pair = page === "couples";
+  const report = useRef<HTMLDialogElement>(null);
+  const [opened, show] = useState(false);
   const [choice, select] = useState(pair ? 1 : 0);
   if (page !== "private" && !pair)
     return (
@@ -198,6 +210,35 @@ export function ProgressSample({
               <b>Every two weeks</b> Compare check-ins under the same conditions.
             </li>
           </ol>
+          <button
+            className="yj-tour-open"
+            aria-haspopup="dialog"
+            type="button"
+            onClick={() => {
+              show(true);
+              report.current?.showModal();
+            }}
+          >
+            Try a sample check-in <span aria-hidden="true">→</span>
+          </button>
+          <dialog
+            ref={report}
+            className="yj-tour"
+            aria-label="Sample yoga check-in"
+            onClose={() => show(false)}
+          >
+            <div className="yj-tour-bar">
+              <strong>Yog Jivan · Sample only</strong>
+              <button type="button" onClick={() => report.current?.close()}>
+                Close ×
+              </button>
+            </div>
+            {opened && (
+              <Suspense fallback={<p role="status">Opening the sample…</p>}>
+                <CheckinExample pair={pair} initialReach={choice === 1} />
+              </Suspense>
+            )}
+          </dialog>
           <p>We’re testing these reports. Ask about availability before booking.</p>
           <a
             className="btn-gold"
