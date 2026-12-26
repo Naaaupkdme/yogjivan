@@ -1,8 +1,16 @@
+import { standardSetup } from "./movement";
 import { useState } from "react";
-import { latestPair, delta, labels, type Report } from "./rules";
+import { labels, type Report } from "./rules";
 import "./pass.css";
+import { Trends, Replays } from "./portal";
 
-export function Practice({ reports }: { reports: Report[] }) {
+export function Practice({
+  reports,
+  open,
+}: {
+  reports: Report[];
+  open?: (id: string) => Promise<string>;
+}) {
   const [index, set] = useState(0);
   const member = reports[index] ?? reports[0];
   if (!member)
@@ -15,14 +23,6 @@ export function Practice({ reports }: { reports: Report[] }) {
         </p>
       </section>
     );
-  const { current, previous } = latestPair(member.reviews);
-  const date = (day: string) =>
-    new Intl.DateTimeFormat("en-GB", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(new Date(day));
   return (
     <>
       {reports.length > 1 && (
@@ -37,96 +37,34 @@ export function Practice({ reports }: { reports: Report[] }) {
           </select>
         </label>
       )}
-      <section className="yj-card">
-        <small>{labels[member.format]} · Personal report</small>
-        <h2>{member.name}’s practice</h2>
-        <p>
-          <b>
-            {member.attended} of {member.sessions}
-          </b>{" "}
-          sessions attended
-        </p>
-        <progress aria-label="My attendance" value={member.attended} max={member.sessions} />
-        {!current ? (
-          <p>Your teacher will add a starting check-in after your first session.</p>
-        ) : (
-          <>
-            <h3>{previous ? "Your progress" : "Your starting point"}</h3>
-            <p>
-              {previous ? date(previous.day) + " → " : ""}
-              {date(current.day)}
-            </p>
-            {(
-              [
-                ["balance", "Balance hold", " sec"],
-                ["focus", "Focus", " / 5"],
-                ["mobility", "Movement comfort", " / 5"],
-              ] as const
-            ).map(([key, label, unit]) => (
-              <div className="yj-value" key={key}>
-                <strong>{label}</strong>
-                <span>
-                  {previous ? previous[key] + " → " : ""}
-                  {current[key]}
-                  {unit}
-                </span>
-                {previous && <b>{delta(previous[key], current[key])}</b>}
-              </div>
-            ))}
-            <p className="yj-sub">
-              Balance uses the same pose and support each time. You rate focus and movement comfort
-              from 1 to 5. Skip a comparison if the conditions changed.
-            </p>
-            {!previous && <p>Changes appear once two check-ins are at least 14 days apart.</p>}
-            <h3>From your teacher</h3>
-            <p>{current.note}</p>
-            <div className="yj-next">
-              <strong>Next practice</strong>
-              <p>{current.next}</p>
-            </div>
-            {member.reviews.length > 1 && (
-              <details>
-                <summary>All check-ins</summary>
-                {member.reviews.map((r) => (
-                  <p key={r.day}>
-                    <b>{date(r.day)}</b> · {r.balance}s balance · {r.focus}/5 focus · {r.mobility}/5
-                    comfort
-                    <br />
-                    {r.note}
-                  </p>
-                ))}
-              </details>
-            )}
-            <button className="yj-alt" onClick={() => window.print()}>
-              Print or save my report
-            </button>
-          </>
+      <section className="yj-card yj-dashboard">
+        <div className="yj-intro">
+          <div>
+            <small>{labels[member.format]} · Personal report</small>
+            <h2>{member.name}’s practice</h2>
+          </div>
+          <div>
+            <b>
+              {member.attended} of {member.sessions}
+            </b>{" "}
+            sessions attended
+            <progress aria-label="My attendance" value={member.attended} max={member.sessions} />
+          </div>
+        </div>
+        <Trends key={index} reviews={member.reviews} />
+        {member.reviews.length > 0 && (
+          <button className="yj-alt" onClick={() => window.print()}>
+            Print or save my report
+          </button>
         )}
       </section>
+      <Replays key={index} clips={member.clips} open={open} />
       <p className="yj-sub">
         Only your own check-ins appear here. Other adults in a shared booking sign in separately.
       </p>
     </>
   );
 }
-export function Welcome({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => void }) {
-  return (
-    <section className="yj-card">
-      <small>Member access</small>
-      <h2>Keep track of your practice</h2>
-      <p>See your attendance, compare check-ins and read your teacher’s suggestions.</p>
-      <p>
-        Use your individual member email. You can pay for a class without creating a Yog Jivan
-        account.
-      </p>
-      <button onClick={onLogin}>Sign in</button>
-      <button className="yj-alt" onClick={onSignup}>
-        Create an account
-      </button>
-    </section>
-  );
-}
-
 export type Quote = {
   label: string;
   people: number;
@@ -268,6 +206,13 @@ export function Checkin({
             e.preventDefault();
             if (status === "busy") return;
             const row = new FormData(e.currentTarget);
+            if (
+              (row.get("backbend_cm") || row.get("reach_cm")) &&
+              !String(row.get("protocol") || "").trim()
+            ) {
+              mark("error");
+              return;
+            }
             mark("busy");
             try {
               await save({
@@ -277,6 +222,12 @@ export function Checkin({
                 balance: Number(row.get("balance")),
                 focus: Number(row.get("focus")),
                 mobility: Number(row.get("mobility")),
+                backbend_cm: row.get("backbend_cm") ? Number(row.get("backbend_cm")) : null,
+                reach_cm: row.get("reach_cm") ? Number(row.get("reach_cm")) : null,
+                meditation_min: row.get("meditation_min")
+                  ? Number(row.get("meditation_min"))
+                  : null,
+                protocol: String(row.get("protocol") || "").trim() || null,
                 note: row.get("note"),
                 next: row.get("next"),
               });
@@ -318,6 +269,42 @@ export function Checkin({
             Movement comfort (1–5)
             <input required type="number" min={1} max={5} name="mobility" />
           </label>
+          <details>
+            <summary>Range and meditation · optional</summary>
+            <p className="yj-sub">
+              Measure the same comfortable position with the same support. Skip any measurement that
+              cannot be repeated consistently.
+            </p>
+            <label>
+              Setup name, required for gaps
+              <span className="yj-sub">
+                Use “{standardSetup}” only for the illustrated checks. Kneeling backbend measures
+                vertical fingertip distance to the same block. Standing forward reach measures
+                fingertip distance to the floor. Give any changed support or position a new name.
+              </span>
+              <input
+                list="yj-setups"
+                name="protocol"
+                maxLength={64}
+                placeholder="Use the same name each time"
+              />
+              <datalist id="yj-setups">
+                <option value={standardSetup} />
+              </datalist>
+            </label>
+            <label>
+              Backbend reference gap (cm)
+              <input type="number" name="backbend_cm" min="0" max="300" step="0.1" />
+            </label>
+            <label>
+              Forward reach gap (cm)
+              <input type="number" name="reach_cm" min="0" max="300" step="0.1" />
+            </label>
+            <label>
+              Meditation (minutes)
+              <input type="number" name="meditation_min" min="0" max="180" />
+            </label>
+          </details>
           <label>
             What you observed
             <input required maxLength={500} name="note" />
@@ -328,8 +315,8 @@ export function Checkin({
           </label>
           {status === "error" && (
             <p role="alert">
-              Couldn’t confirm this entry. Check the date, access and existing entries before
-              retrying.
+              Couldn’t confirm this entry. Check the setup name, date, access and existing entries
+              before retrying.
             </p>
           )}
           <button disabled={status === "busy"}>

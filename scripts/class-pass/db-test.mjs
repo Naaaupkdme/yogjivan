@@ -28,7 +28,7 @@ try {
   await db.exec(`insert into auth.users values(${one}),(${two}),(${teacher}),(${other});
  insert into yj_pass_orders(invoice,format,people,sessions,currency,minor,expires,contact,phone,receipt_email,consent)values
  (${id},'family',3,12,'SGD',2000,now()+interval '1 day',${contact},${phone},${guest},true)`);
-  const seatSql = `insert into yj_pass_seats(id,invoice,seat,student,teacher,nickname,consent_at) values(${seat},${id},1,${one},${teacher},'Alex',now())`;
+  const seatSql = `insert into yj_pass_seats(id,invoice,seat,student,teacher,nickname,consent_at) values(${seat},${id},1,${one},${teacher},'Alex',now()-interval '8 days')`;
   await deny(seatSql);
   const claim = (kind) => `yj_pass_claim(${id},'${kind}',${contact},${phone})`;
   await test(
@@ -58,7 +58,7 @@ try {
   await deny(addSeat(4));
   await db.exec(addSeat(2));
   const note = (actor) =>
-    `yj_pass_checkin(${actor},${seat},current_date,1,10,3,4,'First check','Repeat')`;
+    `yj_pass_checkin(${actor},${seat},current_date,1,10,3,4,'First check','Repeat',19.5,0,10,'Setup A')`;
   await test(note(other), false);
   await test(note(teacher), true);
   await test(note(teacher), false);
@@ -67,7 +67,23 @@ try {
   await test(`yj_pass_reports(${other})`, []);
   await test(`jsonb_array_length(yj_pass_roster(${teacher}))`, 2);
   await test(`yj_pass_roster(${other})`, []);
+  await test(`yj_pass_reports(${one})->0->'reviews'->0->>'reach_cm'`, "0.0");
+  await test(`yj_pass_reports(${one})->0->'reviews'->0->>'backbend_cm'`, "19.5");
+  const file = randomUUID(),
+    expired = randomUUID();
+  await db.exec(`insert into yj_pass_clips(id,seat_id,title,permission_at,recorded_at,expires) values
+  ('${file}',${seat},'Personal clip',now()-interval '2 days',now()-interval '1 day',now()+interval '5 days'),
+  ('${expired}',${seat},'Old clip',now()-interval '2 days',now()-interval '1 day',now()-interval '1 hour')`);
+  await test(`jsonb_array_length(yj_pass_reports(${one})->0->'clips')`, 1);
+  await test(`yj_pass_clip(${one},'${file}')`, file + ".mp4");
+  await test(`yj_pass_clip(${two},'${file}')`, null);
+  await test(`yj_pass_clip(${teacher},'${file}')`, null);
+  await test(`yj_pass_clip(${one},'${expired}')`, null);
+  await db.exec(`update yj_pass_clips set withdrawn_at=now() where id='${file}'`);
+  await test(`yj_pass_clip(${one},'${file}')`, null);
+  await test(`jsonb_array_length(yj_pass_reports(${one})->0->'clips')`, 0);
   await db.exec("set role authenticated");
+  await deny(`select yj_pass_clip(${one},'${file}')`);
   await deny(`select yj_pass_roster(${teacher})`);
   await deny(`select yj_pass_reports(${one})`);
   await deny("select * from yj_pass_reviews");

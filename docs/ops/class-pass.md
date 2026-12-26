@@ -1,6 +1,6 @@
 # WhatsApp checkout and private class reports
 
-Sandbox pull request only. No migrations run on deployment. Keep off in production. This is an opt-in test of an existing approved invoice, not an automated booking engine or a store. No links from public navigation, ads, search or sitemap. No live orders or prices in fixtures.
+Sandbox pull request only. No migrations run on deployment. Keep off in production. This is an opt-in test of an existing approved invoice, not an automated booking engine or a store. Only a flagged staging header links to the portal. Keep it out of ads, search and the sitemap. No live orders or prices in fixtures.
 
 ## What a student sees
 
@@ -30,3 +30,13 @@ Run npm test, npx tsc --noEmit and npm run build. Run node scripts/class-pass/db
 - [PayPal invoicing events](https://developer.paypal.com/platforms/invoicing/reference/invoicing-webhooks/)
 - [WACRM public API](https://github.com/ArnasDon/wacrm/blob/main/docs/public-api.md)
 - [WhatsApp pricing](https://business.whatsapp.com/products/platform-pricing)
+
+
+## Review the member journey
+
+- Enable VITE_YJ_GOOGLE=yes only after configuring the Supabase Google provider, exact callback URL and the staging origin plus /class-pass redirect. Enable VITE_YJ_MAGIC=yes only after configuring an isolated email sink and validating the passwordless callback. Use test identities only. Test cancel, wrong account, existing login, logout, account switching and mail expiry. Never use the checkout code to authenticate a member.
+- A verified payer can see their own matched bookings. Review paid, unpaid and unavailable links. A report needs an explicit student assignment. Never share a single login for a family or give a payer access to another adult's check-ins. Exclude minors from individual recording and report pilots pending a separate consent design.
+- Save a dated check-in only after agreement. Count attended classes, record balance duration and optionally meditation minutes. Ask the member for focus and comfort on a 1–5 scale. Give one observation and one next step. No diagnostic or flexibility score. Repeat at 7 and 14 days. The period control looks back from the latest recorded date and shows actual dates, even with missing weeks.
+- The optional illustrated setup is exactly “Block + floor A”. It describes a kneeling backbend with vertical fingertip-to-block distance and standing reach with vertical fingertip-to-floor distance. Only use this name for a repeatable personal setup. Keep the reference side, block, mat, support and measurement method consistent. If any change, assign a fresh label or omit the number. Custom setups use a neutral ruler. The illustrations explain the measurement and do not infer actual form, spine angle or clinical change. No auto-analysis or automatic recording.
+- Create a private, access-restricted yj-private-clips bucket on the isolated staging project. Deny client listing and direct read/write. Use an approved synthetic MP4 for testing. Staff upload a reviewed individual clip under its UUID plus .mp4, and register that same UUID and the member's seat in yj_pass_clips with title, permission_at before capture, recorded_at and expires within 30 days of recording. Do not upload a whole group or family call. Verify withdrawal by setting withdrawn_at and confirming no new signed URL can be issued. Already issued links can work for up to 60 seconds. Access expiry does not erase stored objects or downloads. Arrange deletion of originals, backups and expired objects and verify deletion before any real use.
+- Preview diagrams, payment states and role tests are synthetic. Do not deploy this branch or migrate production. Test a clean staging database, an isolated payment sandbox and approved sender first.

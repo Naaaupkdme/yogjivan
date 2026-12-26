@@ -4,6 +4,8 @@ create table public.yj_pass_orders (
  invoice text primary key check(invoice ~ '^INV2(-[A-Z0-9]{4}){4}$'),
  reservation uuid not null unique default gen_random_uuid(),
  checkout_url text,
+ -- Only a staff-verified payer can list this booking after authentication.
+ payer uuid references auth.users(id),
  format text not null check(format in ('private','group','couples','family')),
  people smallint not null check(case format when 'family' then people in (3,4) when 'couples' then people=2 else people=1 end),
  sessions smallint not null check(sessions between 1 and 192),
@@ -42,10 +44,25 @@ create table public.yj_pass_reviews (
  mobility smallint not null check(mobility between 1 and 5),
  note text not null check(length(note) between 1 and 500),
  next text not null check(length(next) between 1 and 220),
+ backbend_cm numeric(5,1) check(backbend_cm between 0 and 300),
+ reach_cm numeric(5,1) check(reach_cm between 0 and 300),
+ meditation_min smallint check(meditation_min between 0 and 180),
+ protocol text check(length(trim(protocol)) between 1 and 64),
+ check((backbend_cm is null and reach_cm is null) or protocol is not null),
  primary key(seat_id,day)
 );
+-- Staff register only reviewed, consented clips of the named adult, never a group call.
+create table public.yj_pass_clips (
+ id uuid primary key default gen_random_uuid(),
+ seat_id uuid not null references public.yj_pass_seats(id),
+ title text not null check(length(trim(title)) between 1 and 80),
+ permission_at timestamptz not null,
+ recorded_at timestamptz not null check(recorded_at<=now() and permission_at<=recorded_at),
+ expires timestamptz not null check(expires>recorded_at and expires<=recorded_at+interval '30 days'),
+ withdrawn_at timestamptz
+);
 do $$ declare t text; begin
- foreach t in array array['yj_pass_orders','yj_pass_contacts','yj_pass_received','yj_pass_actions','yj_pass_seats','yj_pass_reviews'] loop
+ foreach t in array array['yj_pass_orders','yj_pass_contacts','yj_pass_received','yj_pass_actions','yj_pass_seats','yj_pass_reviews','yj_pass_clips'] loop
  execute format('alter table public.%I enable row level security',t);
  execute format('revoke all on table public.%I from public, anon, authenticated',t);
  execute format('grant select,insert,update on table public.%I to service_role',t);
@@ -125,7 +142,7 @@ begin
  return true;
 end $$;
 -- Only the server supplies p_teacher, taken from the verified session.
-create function public.yj_pass_checkin(p_teacher uuid,p_seat uuid,p_day date,p_attended int,p_balance int,p_focus int,p_mobility int,p_note text,p_next text)
+create function public.yj_pass_checkin(p_teacher uuid,p_seat uuid,p_day date,p_attended int,p_balance int,p_focus int,p_mobility int,p_note text,p_next text,p_backbend_cm numeric default null,p_reach_cm numeric default null,p_meditation_min int default null,p_protocol text default null)
 returns boolean language plpgsql set search_path='' as $$
 begin
  perform 1 from public.yj_pass_seats s join public.yj_pass_orders o using(invoice)
@@ -133,7 +150,7 @@ begin
  and p_day between s.consent_at::date and current_date and p_attended between greatest(1,s.attended) and o.sessions
  and length(trim(p_note))>0 and length(trim(p_next))>0 for update;
  if not found then return false; end if;
- insert into public.yj_pass_reviews values(p_seat,p_day,p_balance,p_focus,p_mobility,p_note,p_next)
+ insert into public.yj_pass_reviews values(p_seat,p_day,p_balance,p_focus,p_mobility,p_note,p_next,p_backbend_cm,p_reach_cm,p_meditation_min,p_protocol)
  on conflict do nothing;
  if not found then return false; end if;
  update public.yj_pass_seats set attended=p_attended where id=p_seat;
@@ -146,8 +163,14 @@ create function public.yj_pass_roster(p_teacher uuid) returns jsonb language sql
  from public.yj_pass_seats s join public.yj_pass_orders o using(invoice)
  where s.teacher=p_teacher and not s.revoked and o.state='paid' and s.seat<=o.people
 $$;
+create function public.yj_pass_clip(p_user uuid,p_clip uuid) returns text language sql stable set search_path='' as $$
+ select c.id::text||'.mp4' from public.yj_pass_clips c join public.yj_pass_seats s on s.id=c.seat_id join public.yj_pass_orders o using(invoice)
+ where c.id=p_clip and s.student=p_user and not s.revoked and o.state='paid' and s.seat<=o.people
+ and c.withdrawn_at is null and c.recorded_at>=s.consent_at and c.expires>now()+interval '1 minute'
+$$;
 create function public.yj_pass_reports(p_user uuid) returns jsonb language sql stable set search_path='' as $$
  select coalesce(jsonb_agg(jsonb_build_object('format',o.format,'name',s.nickname,'sessions',o.sessions,'attended',s.attended,
+ 'clips',coalesce((select jsonb_agg(jsonb_build_object('id',c.id,'title',c.title,'expires',c.expires) order by c.recorded_at desc) from public.yj_pass_clips c where c.seat_id=s.id and c.withdrawn_at is null and c.recorded_at>=s.consent_at and c.expires>now()+interval '1 minute'),'[]'::jsonb),
  'reviews',coalesce((select jsonb_agg(to_jsonb(r)-'seat_id' order by r.day) from public.yj_pass_reviews r where r.seat_id=s.id),'[]'::jsonb))
  order by o.paid_at desc),'[]'::jsonb)
  from public.yj_pass_seats s join public.yj_pass_orders o using(invoice)
@@ -155,7 +178,7 @@ create function public.yj_pass_reports(p_user uuid) returns jsonb language sql s
 $$;
 do $$ declare fn regprocedure; begin
  for fn in select oid::regprocedure from pg_proc where pronamespace='public'::regnamespace and proname in
- ('yj_pass_roster','yj_pass_checkin','yj_pass_reports','yj_pass_record','yj_pass_claim','yj_pass_incoming','yj_pass_email','yj_pass_valid_seat') loop
+ ('yj_pass_clip','yj_pass_roster','yj_pass_checkin','yj_pass_reports','yj_pass_record','yj_pass_claim','yj_pass_incoming','yj_pass_email','yj_pass_valid_seat') loop
  execute format('revoke all on function %s from public,anon,authenticated',fn);
  execute format('grant execute on function %s to service_role',fn);
  end loop;

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Checkin, type Assignment, Checkout, Practice, Welcome } from "@/lib/class-pass/view";
+import { Checkin, type Assignment, Checkout, Practice } from "@/lib/class-pass/view";
 import { invoiceLink, type Report } from "@/lib/class-pass/rules";
+import { Access, Discover, Invoices, type Booking } from "@/lib/class-pass/portal";
 import { waHref } from "@/lib/wa";
 
 export const Route = createFileRoute("/class-pass")({
@@ -24,7 +25,10 @@ export const Route = createFileRoute("/class-pass")({
 function MyPractice() {
   const [data, set] = useState<"loading" | "login" | "error" | Report[]>("loading");
   const [roster, setRoster] = useState<Assignment[]>([]);
+  const [bills, setBills] = useState<Booking[] | null>([]);
+  const [logoutError, failLogout] = useState(false);
   useEffect(() => {
+    if (import.meta.env.VITE_YJ_PASS_SANDBOX !== "yes") return;
     if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) {
       set("error");
       return;
@@ -34,6 +38,7 @@ function MyPractice() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, s) => {
       controller?.abort();
+      setBills([]);
       if (!s) {
         setRoster([]);
         set("login");
@@ -42,6 +47,20 @@ function MyPractice() {
       set("loading");
       controller = new AbortController();
       const signal = controller.signal;
+      fetch("/api/public/class-pass?mode=bookings", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + s.access_token },
+        signal,
+        cache: "no-store",
+      })
+        .then(async (r) => {
+          if (!r.ok) throw Error();
+          const b = await r.json();
+          if (!signal.aborted) setBills(b.bookings);
+        })
+        .catch(() => {
+          if (!signal.aborted) setBills(null);
+        });
       fetch("/api/public/class-pass?mode=reports", {
         method: "POST",
         headers: { Authorization: "Bearer " + s.access_token },
@@ -66,6 +85,17 @@ function MyPractice() {
       subscription.unsubscribe();
     };
   }, []);
+  const sandbox = import.meta.env.VITE_YJ_PASS_SANDBOX === "yes";
+  if (!sandbox)
+    return (
+      <main className="yj-pass">
+        <div>
+          <a href="/">Return to Yog Jivan</a>
+          <p>Member preview is unavailable here.</p>
+        </div>
+      </main>
+    );
+  const redirectTo = window.location.origin + "/class-pass";
   const auth = "/auth?next=%2Fclass-pass";
   return (
     <main className="yj-pass">
@@ -73,9 +103,11 @@ function MyPractice() {
         <a className="yj-id" href="/">
           Yog Jivan · My practice
         </a>
-        {import.meta.env.VITE_YJ_PASS_SANDBOX === "yes" && (
-          <details>
-            <summary>Have a booking code? Pay without signing in</summary>
+        {(!Array.isArray(data) || !data.length) && <h1>My classes</h1>}
+        <small>Test environment · no real payments</small>
+        {data === "login" && (
+          <details className="yj-guest">
+            <summary>Pay with a booking code · No login needed</summary>
             <Checkout
               lookup={async (code) => {
                 const response = await fetch("/api/public/class-pass?mode=quote", {
@@ -92,13 +124,55 @@ function MyPractice() {
             />
           </details>
         )}
+        {data === "login" && (
+          <>
+            <Access
+              google={
+                import.meta.env.VITE_YJ_GOOGLE === "yes"
+                  ? async () => {
+                      const r = await supabase.auth.signInWithOAuth({
+                        provider: "google",
+                        options: { redirectTo },
+                      });
+                      if (r.error) throw r.error;
+                    }
+                  : undefined
+              }
+              magic={
+                import.meta.env.VITE_YJ_MAGIC === "yes"
+                  ? async (email) => {
+                      const r = await supabase.auth.signInWithOtp({
+                        email,
+                        options: { emailRedirectTo: redirectTo },
+                      });
+                      if (r.error) throw r.error;
+                    }
+                  : undefined
+              }
+              onLogin={() => location.assign(auth)}
+              onSignup={() => location.assign(auth + "&mode=join")}
+            />
+          </>
+        )}
+        {Array.isArray(data) &&
+          (bills ? (
+            data.length && bills.length && bills.every((b) => b.state === "paid") ? (
+              <details>
+                <summary>View paid bookings ({bills.length})</summary>
+                <Invoices bookings={bills} />
+              </details>
+            ) : (
+              <Invoices bookings={bills} />
+            )
+          ) : (
+            <p role="alert">
+              We couldn’t check your payments. Please contact us before paying again.
+            </p>
+          ))}
         {data === "loading" ? (
           <p role="status">Checking your account…</p>
         ) : data === "login" ? (
-          <Welcome
-            onLogin={() => location.assign(auth)}
-            onSignup={() => location.assign(auth + "&mode=join")}
-          />
+          <Discover />
         ) : data === "error" ? (
           <p role="alert">
             We can’t open your report right now. Please try again later. You don’t need to pay
@@ -125,16 +199,54 @@ function MyPractice() {
                 }}
               />
             )}
-            {(!roster.length || data.length > 0) && <Practice reports={data} />}
+            {(data.length > 0 || (!roster.length && !bills?.length)) && (
+              <Practice
+                reports={data}
+                open={async (id) => {
+                  const { data } = await supabase.auth.getSession();
+                  if (!data.session) throw Error();
+                  const res = await fetch("/api/public/class-pass?mode=clip", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      Authorization: "Bearer " + data.session.access_token,
+                    },
+                    body: JSON.stringify({ id }),
+                    cache: "no-store",
+                  });
+                  if (!res.ok) throw Error();
+                  const { url } = await res.json();
+                  if (
+                    new URL(url).protocol !== "https:" ||
+                    new URL(url).origin !== new URL(import.meta.env.VITE_SUPABASE_URL).origin
+                  )
+                    throw Error();
+                  return url;
+                }}
+              />
+            )}
           </>
         )}
-        {Array.isArray(data) && (
+        {logoutError && (
+          <p role="alert">
+            Sign-out could not be confirmed. Please retry before leaving this device.
+          </p>
+        )}
+        {(Array.isArray(data) || data === "error" || logoutError) && (
           <button
             className="yj-alt"
-            onClick={() => {
+            onClick={async () => {
               setRoster([]);
-              set("login");
-              void supabase.auth.signOut({ scope: "local" });
+              setBills([]);
+              set("loading");
+              try {
+                const r = await supabase.auth.signOut({ scope: "local" });
+                failLogout(!!r.error);
+                set(r.error ? "error" : "login");
+              } catch {
+                failLogout(true);
+                set("error");
+              }
             }}
           >
             Sign out

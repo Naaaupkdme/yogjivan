@@ -262,11 +262,58 @@ export async function classPass(request: Request) {
         link,
       });
     }
-    if (mode === "reports" || mode === "checkin") {
+    if (mode === "reports" || mode === "checkin" || mode === "clip" || mode === "bookings") {
       const h = request.headers.get("authorization");
       if (!h?.startsWith("Bearer ")) return json(401);
       const { data, error } = await supabaseAdmin.auth.getUser(h.slice(7));
       if (error || !data.user?.email_confirmed_at) return json(401);
+      if (mode === "clip") {
+        const row = z
+          .object({ id: z.string().uuid() })
+          .strict()
+          .safeParse(await request.json());
+        if (!row.success) return json(400);
+        const path = await call("clip", { p_user: data.user.id, p_clip: row.data.id });
+        if (path !== row.data.id + ".mp4") return json(404);
+        const bucket = "yj-private-clips";
+        const info = await supabaseAdmin.storage.getBucket(bucket);
+        if (info.error || info.data?.public !== false) return json(503);
+        const result = await supabaseAdmin.storage.from(bucket).createSignedUrl(path, 60);
+        if (result.error || !result.data?.signedUrl) return json(503);
+        return json(200, { url: result.data.signedUrl });
+      }
+      if (mode === "bookings") {
+        const { data: orders, error: err } = await db
+          .from("yj_pass_orders")
+          .select(
+            "invoice,currency,minor,format,people,sessions,expires,checkout_url,state,checked_at,receipt_email",
+          )
+          .eq("payer", data.user.id)
+          .eq("receipt_email", data.user.email)
+          .in("state", ["pending", "paid", "review"])
+          .order("expires", { ascending: false })
+          .limit(10);
+        if (err || !data.user.email) return json(503);
+        return json(200, {
+          bookings: orders.map((r: Row & { checkout_url: string; checked_at: string }) => {
+            const o = order.parse(r);
+            const link =
+              r.state === "pending" &&
+              Date.parse(r.checked_at) > Date.now() - 120000 &&
+              Date.parse(o.expires) > Date.now()
+                ? invoiceLink(r.checkout_url)
+                : null;
+            return {
+              label: labels[o.format],
+              sessions: o.sessions,
+              people: o.people,
+              total: total(o),
+              state: r.state,
+              link,
+            };
+          }),
+        });
+      }
       if (mode === "checkin") {
         const row = z
           .object({
@@ -276,12 +323,20 @@ export async function classPass(request: Request) {
             balance: z.number().int().min(0).max(600),
             focus: z.number().int().min(1).max(5),
             mobility: z.number().int().min(1).max(5),
+            backbend_cm: z.number().min(0).max(300).multipleOf(0.1).nullable().optional(),
+            reach_cm: z.number().min(0).max(300).multipleOf(0.1).nullable().optional(),
+            meditation_min: z.number().int().min(0).max(180).nullable().optional(),
+            protocol: z.string().trim().min(1).max(64).nullable().optional(),
             note: z.string().trim().min(1).max(500),
             next: z.string().trim().min(1).max(220),
           })
           .strict()
           .safeParse(await request.json());
-        if (!row.success) return json(400);
+        if (
+          !row.success ||
+          ((row.data.reach_cm != null || row.data.backbend_cm != null) && !row.data.protocol)
+        )
+          return json(400);
         const ok = await call("checkin", {
           p_teacher: data.user.id,
           ...Object.fromEntries(Object.entries(row.data).map(([k, v]) => ["p_" + k, v])),

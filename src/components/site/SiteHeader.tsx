@@ -420,6 +420,7 @@ export function SiteHeader() {
             </Link>
           )}
 
+          {import.meta.env.VITE_YJ_PASS_SANDBOX==="yes" && <a href="/class-pass" className="inline-flex items-center min-h-11 px-1 text-xs font-bold whitespace-nowrap" aria-label={isVi?"Hội viên":"Member login and checkout"}>{isVi?"Hội viên":"Sign in"}</a>}
           {/* Single menu control at every width */}
           <button
             ref={triggerRef}
@@ -552,6 +553,7 @@ export function SiteHeader() {
                   ))}
                 </div>
                 <div className="mt-10 grid gap-3">
+                  {import.meta.env.VITE_YJ_PASS_SANDBOX==="yes" && <a href="/class-pass" className="min-h-11 font-semibold">{isVi?"Đăng nhập hoặc thanh toán":"Member portal · Sign in, join or pay"}</a>}
                   {isVi ? (
                     <>
                       <a
