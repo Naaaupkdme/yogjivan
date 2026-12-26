@@ -1,3 +1,4 @@
+import { ProgressSample } from "@/components/site/ProgressSample";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { scrollBehavior } from "@/lib/motion";
@@ -193,6 +194,7 @@ function CouplesYogaPage() {
           Every session is led by an experienced, certified Yog Jivan yoga teacher. Friends, partners and household pairs welcome.
         </p>
       </PageHero>
+      <ProgressSample page="couples" />
 
       {/* 2 — SECOND SWIPE: DIFFERENT LEVELS? YOU CAN STILL PRACTISE TOGETHER */}
       <section id="how-it-works" className="section-pad border-b border-border/40 bg-card/20">

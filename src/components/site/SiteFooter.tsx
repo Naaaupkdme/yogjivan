@@ -173,6 +173,7 @@ export function SiteFooter() {
             ) : (
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li><Link to="/about" className="hover:text-foreground">About</Link></li>
+              <li><a href="/private-online-yoga#progress-sample" className="hover:text-foreground">Sample progress report</a></li>
               <li><Link to="/programs" className="hover:text-foreground">Programs</Link></li>
               <li><Link to="/online-yoga-classes" className="hover:text-foreground">Online</Link></li>
               <li><Link to="/yoga-for-beginners" className="hover:text-foreground">For Beginners</Link></li>

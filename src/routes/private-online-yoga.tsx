@@ -1,3 +1,4 @@
+import { ProgressSample } from "@/components/site/ProgressSample";
 import { waHref } from "@/lib/wa";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -677,6 +678,7 @@ function PrivateYogaPage() {
           </a>
         </details>
       </PageHero>
+      <ProgressSample page="private" />
 
       {/* 2 — COMPARE PRIVATE YOGA PLANS */}
       <section

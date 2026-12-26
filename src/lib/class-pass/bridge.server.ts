@@ -6,7 +6,15 @@ import { intent, order, evaluateInvoice, invoiceLink, labels, total, type Order 
 const db = supabaseAdmin as any;
 const env = process.env;
 const json = (code: number, data: unknown = {}) =>
-  Response.json(data, { status: code, headers: { "cache-control": "private, no-store" } });
+  Response.json(data, {
+    status: code,
+    headers: {
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "x-robots-tag": "noindex, nofollow",
+    },
+  });
 async function call(name: string, args: Record<string, unknown>) {
   const res = await db.rpc("yj_pass_" + name, args);
   if (res.error) throw Error("db");
@@ -78,7 +86,7 @@ function portal() {
   return url + "/class-pass";
 }
 const welcome =
-  "Thank you. Your payment is confirmed. Sign in or create your own account to view your classes and private progress reports. ";
+  "Thank you. Your payment is confirmed. Sign in to view your booking. Each adult needs a separate assignment to see their own report. ";
 async function respond(row: Row, kind: "pay" | "welcome", link?: string | null) {
   // Staging requires an exact owner test recipient. No arbitrary/API-provided target.
   if (
@@ -228,11 +236,55 @@ async function poll(request: Request) {
   const review = results.filter((r) => r.status === "fulfilled" && r.value === "review").length;
   return json(errors ? 503 : 200, { checked: results.length - errors, review, errors });
 }
+async function bounded(request: Request, max: number) {
+  if (Number(request.headers.get("content-length")) > max) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0,
+    text = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > max) {
+      void reader.cancel().catch(() => {});
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
 export async function classPass(request: Request) {
   if (env.YJ_PASS_MODE !== "sandbox") return json(404);
   try {
     const mode = new URL(request.url).searchParams.get("mode");
+    if (request.method !== "POST") return json(405);
+    const origin = request.headers.get("origin");
+    if (origin && (origin !== env.YJ_STAGING_ORIGIN || origin !== new URL(request.url).origin))
+      return json(403);
+    if (request.headers.get("sec-fetch-site") === "cross-site") return json(403);
     if (mode === "poll") return poll(request).catch(() => json(503));
+    if (
+      mode &&
+      ["clip", "lesson", "bookings", "checkin", "reports"].includes(mode) &&
+      !request.headers.get("authorization")?.startsWith("Bearer ")
+    )
+      return json(401);
+    const raw = await bounded(request, mode === "whatsapp" ? 32000 : 8192);
+    if (raw === null) return json(413);
+    let input: unknown;
+    if (mode === "quote" || mode === "lesson" || mode === "checkin" || mode === "clip") {
+      if (
+        request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+        "application/json"
+      )
+        return json(415);
+      try {
+        input = JSON.parse(raw);
+      } catch {
+        return json(400);
+      }
+    }
     if (mode === "quote") {
       const body = z
         .object({
@@ -240,7 +292,7 @@ export async function classPass(request: Request) {
             .string()
             .regex(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i),
         })
-        .safeParse(await request.json());
+        .safeParse(input);
       if (!body.success) return json(400);
       const { data, error } = await db
         .from("yj_pass_orders")
@@ -262,16 +314,26 @@ export async function classPass(request: Request) {
         link,
       });
     }
-    if (mode === "reports" || mode === "checkin" || mode === "clip" || mode === "bookings") {
+    if (
+      mode === "reports" ||
+      mode === "lesson" ||
+      mode === "checkin" ||
+      mode === "clip" ||
+      mode === "bookings"
+    ) {
       const h = request.headers.get("authorization");
       if (!h?.startsWith("Bearer ")) return json(401);
       const { data, error } = await supabaseAdmin.auth.getUser(h.slice(7));
       if (error || !data.user?.email_confirmed_at) return json(401);
+      const verified = await supabaseAdmin.auth.getClaims(h.slice(7));
+      const claims = verified.data?.claims;
+      const sid = z.string().uuid().safeParse(claims?.session_id);
+      if (verified.error || !sid.success || claims?.sub !== data.user.id) return json(401);
+      const guard = await call("session", { p_user: data.user.id, p_session: sid.data });
+      if (guard === "limited") return json(429);
+      if (guard !== "ok") return json(401);
       if (mode === "clip") {
-        const row = z
-          .object({ id: z.string().uuid() })
-          .strict()
-          .safeParse(await request.json());
+        const row = z.object({ id: z.string().uuid() }).strict().safeParse(input);
         if (!row.success) return json(400);
         const path = await call("clip", { p_user: data.user.id, p_clip: row.data.id });
         if (path !== row.data.id + ".mp4") return json(404);
@@ -314,6 +376,28 @@ export async function classPass(request: Request) {
           }),
         });
       }
+      if (mode === "lesson") {
+        const row = z
+          .object({
+            seat: z.string().uuid(),
+            day: z.string().date(),
+            attended: z.number().int().min(1).max(192),
+            note: z.string().trim().min(1).max(500),
+            next: z.string().trim().min(1).max(220),
+          })
+          .strict()
+          .safeParse(input);
+        if (!row.success) return json(400);
+        const ok = await call("lesson", {
+          p_teacher: data.user.id,
+          p_seat: row.data.seat,
+          p_day: row.data.day,
+          p_attended: row.data.attended,
+          p_note: row.data.note,
+          p_next: row.data.next,
+        });
+        return json(ok === true ? 201 : 409);
+      }
       if (mode === "checkin") {
         const row = z
           .object({
@@ -331,7 +415,7 @@ export async function classPass(request: Request) {
             next: z.string().trim().min(1).max(220),
           })
           .strict()
-          .safeParse(await request.json());
+          .safeParse(input);
         if (
           !row.success ||
           ((row.data.reach_cm != null || row.data.backbend_cm != null) && !row.data.protocol)
@@ -350,8 +434,7 @@ export async function classPass(request: Request) {
     }
     if (mode !== "whatsapp") return json(404);
     if (!request.headers.get("x-wacrm-signature")) return json(403);
-    const raw = await request.text();
-    if (raw.length > 32000) return json(413);
+
     return await incoming(request, raw);
   } catch {
     return json(503, { error: "review_required" });

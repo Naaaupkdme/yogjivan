@@ -25,6 +25,7 @@ export type Report = {
   sessions: number;
   attended: number;
   reviews: CheckIn[];
+  lessons?: { lesson: number; day: string; note: string; next: string }[];
   clips?: { id: string; title: string; expires: string }[];
 };
 export function latestPair(reviews: CheckIn[]) {

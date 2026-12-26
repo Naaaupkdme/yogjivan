@@ -37,6 +37,13 @@ create table public.yj_pass_seats (
  attended smallint not null default 0 check(attended>=0), consent_at timestamptz not null,
  revoked boolean not null default false, unique(invoice,seat), unique(invoice,student), check(student<>teacher)
 );
+create table public.yj_pass_lessons (
+ seat_id uuid references public.yj_pass_seats on delete cascade,
+ day date not null check(day<=current_date), lesson smallint not null check(lesson between 1 and 192),
+ note text not null check(length(trim(note)) between 1 and 500),
+ next text not null check(length(trim(next)) between 1 and 220),
+ primary key(seat_id,lesson)
+);
 create table public.yj_pass_reviews (
  seat_id uuid references public.yj_pass_seats on delete cascade, day date not null check(day<=current_date),
  balance smallint not null check(balance between 0 and 600),
@@ -61,8 +68,34 @@ create table public.yj_pass_clips (
  expires timestamptz not null check(expires>recorded_at and expires<=recorded_at+interval '30 days'),
  withdrawn_at timestamptz
 );
+create table public.yj_pass_activity (
+ session_id uuid primary key,
+ last_seen timestamptz not null default now(),
+ bucket timestamptz not null default now(),
+ hits int not null default 1
+);
+-- The service authenticates the bearer before sending the verified sub/session pair.
+-- Only the database owner reads auth.sessions. Never expose that schema to the client.
+create function public.yj_pass_session(p_user uuid,p_session uuid)
+returns text language plpgsql security definer set search_path='' as $$
+declare count_now int;
+begin
+ if not exists(select 1 from auth.sessions where id=p_session and user_id=p_user
+   and created_at>now()-interval '8 hours' and created_at<=now()
+   and (not_after is null or not_after>now())) then return 'expired'; end if;
+ insert into public.yj_pass_activity as a(session_id) values(p_session)
+ on conflict(session_id) do update set
+   last_seen=now(),
+   hits=case when a.bucket<=now()-interval '1 minute' then 1 else a.hits+1 end,
+   bucket=case when a.bucket<=now()-interval '1 minute' then now() else a.bucket end
+ where a.last_seen>now()-interval '30 minutes'
+ returning hits into count_now;
+ if count_now is null then return 'expired'; end if;
+ if count_now>40 then return 'limited'; end if;
+ return 'ok';
+end $$;
 do $$ declare t text; begin
- foreach t in array array['yj_pass_orders','yj_pass_contacts','yj_pass_received','yj_pass_actions','yj_pass_seats','yj_pass_reviews','yj_pass_clips'] loop
+ foreach t in array array['yj_pass_lessons','yj_pass_activity','yj_pass_orders','yj_pass_contacts','yj_pass_received','yj_pass_actions','yj_pass_seats','yj_pass_reviews','yj_pass_clips'] loop
  execute format('alter table public.%I enable row level security',t);
  execute format('revoke all on table public.%I from public, anon, authenticated',t);
  execute format('grant select,insert,update on table public.%I to service_role',t);
@@ -70,11 +103,13 @@ do $$ declare t text; begin
 end $$;
 create function public.yj_pass_valid_seat() returns trigger language plpgsql set search_path='' as $$
 begin
+ if tg_op='UPDATE' and (old.student<>new.student or old.invoice<>new.invoice or old.seat<>new.seat or old.consent_at<>new.consent_at or (old.revoked and not new.revoked)) then raise exception 'Assignment is immutable'; end if;
+ if tg_op='UPDATE' and new.revoked then return new; end if;
  if not exists(select 1 from public.yj_pass_orders where invoice=new.invoice and state='paid' and new.seat<=people and new.attended<=sessions)
  or new.consent_at>now() then raise exception 'Invalid assignment'; end if;
  return new;
 end $$;
-create trigger yj_check_seat before insert or update of invoice,seat,attended,consent_at on public.yj_pass_seats
+create trigger yj_check_seat before insert or update of student,invoice,seat,attended,consent_at,revoked on public.yj_pass_seats
  for each row execute function public.yj_pass_valid_seat();
 
 create function public.yj_pass_incoming(p_message text,p_contact uuid,p_at timestamptz,p_kind text)
@@ -133,7 +168,7 @@ begin
  if p_portal is null or p_portal !~ '^https://[a-z0-9.-]+/class-pass$' or o.state<>'paid' or o.receipt_email is null or o.receipt_email is distinct from p_test_email or o.paid_at<now()-interval '30 minutes' then return false; end if;
  update public.yj_pass_actions set outcome='queued' where invoice=p_invoice and kind='email' and outcome='held';
  if not found then return false; end if;
- body:='[Sandbox test] Thank you for your payment to Yog Jivan. Your teacher will confirm your class time separately. To view your classes and private check-ins, sign in or create your account with your agreed member email. Each adult has separate access.';
+ body:='[Sandbox test] Thank you for your payment to Yog Jivan. Your teacher will confirm your class time separately. Sign in with your confirmed booking email to view your classes. Individual reports require a separate assignment for each adult.';
  perform public.enqueue_email('transactional_emails',jsonb_build_object(
  'message_id',mid,'run_id',mid,'idempotency_key','yj-pass-'||o.reservation::text,'to',o.receipt_email,
  'from','Yog Jivan <noreply@yogjivan.com>','sender_domain','notify.yogjivan.com','purpose','transactional','label','class_pass_paid',
@@ -142,6 +177,20 @@ begin
  return true;
 end $$;
 -- Only the server supplies p_teacher, taken from the verified session.
+create function public.yj_pass_lesson(p_teacher uuid,p_seat uuid,p_day date,p_attended int,p_note text,p_next text)
+returns boolean language plpgsql set search_path='' as $$
+begin
+ perform 1 from public.yj_pass_seats s join public.yj_pass_orders o using(invoice)
+ where s.id=p_seat and s.teacher=p_teacher and not s.revoked and o.state='paid'
+ and o.format in ('private','couples') and s.seat<=o.people
+ and p_day between s.consent_at::date and current_date and p_attended=s.attended+1 and p_attended<=o.sessions
+ and length(trim(p_note))>0 and length(trim(p_next))>0 for update;
+ if not found then return false; end if;
+ insert into public.yj_pass_lessons values(p_seat,p_day,p_attended,p_note,p_next) on conflict do nothing;
+ if not found then return false; end if;
+ update public.yj_pass_seats set attended=p_attended where id=p_seat;
+ return true;
+end $$;
 create function public.yj_pass_checkin(p_teacher uuid,p_seat uuid,p_day date,p_attended int,p_balance int,p_focus int,p_mobility int,p_note text,p_next text,p_backbend_cm numeric default null,p_reach_cm numeric default null,p_meditation_min int default null,p_protocol text default null)
 returns boolean language plpgsql set search_path='' as $$
 begin
@@ -170,6 +219,7 @@ create function public.yj_pass_clip(p_user uuid,p_clip uuid) returns text langua
 $$;
 create function public.yj_pass_reports(p_user uuid) returns jsonb language sql stable set search_path='' as $$
  select coalesce(jsonb_agg(jsonb_build_object('format',o.format,'name',s.nickname,'sessions',o.sessions,'attended',s.attended,
+ 'lessons',coalesce((select jsonb_agg(to_jsonb(l)-'seat_id' order by l.lesson desc) from public.yj_pass_lessons l where l.seat_id=s.id),'[]'::jsonb),
  'clips',coalesce((select jsonb_agg(jsonb_build_object('id',c.id,'title',c.title,'expires',c.expires) order by c.recorded_at desc) from public.yj_pass_clips c where c.seat_id=s.id and c.withdrawn_at is null and c.recorded_at>=s.consent_at and c.expires>now()+interval '1 minute'),'[]'::jsonb),
  'reviews',coalesce((select jsonb_agg(to_jsonb(r)-'seat_id' order by r.day) from public.yj_pass_reviews r where r.seat_id=s.id),'[]'::jsonb))
  order by o.paid_at desc),'[]'::jsonb)
@@ -178,7 +228,7 @@ create function public.yj_pass_reports(p_user uuid) returns jsonb language sql s
 $$;
 do $$ declare fn regprocedure; begin
  for fn in select oid::regprocedure from pg_proc where pronamespace='public'::regnamespace and proname in
- ('yj_pass_clip','yj_pass_roster','yj_pass_checkin','yj_pass_reports','yj_pass_record','yj_pass_claim','yj_pass_incoming','yj_pass_email','yj_pass_valid_seat') loop
+ ('yj_pass_lesson','yj_pass_session','yj_pass_clip','yj_pass_roster','yj_pass_checkin','yj_pass_reports','yj_pass_record','yj_pass_claim','yj_pass_incoming','yj_pass_email','yj_pass_valid_seat') loop
  execute format('revoke all on function %s from public,anon,authenticated',fn);
  execute format('grant execute on function %s to service_role',fn);
  end loop;

@@ -124,7 +124,13 @@ it("uses one approved invoice across PAY and web, holds pending, welcomes once, 
     expect((await pay()).status).toBe(200);
     await pay();
     expect(sent).toHaveLength(1);
-    const data = await (await post("quote", {}, JSON.stringify({ code: randomUUID() }))).json();
+    const data = await (
+      await post(
+        "quote",
+        { "content-type": "application/json" },
+        JSON.stringify({ code: randomUUID() }),
+      )
+    ).json();
     expect(data).toEqual({
       label: "Family yoga",
       people: 3,

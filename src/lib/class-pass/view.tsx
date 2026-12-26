@@ -51,8 +51,23 @@ export function Practice({
             <progress aria-label="My attendance" value={member.attended} max={member.sessions} />
           </div>
         </div>
+        {!!member.lessons?.length && (
+          <details open>
+            <summary>Session notes ({member.lessons.length})</summary>
+            {member.lessons.map((l) => (
+              <article className="yj-next" key={l.lesson}>
+                <strong>
+                  Session {l.lesson} · {l.day}
+                </strong>
+                <p>{l.note}</p>
+                <strong>Next practice</strong>
+                <p>{l.next}</p>
+              </article>
+            ))}
+          </details>
+        )}
         <Trends key={index} reviews={member.reviews} />
-        {member.reviews.length > 0 && (
+        {(member.reviews.length > 0 || !!member.lessons?.length) && (
           <button className="yj-alt" onClick={() => window.print()}>
             Print or save my report
           </button>
@@ -170,15 +185,23 @@ export function Checkin({
 }) {
   const [index, pick] = useState(0);
   const [status, mark] = useState<"idle" | "busy" | "saved" | "error">("idle");
+  const [short, toggle] = useState(false);
   const current = roster[index];
+  const canLog =
+    current &&
+    ["private", "couples"].includes(current.format) &&
+    current.attended < current.sessions;
+  const quick = canLog && short;
   if (!current) return null;
   return (
     <section className="yj-card">
       <small>Teacher · Assigned members</small>
       <h2>Record a check-in</h2>
       <p>
-        Confirm the member and use the same balance setup each time. Ask the member for both
-        ratings. Leave out diagnoses and personal contact details.
+        {quick
+          ? "Add one observation and the next step. Measurements are optional at a separate check-in."
+          : "Confirm the member and use the same balance setup each time. Ask the member for both ratings."}{" "}
+        Leave out diagnoses and personal contact details.
       </p>
       <label>
         Member
@@ -187,6 +210,7 @@ export function Checkin({
           disabled={status === "busy"}
           onChange={(e) => {
             pick(Number(e.target.value));
+            toggle(false);
             mark("idle");
           }}
         >
@@ -197,11 +221,31 @@ export function Checkin({
           ))}
         </select>
       </label>
+      {canLog && status !== "saved" && (
+        <div className="yj-range">
+          <button
+            type="button"
+            disabled={status === "busy"}
+            aria-pressed={!quick}
+            onClick={() => toggle(false)}
+          >
+            Full check-in
+          </button>
+          <button
+            type="button"
+            disabled={status === "busy"}
+            aria-pressed={quick}
+            onClick={() => toggle(true)}
+          >
+            Session note
+          </button>
+        </div>
+      )}
       {status === "saved" ? (
         <p role="status">Check-in saved for {current.name}. It is now in their personal report.</p>
       ) : (
         <form
-          key={current.seat}
+          key={current.seat + String(quick)}
           onSubmit={async (e) => {
             e.preventDefault();
             if (status === "busy") return;
@@ -215,22 +259,32 @@ export function Checkin({
             }
             mark("busy");
             try {
-              await save({
-                seat: current.seat,
-                day: row.get("day"),
-                attended: Number(row.get("attended")),
-                balance: Number(row.get("balance")),
-                focus: Number(row.get("focus")),
-                mobility: Number(row.get("mobility")),
-                backbend_cm: row.get("backbend_cm") ? Number(row.get("backbend_cm")) : null,
-                reach_cm: row.get("reach_cm") ? Number(row.get("reach_cm")) : null,
-                meditation_min: row.get("meditation_min")
-                  ? Number(row.get("meditation_min"))
-                  : null,
-                protocol: String(row.get("protocol") || "").trim() || null,
-                note: row.get("note"),
-                next: row.get("next"),
-              });
+              if (quick)
+                await save({
+                  kind: "lesson",
+                  seat: current.seat,
+                  day: row.get("day"),
+                  attended: current.attended + 1,
+                  note: row.get("note"),
+                  next: row.get("next"),
+                });
+              else
+                await save({
+                  seat: current.seat,
+                  day: row.get("day"),
+                  attended: Number(row.get("attended")),
+                  balance: Number(row.get("balance")),
+                  focus: Number(row.get("focus")),
+                  mobility: Number(row.get("mobility")),
+                  backbend_cm: row.get("backbend_cm") ? Number(row.get("backbend_cm")) : null,
+                  reach_cm: row.get("reach_cm") ? Number(row.get("reach_cm")) : null,
+                  meditation_min: row.get("meditation_min")
+                    ? Number(row.get("meditation_min"))
+                    : null,
+                  protocol: String(row.get("protocol") || "").trim() || null,
+                  note: row.get("note"),
+                  next: row.get("next"),
+                });
               mark("saved");
             } catch {
               mark("error");
@@ -247,64 +301,74 @@ export function Checkin({
               max={new Date().toISOString().slice(0, 10)}
             />
           </label>
-          <label>
-            Total attended out of {current.sessions}
-            <input
-              required
-              type="number"
-              name="attended"
-              min={Math.max(1, current.attended)}
-              max={current.sessions}
-            />
-          </label>
-          <label>
-            Balance in seconds
-            <input type="number" name="balance" required min="0" max="600" />
-          </label>
-          <label>
-            Focus (1–5)
-            <input required type="number" min={1} max={5} name="focus" />
-          </label>
-          <label>
-            Movement comfort (1–5)
-            <input required type="number" min={1} max={5} name="mobility" />
-          </label>
-          <details>
-            <summary>Range and meditation · optional</summary>
-            <p className="yj-sub">
-              Measure the same comfortable position with the same support. Skip any measurement that
-              cannot be repeated consistently.
+          {quick ? (
+            <p>
+              Session {current.attended + 1} of {current.sessions}. Saving counts one class. Use one
+              entry per session.
             </p>
-            <label>
-              Setup name, required for gaps
-              <span className="yj-sub">
-                Use “{standardSetup}” only for the illustrated checks. Kneeling backbend measures
-                vertical fingertip distance to the same block. Standing forward reach measures
-                fingertip distance to the floor. Give any changed support or position a new name.
-              </span>
-              <input
-                list="yj-setups"
-                name="protocol"
-                maxLength={64}
-                placeholder="Use the same name each time"
-              />
-              <datalist id="yj-setups">
-                <option value={standardSetup} />
-              </datalist>
-            </label>
-            <label>
-              Backbend reference gap (cm)
-              <input type="number" name="backbend_cm" min="0" max="300" step="0.1" />
-            </label>
-            <label>
-              Forward reach gap (cm)
-              <input type="number" name="reach_cm" min="0" max="300" step="0.1" />
-            </label>
-            <label>
-              Meditation (minutes)
-              <input type="number" name="meditation_min" min="0" max="180" />
-            </label>
-          </details>
+          ) : (
+            <>
+              <label>
+                Total attended out of {current.sessions}
+                <input
+                  required
+                  type="number"
+                  name="attended"
+                  min={Math.max(1, current.attended)}
+                  max={current.sessions}
+                />
+              </label>
+              <label>
+                Balance in seconds
+                <input type="number" name="balance" required min="0" max="600" />
+              </label>
+              <label>
+                Focus (1–5)
+                <input required type="number" min={1} max={5} name="focus" />
+              </label>
+              <label>
+                Movement comfort (1–5)
+                <input required type="number" min={1} max={5} name="mobility" />
+              </label>
+              <details>
+                <summary>Range and meditation · optional</summary>
+                <p className="yj-sub">
+                  Measure the same comfortable position with the same support. Skip any measurement
+                  that cannot be repeated consistently.
+                </p>
+                <label>
+                  Setup name, required for gaps
+                  <span className="yj-sub">
+                    Use “{standardSetup}” only for the illustrated checks. Kneeling backbend
+                    measures vertical fingertip distance to the same block. Standing forward reach
+                    measures fingertip distance to the floor. Give any changed support or position a
+                    new name.
+                  </span>
+                  <input
+                    list="yj-setups"
+                    name="protocol"
+                    maxLength={64}
+                    placeholder="Use the same name each time"
+                  />
+                  <datalist id="yj-setups">
+                    <option value={standardSetup} />
+                  </datalist>
+                </label>
+                <label>
+                  Backbend reference gap (cm)
+                  <input type="number" name="backbend_cm" min="0" max="300" step="0.1" />
+                </label>
+                <label>
+                  Forward reach gap (cm)
+                  <input type="number" name="reach_cm" min="0" max="300" step="0.1" />
+                </label>
+                <label>
+                  Meditation (minutes)
+                  <input type="number" name="meditation_min" min="0" max="180" />
+                </label>
+              </details>
+            </>
+          )}
           <label>
             What you observed
             <input required maxLength={500} name="note" />
@@ -320,7 +384,9 @@ export function Checkin({
             </p>
           )}
           <button disabled={status === "busy"}>
-            {status === "busy" ? "Saving…" : "Save check-in for " + current.name}
+            {status === "busy"
+              ? "Saving…"
+              : (quick ? "Save note for " : "Save check-in for ") + current.name}
           </button>
         </form>
       )}

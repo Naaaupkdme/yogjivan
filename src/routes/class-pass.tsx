@@ -85,6 +85,31 @@ function MyPractice() {
       subscription.unsubscribe();
     };
   }, []);
+  const loggedIn = Array.isArray(data);
+  useEffect(() => {
+    if (!loggedIn) return;
+    const until = Date.now() + 30 * 60 * 1000;
+    const lock = () => {
+      if (Date.now() < until) return;
+      setRoster([]);
+      setBills([]);
+      set("error");
+      void supabase.auth
+        .signOut({ scope: "local" })
+        .then(({ error }) => {
+          if (error) failLogout(true);
+        })
+        .catch(() => failLogout(true));
+    };
+    const timer = window.setTimeout(lock, 30 * 60 * 1000);
+    window.addEventListener("pageshow", lock);
+    document.addEventListener("visibilitychange", lock);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pageshow", lock);
+      document.removeEventListener("visibilitychange", lock);
+    };
+  }, [loggedIn]);
   const sandbox = import.meta.env.VITE_YJ_PASS_SANDBOX === "yes";
   if (!sandbox)
     return (
@@ -175,8 +200,8 @@ function MyPractice() {
           <Discover />
         ) : data === "error" ? (
           <p role="alert">
-            We can’t open your report right now. Please try again later. You don’t need to pay
-            again.
+            We can’t open your report. Your session may have expired. Sign out and sign in again.
+            You don’t need to pay again.
           </p>
         ) : (
           <>
@@ -186,15 +211,19 @@ function MyPractice() {
                 save={async (entry) => {
                   const { data } = await supabase.auth.getSession();
                   if (!data.session) throw Error();
-                  const result = await fetch("/api/public/class-pass?mode=checkin", {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                      Authorization: "Bearer " + data.session.access_token,
+                  const { kind, ...body } = entry;
+                  const result = await fetch(
+                    "/api/public/class-pass?mode=" + (kind === "lesson" ? "lesson" : "checkin"),
+                    {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: "Bearer " + data.session.access_token,
+                      },
+                      body: JSON.stringify(body),
+                      cache: "no-store",
                     },
-                    body: JSON.stringify(entry),
-                    cache: "no-store",
-                  });
+                  );
                   if (result.status !== 201) throw Error();
                 }}
               />

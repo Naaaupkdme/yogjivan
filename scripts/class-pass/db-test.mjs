@@ -15,7 +15,7 @@ async function deny(stmt) {
 }
 try {
   await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);
- create table inbox (payload jsonb);create function public.enqueue_email(text,jsonb) returns void language sql as $$insert into public.inbox values($2)$$;`);
+ create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz,not_after timestamptz);create table inbox (payload jsonb);create function public.enqueue_email(text,jsonb) returns void language sql as $$insert into public.inbox values($2)$$;`);
   await db.exec(await readFile(new URL("./staging.sql", import.meta.url), "utf8"));
   const [teacher, one, two, other, contact, seat] = Array.from(
     { length: 6 },
@@ -28,6 +28,26 @@ try {
   await db.exec(`insert into auth.users values(${one}),(${two}),(${teacher}),(${other});
  insert into yj_pass_orders(invoice,format,people,sessions,currency,minor,expires,contact,phone,receipt_email,consent)values
  (${id},'family',3,12,'SGD',2000,now()+interval '1 day',${contact},${phone},${guest},true)`);
+  const sid = "'" + randomUUID() + "'",
+    touch = `yj_pass_session(${one},${sid})`;
+  await test(touch, "expired");
+  await db.exec(`insert into auth.sessions values(${sid},${one},now(),null)`);
+  await test(`yj_pass_session(${two},${sid})`, "expired");
+  await test(touch, "ok");
+  await db.exec("update yj_pass_activity set hits=40");
+  await test(touch, "limited");
+  await db.exec("update yj_pass_activity set bucket=now()-interval '2 minutes'");
+  await test(touch, "ok");
+  await db.exec("update yj_pass_activity set last_seen=now()-interval '31 minutes'");
+  await test(touch, "expired");
+  await db.exec(
+    "update yj_pass_activity set last_seen=now();update auth.sessions set created_at=now()-interval '9 hours'",
+  );
+  await test(touch, "expired");
+  await db.exec("update auth.sessions set created_at=now(),not_after=now()-interval '1 second'");
+  await test(touch, "expired");
+  await db.exec("delete from auth.sessions");
+  await test(touch, "expired");
   const seatSql = `insert into yj_pass_seats(id,invoice,seat,student,teacher,nickname,consent_at) values(${seat},${id},1,${one},${teacher},'Alex',now()-interval '8 days')`;
   await deny(seatSql);
   const claim = (kind) => `yj_pass_claim(${id},'${kind}',${contact},${phone})`;
@@ -55,6 +75,7 @@ try {
   await db.exec(seatSql);
   const addSeat = (n) =>
     `insert into yj_pass_seats(invoice,seat,student,teacher,nickname,consent_at)values(${id},${n},${two},${teacher},'Bea',now())`;
+  await deny(`update yj_pass_seats set student=${other} where id=${seat}`);
   await deny(addSeat(4));
   await db.exec(addSeat(2));
   const note = (actor) =>
@@ -82,12 +103,35 @@ try {
   await db.exec(`update yj_pass_clips set withdrawn_at=now() where id='${file}'`);
   await test(`yj_pass_clip(${one},'${file}')`, null);
   await test(`jsonb_array_length(yj_pass_reports(${one})->0->'clips')`, 0);
+  const log = (who, n) =>
+    `yj_pass_lesson(${who},${seat},current_date,${n},'Steady gaze','Check in again')`;
+  await test(log(teacher, 2), false);
+  const pair = "'INV2-TEST-TEST-TEST-0002'",
+    part = "'" + randomUUID() + "'";
+  await db.exec(`insert into yj_pass_orders(invoice,format,people,sessions,currency,minor,expires,state) values(${pair},'couples',2,2,'USD',100,now()+interval '1 day','paid');
+  insert into yj_pass_seats(id,invoice,seat,student,teacher,nickname,consent_at) values(${part},${pair},1,${other},${teacher},'Test',now());`);
+  const add = (who, n) => log(who, n).replace(seat, part);
+  await test(add(one, 1), false);
+  await test(add(teacher, 2), false);
+  await test(add(teacher, 1), true);
+  await test(add(teacher, 1), false);
+  await test(add(teacher, 2), true);
+  await test(add(teacher, 3), false);
+  await test(`jsonb_array_length(yj_pass_reports(${other})->0->'lessons')`, 2);
+  await test(`jsonb_array_length(yj_pass_reports(${one})->0->'lessons')`, 0);
+  await db.exec("update yj_pass_seats set revoked=true where id=" + part);
+  await test(`yj_pass_reports(${other})`, []);
   await db.exec("set role authenticated");
+  await deny("select * from yj_pass_lessons");
+  await deny("select " + add(teacher, 1));
+  await deny("select " + touch);
+  await deny("select * from yj_pass_activity");
   await deny(`select yj_pass_clip(${one},'${file}')`);
   await deny(`select yj_pass_roster(${teacher})`);
   await deny(`select yj_pass_reports(${one})`);
   await deny("select * from yj_pass_reviews");
   await db.exec("reset role;update yj_pass_seats set revoked=true where id=" + seat);
+  await deny("update yj_pass_seats set revoked=false where id=" + seat);
   await test(`jsonb_array_length(yj_pass_roster(${teacher}))`, 1);
   await test(`yj_pass_reports(${one})`, []);
   await test(`yj_pass_record(${id},2000,'USD','paid',now()+interval '2 milliseconds')`, "review");
