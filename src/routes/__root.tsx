@@ -23,7 +23,7 @@ import { LanguageSuggestionBanner } from "@/components/site/LanguageSuggestionBa
 import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { CareersStickyCTA } from "@/components/careers/CareersStickyCTA";
-import { planDestination, bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, CONSENT_DEFAULTS, QA_SOURCE, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
+import { isAccountPath, whatsappClassFormat, planDestination, bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, CONSENT_DEFAULTS, QA_SOURCE, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
 import { captureAttribution, onConsentAttributionSync } from "@/lib/attribution";
 import { pageViewKey } from "@/lib/group-navigation";
 import { LanguageProvider } from "@/lib/language";
@@ -293,7 +293,7 @@ function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const publicOrigin = isPublicAnalyticsOrigin(useRouter().origin);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
-  const isMember = /^\/(class-pass|auth)(\/|$)/.test(pathname);
+  const isMember = isAccountPath(pathname);
   return (
     <html data-theme="ivory" lang={isViPath(pathname) ? "vi" : "en"}>
       <head>
@@ -325,7 +325,7 @@ function RootComponent() {
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  const isMember = /^\/(class-pass|auth)(\/|$)/.test(pathname);
+  const isMember = isAccountPath(pathname);
   // Google Advanced Consent Mode v2: denied defaults are set before gtag.js
   // loads (cookieless measurement), Meta Pixel stays blocked until marketing
   // consent. See src/lib/analytics.ts.
@@ -335,7 +335,7 @@ function RootComponent() {
     captureAttribution();
     let lastKey = "";
     const sendPageView = () => {
-      if (/^\/(class-pass|auth)(\/|$)/.test(window.location.pathname)) return;
+      if (isAccountPath(window.location.pathname)) return;
       captureAttribution();
       const key = pageViewKey(window.location);
       if (key === lastKey) return; // ignore hash-only / repeat resolutions
@@ -433,7 +433,7 @@ function RootComponent() {
       const el = target.closest("a,button") as HTMLElement | null;
       if (!el) return;
       // Recruitment links track their own aggregate event and never reach Meta.
-      if (el.closest("[data-recruitment]")) return;
+      if (el.closest("[data-recruitment]") || /^\/careers(?:\/|$)/i.test(window.location.pathname)) return;
       const href = (el as HTMLAnchorElement).href || el.getAttribute("href") || "";
       const aria = el.getAttribute("aria-label") || "";
       const label = `${aria} ${el.textContent || ""}`.trim();
@@ -442,7 +442,9 @@ function RootComponent() {
       if (WHATSAPP_RE.test(href) || /whatsapp/i.test(aria)) {
         if (deduped(`wa:${href}`)) return;
         // device_type + language_preference are added inside trackCta.
+        const format = whatsappClassFormat(href, window.location.origin);
         trackCta("whatsapp_click", where, {
+          ...(format ? { class_format: format } : {}),
           contact_method: "whatsapp",
           page_group: window.location.pathname.startsWith("/private-online-yoga")
             ? "private_online_yoga"

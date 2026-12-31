@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
+  initAnalytics,
+  trackPageView,
   sanitizeLeadCategory,
   trackGenerateLead,
   type LeadProductCategory,
@@ -94,6 +96,22 @@ describe("analytics - privacy-safe lead categorization", () => {
     afterEach(() => {
       delete (globalThis as any).window;
     });
+
+    it.each(["/auth", "/auth/callback", "/class-pass", "/class-pass/", "/CLASS-PASS/history"])(
+      "keeps direct calls silent on %s even after consent",
+      (path) => {
+        window.location.pathname = path;
+        initAnalytics();
+        trackPageView();
+        trackGenerateLead("online_group", "quick_enquiry", "example-id");
+        expect(mockGtag).not.toHaveBeenCalled();
+        expect(mockFbq).not.toHaveBeenCalled();
+        window.location.pathname = "/online-yoga-classes";
+        trackGenerateLead("online_group", "quick_enquiry", "example-id");
+        expect(mockGtag).toHaveBeenCalledTimes(1);
+        expect(mockFbq).toHaveBeenCalledTimes(1);
+      },
+    );
 
     it("emits strictly sanitized categories and leadEventId to GA4 and Meta", () => {
       const testEventId = "test-uuid-1234";

@@ -148,12 +148,17 @@ export const CONSENT_DEFAULTS = {
   wait_for_update: 500,
 } as const;
 
+// Guard direct calls as well as router effects during account transitions.
+export function isAccountPath(path: string) {
+  return /^\/(?:auth|class-pass)(?:[/?#]|$)/i.test(path);
+}
+
 let googleBooted = false;
 
 /** Sets denied defaults, then loads gtag.js in restricted consent mode. */
 export function bootGoogle() {
   const win = w();
-  if (!win || isQaVisit(win) || googleBooted || !isPublicAnalyticsHost(win.location?.hostname)) return;
+  if (!win || isQaVisit(win) || isAccountPath(win.location?.pathname) || googleBooted || !isPublicAnalyticsHost(win.location?.hostname)) return;
   googleBooted = true;
 
   const gtag = ensureGtag();
@@ -206,7 +211,7 @@ export const SENSITIVE_HEALTH_PATH_RE =
   /^\/(yoga-for-(back-pain|pcod|thyroid|stress|weight-loss)|period-safe-yoga|careers(?:[/?#]|$)|admin(?:[/?#]|$))/i;
 
 export function isSensitiveHealthPath(path: string): boolean {
-  return SENSITIVE_HEALTH_PATH_RE.test(path);
+  return isAccountPath(path) || SENSITIVE_HEALTH_PATH_RE.test(path);
 }
 
 let metaBooted = false;
@@ -346,7 +351,7 @@ export function gaEvent(name: string, params: Record<string, string | number | b
   const win = w();
   if (!win || isQaVisit(win) || !isPublicAnalyticsHost(win.location?.hostname) || typeof win.gtag !== "function") return;
   const pathname = win.location.pathname;
-  if (/^\/admin(?:\/|$)/i.test(pathname)) return;
+  if (isAccountPath(pathname) || /^\/admin(?:\/|$)/i.test(pathname)) return;
   if (/^\/careers(?:\/|$)/i.test(pathname) && !readConsent().analytics) return;
   // Never forward URL queries, OAuth fragments or referrer paths as event dimensions.
   let referrer = "";
@@ -441,6 +446,18 @@ export function languagePreference(): string {
   }
   const nav = (win.navigator?.language || "").slice(0, 2).toLowerCase();
   return nav || "unknown";
+}
+
+// Only classify an explicit, local class CTA. Never forward the link or chat text.
+const WHATSAPP_FORMATS = new Set(["private", "group", "couples", "family"]);
+export function whatsappClassFormat(href: string, origin: string) {
+  try {
+    const url = new URL(href, origin);
+    const choices = url.searchParams.getAll("i");
+    if (url.origin === origin && url.pathname === "/go/whatsapp" &&
+        choices.length === 1 && WHATSAPP_FORMATS.has(choices[0])) return choices[0];
+  } catch { /* Keep unrecognized destinations unclassified. */ }
+  return undefined;
 }
 
 export function trackCta(
@@ -590,6 +607,7 @@ export function trackGenerateLead(serviceCategory: string, formId: string, event
         : undefined;
   const win = w();
   if (!win || isQaVisit(win) || !isPublicAnalyticsHost(win.location?.hostname)) return;
+  if (isAccountPath(win.location.pathname)) return;
   if (eventId) {
     const ids = leadEvents.get(win) ?? new Set<string>();
     if (ids.has(eventId)) return;

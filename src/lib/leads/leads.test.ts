@@ -3,7 +3,7 @@ import { normalizePhone, waMeLink } from "./phone";
 import { generateReply, safeGoals } from "./reply";
 import { buildLeadPayload, type LeadRow } from "./payload";
 import { formatTelegramAlert } from "./telegram-format";
-import { planSheetUpsert, MANUAL_HEADERS, colLetter } from "./sheet-plan";
+import { formOwnedValues, planSheetUpsert, MANUAL_HEADERS, colLetter } from "./sheet-plan";
 import { telegramOutcome, sheetOutcome } from "./outcomes";
 
 const HEADER = [
@@ -452,5 +452,20 @@ describe("mirror metadata permissions & private service classification", () => {
       expect(meta).not.toHaveProperty("shared_format");
       expect(meta).not.toHaveProperty("participant_count");
     });
+  });
+});
+
+describe("Missing website form attribution", () => {
+  it("flags missing form attribution in Sheet and Telegram without guessing a demo", () => {
+    const {payload, reply} = buildLeadPayload(lead({meta:{ lead_event_id: "synthetic", funnel: " " }}));
+    expect(formOwnedValues(payload).Funnel).toBe("website_form_unclassified");
+    expect(payload.service).toBe("private");
+    expect(formatTelegramAlert(payload, reply, null).text).toContain("Check which form");
+    expect(payload.landing_page).toBeNull();
+  });
+  it("does not relabel other sources, legacy rows or known forms", () => {
+    expect(buildLeadPayload(lead()).payload.funnel).toBeNull();
+    expect(buildLeadPayload(lead({source:"mcp",meta:{lead_event_id:"x"}})).payload.funnel).toBeNull();
+    expect(buildLeadPayload(lead({meta:{funnel:"private_yoga_demo",lead_event_id:"x"}})).payload.funnel).toBe("private_yoga_demo");
   });
 });

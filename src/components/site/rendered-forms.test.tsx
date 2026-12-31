@@ -757,7 +757,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
     it("invalid data: displays errors in DOM and sends zero intake/analytics calls", async () => {
       render(<SmartConsultation />);
 
-      const submitBtn = screen.getByRole("button", { name: /Book My Free Consultation/i });
+      const submitBtn = screen.getByRole("button", { name: /Request my free consultation/i });
       fireEvent.click(submitBtn);
 
       await waitFor(() => {
@@ -766,6 +766,11 @@ describe("Rendered forms — actual component validation, submission wiring, out
         expect(screen.getByText("Please choose one option")).toBeTruthy();
       });
 
+      const first = screen.getByPlaceholderText("Your full name");
+      expect(document.activeElement).toBe(first);
+      expect(first.getAttribute("aria-invalid")).toBe("true");
+      expect(document.getElementById(first.getAttribute("aria-describedby")!)?.textContent).toContain("full name");
+      expect(screen.getByRole("combobox").getAttribute("aria-invalid")).toBe("true");
       expect(submitLead).not.toHaveBeenCalled();
       expect(mockGtag).not.toHaveBeenCalled();
     });
@@ -786,7 +791,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
       fireEvent.change(serviceSelect, { target: { value: "Personalized Wellness Yoga" } });
       fireEvent.change(messageTextarea, { target: { value: "Lower back tension and stress" } });
 
-      const submitBtn = screen.getByRole("button", { name: /Book My Free Consultation/i });
+      const submitBtn = screen.getByRole("button", { name: /Request my free consultation/i });
       fireEvent.click(submitBtn);
 
       await waitFor(
@@ -844,7 +849,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
       fireEvent.change(phoneInput, { target: { value: "84782046066" } });
       fireEvent.change(serviceSelect, { target: { value: "Studio Classes" } });
 
-      const submitBtn = screen.getByRole("button", { name: /Book My Free Consultation/i });
+      const submitBtn = screen.getByRole("button", { name: /Request my free consultation/i });
       fireEvent.click(submitBtn);
 
       await waitFor(() => {
@@ -886,7 +891,7 @@ describe("Rendered forms — actual component validation, submission wiring, out
       fireEvent.change(phoneInput, { target: { value: "84782046066" } });
       fireEvent.change(serviceSelect, { target: { value: "Online Classes" } });
 
-      const submitBtn = screen.getByRole("button", { name: /Book My Free Consultation/i });
+      const submitBtn = screen.getByRole("button", { name: /Request my free consultation/i });
       fireEvent.click(submitBtn);
       fireEvent.click(submitBtn);
 
