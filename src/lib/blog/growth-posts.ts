@@ -86,7 +86,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       PRIVATE_ONLINE_SINGLE_SUMMARY,
       "The two formats can be combined: group for routine, private for specific work.",
     ],
-    updated: "2026-12-14",
+    updated: "2027-01-01",
     body: [
       { type: "p", text: "Try the [workday calendar test](/blog/online-yoga-before-or-after-work). If you can protect two days each week, check Bronze. Four days opens the Silver sequence. If no pair of days repeats, ask about a private appointment." },
       { type: "p", text: "Both formats are live and both are 60 minutes. Live small-group classes are led by a Yog Jivan teacher; private 1-on-1 sessions are taught by a matched Yog Jivan teacher, and sessions are generally kept with the same teacher for continuity. The difference is how much of the session is shaped around you, and how much flexibility you need in scheduling. Here is a plain comparison." },
@@ -106,7 +106,8 @@ export const GROWTH_POSTS: BlogPost[] = [
       { type: "h2", text: "Community" },
       { type: "p", text: "The group format offers something private work cannot: familiar faces, shared routine, and the quiet accountability of being noticed when you miss a week. For many students that is the deciding factor." },
       { type: "h2", text: "How to compare a membership with a private session" },
-      { type: "p", text: `Group members pay for a period of time. The online classes page lists each membership total. ${PRIVATE_ONLINE_SINGLE_SUMMARY} If you want to meet regularly on your own, the private online yoga page also lists packages by session count.` },
+      { type: "p", text: `For a group class, check the number of sessions included and how long you have to use them. ${PRIVATE_ONLINE_SINGLE_SUMMARY} If you want to meet regularly on your own, the private online yoga page also lists packages by session count.` },
+      { type: "p", text: "Count the dates you can attend before you [compare group and private costs](/blog/how-much-do-online-yoga-classes-cost). If two adults can share the same hour, a [private class for two](/online-couples-yoga) gives you a third option." },
       { type: "h2", text: "A simple way to decide" },
       { type: "ul", items: [
         "Want a regular group slot? Compare the monthly membership with the number of classes you expect to attend.",
@@ -151,12 +152,13 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Classes are 60 minutes with a maximum of eight students and real-time verbal guidance.",
       ONLINE_CLASS.makeup,
     ],
-    updated: "2026-12-22",
+    updated: "2027-01-01",
     body: [
       { type: "h2", text: "How do online yoga classes work?" },
       { type: "p", text: "Choose a [group time in your city](/online-yoga-classes#schedule) or arrange a [private session](/private-online-yoga). Once the time is confirmed, join by video from home. Your teacher watches you move, explains each step and can suggest a different option while you practise." },
       { type: "p", text: "A teacher can give clearer feedback if both ends of your mat are visible. Check the [camera setup guide](/blog/online-yoga-camera-setup), then confirm the date in your city. A UK Friday evening can be Saturday morning in Australia." },
       { type: "p", text: "Your first live online class with Yog Jivan starts before the class itself. There is a short 15-minute onboarding and practice-safety conversation, then a 60-minute live session with a maximum of eight students. If you are completely new to yoga, tell the team when you enquire. You can start with a scheduled small group or [request a free private demo](/private-online-yoga#private-enquiry) for one-to-one guidance." },
+      { type: "p", text: "For your first class, pick one question to ask at the start. If you are unsure how to follow a cue, here is [what useful feedback sounds like on video](/blog/online-yoga-with-posture-correction)." },
       { type: "h2", text: "How to find a class time that fits" },
       { type: "p", text: "Group classes run at fixed times. Share your city or time zone and which days you can attend when you [ask about class times](/online-yoga-classes#start-live-online-yoga). The team can confirm the next available options in your local time before you commit to a membership." },
       { type: "h2", text: "Step 1 — the 15-minute onboarding conversation" },
@@ -217,7 +219,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       "The main thing a video cannot do is see you and correct you.",
       "Live classes suit beginners, people with limitations, and anyone who struggles with consistency alone.",
     ],
-    updated: "2026-12-14",
+    updated: "2027-01-01",
     body: [
       { type: "p", text: "Recorded yoga is useful when your last call ends at an unpredictable hour. If you want a teacher to see your practice, [check a live class in your time zone](/online-yoga-classes#schedule). For example, a Toronto evening group can be a next-day morning class in India." },
       { type: "p", text: "Free yoga videos have introduced more people to practice than any studio ever could, and we are not going to pretend otherwise. The useful question is not which is better in general, but which suits your situation right now. Here is a fair comparison." },
@@ -236,6 +238,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       { type: "p", text: "Videos require self-motivation every single day. A scheduled live class with a small group creates a commitment that many people find easier to keep. Neither approach works if the schedule is unrealistic in the first place." },
       { type: "h2", text: "Convenience and cost" },
       { type: "p", text: "Videos win on both: free, unlimited, available at 5am or midnight. Live classes cost money and happen at set times. That is a genuine trade-off, and for some students — experienced, self-aware, with a flexible body and a busy schedule — free videos are simply the right answer." },
+      { type: "p", text: "Try pricing a week you could actually keep. The [online yoga cost guide](/blog/how-much-do-online-yoga-classes-cost) shows how a missed class changes what you pay per visit." },
       { type: "h2", text: "When a live class is worth it" },
       { type: "ul", items: [
         "You are a complete beginner and unsure whether you are doing postures correctly.",
@@ -353,7 +356,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Keep lighting in front of you rather than behind to avoid becoming a dark silhouette.",
       "Use recommended distances as starting points: 2–2.5 m for solo, ~3 m for two adults, and 3.5–4.5 m for family.",
     ],
-    updated: "2026-12-23",
+    updated: "2027-01-01",
     body: [
       { type: "h2", id: "zoom-equipment", text: "What equipment do I need for Zoom yoga sessions?" },
       { type: "p", text: "Start with a phone or laptop with a camera, a microphone and speakers, a stable internet connection and a clear space for your mat. A steady shelf can hold the phone. Try the two views below before buying a tripod or a wider lens." },
@@ -369,6 +372,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       { type: "p", text: "Leave your phone where it is for a moment. If the near end of your mat is cut off, tilt the camera down slightly. If that cuts off your head when you stand, move the phone farther back and test both positions again. Try a corner before you buy a wider lens." },
       { type: "p", text: "Practising alone? Use the preview to check both positions before your [first live class](/blog/first-live-online-yoga-class). For two people, check the [two-mat camera layout](/blog/online-yoga-for-two-camera-setup) before the call." },
       { type: "p", text: "Sharing one screen? [Two adults](/online-couples-yoga) can stand on separate mats. For [family yoga at home](/online-family-yoga), check that everyone fits in the frame before you choose a class." },
+      { type: "p", text: "Once you fit in the frame, try one slow movement. If a teacher still cannot see the detail you are asking about, [check what can be assessed on camera](/blog/can-an-online-yoga-teacher-correct-your-posture) before moving the device again." },
       { type: "p", text: "Ready to practise? [See live group times in your city](/online-yoga-classes#schedule). If your working hours change each week, [ask about a one-to-one demo](/private-online-yoga#private-enquiry)." },
       { type: "h2", text: "Find the right camera angle" },
       {
@@ -598,7 +602,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Practical one-camera setup for two adults practising online yoga together: mat spacing, standing and floor fit checks, room clearance, and shared booking.",
     read: "5 min",
     date: "2026-11-14",
-    updated: "2026-12-22",
+    updated: "2027-01-01",
     keyTakeaways: [
       "Place two mats parallel with 0.5 to 1 metre between them so both adults can stretch without colliding.",
       "Start with the device about 3 metres away at knee-to-hip height in landscape mode — distance is a starting point, adjust using your camera preview.",
@@ -640,6 +644,7 @@ export const GROWTH_POSTS: BlogPost[] = [
         type: "p",
         text: "You do not need equal flexibility or identical yoga experience to share a private session. In a private couples class, one certified Yog Jivan teacher watches both students live on video and gives individual variations for each posture. A beginner can work on foundational alignment while their partner explores a deeper variation.",
       },
+      { type: "p", text: "Try [a mirror exercise on separate mats](/blog/partner-yoga-poses-for-two-beginners) to see whether each person can move without blocking the other. If a child joins you, [choose the booking that fits your household](/blog/choose-family-yoga-booking)." },
       { type: "h2", text: "Friends, couples and household pairs" },
       {
         type: "p",

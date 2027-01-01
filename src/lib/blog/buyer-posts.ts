@@ -27,7 +27,7 @@ export const BUYER_POSTS: BlogPost[] = [
       "Every membership includes live 60-minute classes with a maximum of eight students and real-time correction.",
       PRIVATE_ONLINE_SINGLE_SUMMARY,
     ],
-    updated: "2026-12-22",
+    updated: "2027-01-01",
     body: [
       { type: "p", text: "Check the [weekly timetable](/online-yoga-classes#schedule) against your actual office days. Divide the full price by the dates you can attend live. A lower listed cost per class can be more expensive for your calendar." },
       { type: "p", text: "Most people comparing online yoga are really comparing two different products: a video library you watch alone, and a live class where a teacher can see you and correct you. The prices below are for live classes with a real teacher on screen, which is the only format Yog Jivan teaches online." },
@@ -47,6 +47,7 @@ export const BUYER_POSTS: BlogPost[] = [
       { type: "h2", id: "session-totals", text: "How much do 12 private yoga sessions cost for one to four people?" },
       { type: "p", text: "If you and your partner want the same hour with one teacher, compare a shared booking with two separate plans. If one of you works shifts and needs different dates, ask about individual lessons first." },
       { type: "p", text: "For two different experience levels, [tell the teacher what each of you needs](/online-couples-yoga#book-session). For a child joining an adult, [ask about parent and child yoga](/online-family-yoga#parent-child) before choosing a package." },
+      { type: "p", text: "Before choosing a pack, [compare two calendars](/blog/planning-online-yoga-together) and count the hours you can share. If three or four people will join, [check how a family booking works](/blog/choose-family-yoga-booking) before multiplying a single price by the number of people." },
       { type: "h2", text: "How do I choose an online yoga teacher?" },
       { type: "p", text: "Ask for one change you can try during the demo. For example, if you cannot comfortably reach the floor, see whether the teacher spots it, suggests a chair or blocks, then watches you try again. Can you follow the cue without turning towards the screen? Ask who will teach the next session and what happens if you miss one." },
       { type: "h2", text: "Is live online yoga worth it compared with free videos?" },
@@ -88,21 +89,23 @@ export const BUYER_POSTS: BlogPost[] = [
       "How live online yoga teachers correct posture over video, what camera angle and group size make it possible, and the questions to ask before paying.",
     read: "7 min",
     date: "2026-09-26",
+    updated: "2027-01-01",
     keyTakeaways: [
       "Correction over video is only possible when the class is live, the group is small and your whole body is visible.",
       "Ask for the maximum group size before paying — large live classes cannot deliver individual correction.",
       "Yog Jivan caps live online groups at eight students and requires camera on for exactly this reason.",
     ],
     body: [
-      { type: "p", text: "Almost every online yoga service now describes itself as personal. Very few can actually tell you what your body is doing. This article explains the mechanics of correction over video, so you can judge any class — ours included — before you pay for it." },
+      { type: "p", text: "In a trial class, listen for a cue that fits what you are doing. If the teacher suggests a change, do they give you time to try it and ask how it feels?" },
       { type: "h2", text: "What correction over video actually requires" },
       { type: "ul", items: [
         "A live class. A recording cannot see you at all.",
-        "A small group. A teacher watching forty tiles is watching nobody.",
+        "A group small enough for the teacher to follow up with you.",
         "Camera on, with your whole mat in frame from the side.",
         "A teacher who uses your name and gives specific cues, not general ones.",
       ]},
-      { type: "p", text: "When those four things are in place, a teacher can see most of what matters: the line of your spine, whether your weight sits evenly, whether a knee collapses inward, whether your shoulders climb in a posture. What a teacher cannot do over video is place a hand on you, so the correction arrives as a precise verbal cue and a demonstrated modification instead." },
+      { type: "p", text: "When those four things are in place, a teacher can look for visible details: the line of your spine, whether your weight sits evenly, whether a knee collapses inward, whether your shoulders climb in a posture. What a teacher cannot do over video is place a hand on you, so the correction arrives as a precise verbal cue and a demonstrated modification instead." },
+      { type: "p", text: "Try asking, “What would you change about my setup?” A useful answer might be to turn the camera a little so both feet are visible. For more examples, see [how feedback works in a private session](/blog/what-happens-in-a-private-online-yoga-session)." },
       { type: "h2", text: "How to set your camera so you can be corrected" },
       { type: "ul", items: [
         "Place the device at the side of your mat, not in front of your head.",

@@ -11,6 +11,7 @@ export const BOOKING_GUIDES: BlogPost[] = [
     "metaDescription": "Plan live online couples yoga around two calendars. Compare the total cost for two adults, choose dates and send a simple first enquiry.",
     "read": "3 min",
     "date": "2026-11-22",
+    "updated": "2027-01-01",
     "body": [
       {
         "type": "p",
@@ -38,7 +39,7 @@ export const BOOKING_GUIDES: BlogPost[] = [
       },
       {
         "type": "p",
-        "text": "Share both answers with your teacher. You can follow the same part of a class and ask for different versions. A beginner can keep working with the first cue while their partner asks what to refine. After the session, each person can name one part they would like to repeat. That gives you a better basis for choosing another date than asking whether you both kept up."
+        "text": "Share both answers with your teacher. You can follow the same part of a class and ask for different versions. A beginner can keep working with the first cue while their partner asks what to refine. Try [a beginner partner exercise](/blog/partner-yoga-poses-for-two-beginners) to see how it feels to take turns leading. After the session, each person can name one part they would like to repeat. That gives you a better basis for choosing another date than asking whether you both kept up."
       },
       {
         "type": "h2",
@@ -96,7 +97,7 @@ export const BOOKING_GUIDES: BlogPost[] = [
     "metaDescription": "Choose a parent–child, three-person or four-person online yoga session. Compare household prices and see what to include in an adult-led enquiry.",
     "read": "3 min",
     "date": "2026-11-22",
-    "updated": "2026-12-22",
+    "updated": "2027-01-01",
     "faqs": [{"q": "Is a family pack a pool of individual lessons?", "a": "Each date is shared by the people on the booking. If three relatives want three separate time slots, ask about one-to-one teaching. For a joint class, send the headcount and a time when everyone can be in the room."}],
     "body": [
       {
@@ -117,7 +118,7 @@ export const BOOKING_GUIDES: BlogPost[] = [
       },
       {
         "type": "p",
-        "text": "If the only people joining are two adults, Yog Jivan also offers a two-adult private class."
+        "text": "If the only people joining are two adults, Yog Jivan also offers a two-adult private class. [Check which dates work for both of you](/blog/planning-online-yoga-together) before choosing the number of sessions."
       },
       {
         "type": "h2",
@@ -137,7 +138,7 @@ export const BOOKING_GUIDES: BlogPost[] = [
       },
       {
         "type": "p",
-        "text": "Ask everyone who will practise to stand where their mat would go. Look at the screen together. Can the person at the back see the teacher? Can the camera see them around the taller person in front? Offset the back row or move the device, then check again with everyone sitting down. Keep the path to the device clear so the adult can reach it during class."
+        "text": "Ask everyone who will practise to stand where their mat would go. For two mats, try the [two-person camera check](/blog/online-yoga-for-two-camera-setup). Look at the screen together. Can the person at the back see the teacher? Can the camera see them around the taller person in front? Offset the back row or move the device, then check again with everyone sitting down. Keep the path to the device clear so the adult can reach it during class."
       },
       {
         "type": "p",

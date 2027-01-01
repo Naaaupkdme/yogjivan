@@ -30,7 +30,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       "Walk through a private online yoga session with Yog Jivan: camera and space check, what a teacher can see, the live 60 minutes, and what changes for two or a family.",
     read: "7 min",
     date: PUB_DATE,
-    updated: "2026-11-14",
+    updated: "2027-01-01",
     keyTakeaways: [
       "Private sessions run 60 minutes and are taught live on video with a dedicated teacher.",
       "A simple camera placement lets your teacher see standing and floor movements clearly.",
@@ -69,6 +69,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
         "Family and household sessions: Designed for 3 or 4 household members, blending playful movement, shared breathwork, and options for both adults and children.",
         "Parent-child practice: A participating adult practises alongside a child at home, creating a calm, shared routine without any performance pressure.",
       ]},
+      { type: "p", text: "For two adults, [plan your first month together](/blog/planning-online-yoga-together) around the hours you both have free. If a child will join, [compare parent–child and family sessions](/blog/choose-family-yoga-booking) by who will be on the mat." },
     ],
     related: [
       { label: "Private 1-on-1 Online Yoga", to: "/private-online-yoga" },
@@ -102,7 +103,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       "What live online yoga guidance can and cannot see: camera placement, verbal cueing, the limits of a screen view, and when in-person or clinical support is appropriate.",
     read: "7 min",
     date: PUB_DATE,
-    updated: "2026-12-13",
+    updated: "2027-01-01",
     keyTakeaways: [
       "A live teacher can observe many visible aspects of your movement when the camera is placed well.",
       "An online view has limits and is not equivalent to in-person, hands-on assessment.",
@@ -131,6 +132,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       { type: "p", text: "A hands-on adjustment moves you into a shape. A precise verbal cue asks you to find it yourself, which is what you are doing when you practise alone. Our live group classes are capped at eight students so there is time for named, individual cueing, and a private session gives you the whole hour." },
       { type: "h2", text: "What to check in a first live session" },
       { type: "p", text: "Ask your teacher to confirm they can see your whole body in a seated and a standing position. During a simple movement, listen for a specific cue you can try and ask for another option if it does not feel comfortable. Use the [camera setup checklist](/blog/online-yoga-camera-setup#student-camera-check) before class, or [request a private demo](/private-online-yoga#private-enquiry) to try the format." },
+      { type: "p", text: "If you are comparing two trial classes, use the same movement in both and [compare the feedback you receive](/blog/online-yoga-with-posture-correction)." },
       { type: "h2", text: "When in-person or clinical support is more appropriate" },
       { type: "p", text: "If you need hands-on assistance, clinical rehabilitation or a medical assessment, please follow your clinician's advice — appropriate in-person or clinical support may serve you better than an online session. If that comes up in the onboarding conversation, we will say so rather than simply take a booking." },
     ],
@@ -159,6 +161,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       "How Yog Jivan matches private 1-on-1 yoga students with a teacher: onboarding, level, focus, language availability, time zone, continuity and changing your match.",
     read: "6 min",
     date: PUB_DATE,
+    updated: "2027-01-01",
     keyTakeaways: [
       "Matching considers level, focus, language preference and time zone.",
       "Sessions are generally kept with the same matched teacher for continuity.",
@@ -168,6 +171,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       { type: "p", text: "In private yoga, working with a teacher who knows your history, your limits and your way of learning is one of the main reasons students choose the format. This is how we decide who teaches you." },
       { type: "h2", text: "Step one: the onboarding conversation" },
       { type: "p", text: "Before anything is scheduled, we spend a short conversation on your background: previous practice, any relevant health limitations or clinician advice, what you want from the sessions, how often you can realistically practise, and where you are in the world. Information you share is handled in line with our privacy policy and is not used for advertising." },
+      { type: "p", text: "For instance, if you already know the sequence but want help with one transition, say which one. Here is [how an experienced student can use a private session](/blog/private-yoga-for-intermediate-and-advanced-students)." },
       { type: "h2", text: "Step two: what we consider" },
       { type: "ul", items: [
         "Level — complete beginner, returning after a break, steady practitioner, or advanced.",
@@ -213,7 +217,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       "Private sessions let a beginner ask questions without holding a class up.",
       "Choose a frequency you can realistically sustain and discuss it with your teacher.",
     ],
-    updated: "2026-12-22",
+    updated: "2027-01-01",
     body: [
       { type: "p", text: "Some people put off starting yoga because they do not want to be the least experienced person in the room. Private online sessions remove that room entirely: it is you, your teacher and an hour built around what you can currently do." },
       { type: "h2", text: "You do not need to be flexible" },
@@ -227,6 +231,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       ]},
       { type: "h2", text: "What early sessions tend to cover" },
       { type: "p", text: "Early sessions usually focus on foundations: how to stand evenly, how to breathe without forcing, a handful of standing and seated postures, and how to rest properly at the end. Your teacher will often give you one short thing to repeat between sessions. Being corrected is the service you are paying for, not a sign of failure." },
+      { type: "p", text: "If someone at home wants to start with you, try [three beginner poses on separate mats](/blog/partner-yoga-poses-for-two-beginners) or explore [a private lesson for two adults](/online-couples-yoga)." },
       { type: "h2", text: "Honest expectations" },
       { type: "p", text: "People progress differently, and no fixed result or timeline is promised. If you have a health condition, are pregnant, have had recent surgery or live with persistent pain, please speak to your clinician first and share any relevant limitations or advice with your teacher — yoga supports wellbeing but is not medical treatment." },
       { type: "h2", text: "What you need to begin" },
@@ -321,7 +326,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
       "Clear answers on continuity, privacy and pricing are a good sign.",
       "These checks apply to any teacher, not only to Yog Jivan.",
     ],
-    updated: "2026-12-22",
+    updated: "2027-01-01",
     body: [
       { type: "p", text: "Booking a private teacher online means working closely with someone you have not met in person. These nine checks are worth applying before you pay for anything — with us or with anyone else." },
       { type: "h2", text: "1. Is the session live and interactive?" },
@@ -350,6 +355,7 @@ export const PRIVATE_POSTS: BlogPost[] = [
         "Ask about cancellation and what happens if you stop.",
         "Be sceptical of promised cures, guaranteed timelines or dramatic percentage claims from anyone.",
       ]},
+      { type: "p", text: "Already practising regularly? Ask how the teacher would [work through a plateau](/blog/private-yoga-for-intermediate-and-advanced-students). Then [compare session costs](/blog/how-much-do-online-yoga-classes-cost) using the number of dates you can keep." },
       { type: "h2", text: "How Yog Jivan approaches these points" },
       { type: "p", text: `Yog Jivan private sessions are live, with a matched teacher and a short onboarding conversation. You can request English, Vietnamese or Hindi, subject to availability. ${PRIVATE_ONLINE_SINGLE_SUMMARY} The teacher and time are confirmed when you enquire. You can read studio reviews on Google and use the same nine questions with any teacher you are considering.` },
     ],
