@@ -12,6 +12,8 @@ type Props = {
   placeholder?: string;
   name?: string;
   ariaLabel?: string;
+  errorId?: string;
+  required?: boolean;
   lang?: "EN" | "VI";
   localFlags?: boolean;
 };
@@ -23,6 +25,8 @@ export function SearchablePhoneInput({
   placeholder = "912 345 678",
   name = "whatsapp",
   ariaLabel = "WhatsApp number",
+  errorId,
+  required,
   lang = "EN",
 }: Props) {
   const vi = lang === "VI";
@@ -108,7 +112,7 @@ export function SearchablePhoneInput({
 
   return (
     <div ref={wrapRef} className="relative">
-      <div className="flex items-stretch rounded-[1rem] border border-white/10 bg-white/[0.04] transition-colors focus-within:border-[color:var(--gold)]/60">
+      <div className="flex items-stretch rounded-[1rem] border border-foreground/60 bg-background transition-colors focus-within:ring-2 focus-within:ring-primary">
         <button
           type="button"
           ref={triggerRef}
@@ -130,11 +134,13 @@ export function SearchablePhoneInput({
           autoComplete="tel-national"
           name={name}
           aria-label={ariaLabel}
-          aria-describedby={showTrunkHint ? name + "-trunk-hint" : undefined}
+          aria-required={required}
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={[errorId, showTrunkHint && name + "-trunk-hint"].filter(Boolean).join(" ") || undefined}
           placeholder={placeholder}
           value={inputValue}
           onChange={handlePhoneValueChange}
-          className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm outline-none"
+          className="min-w-0 flex-1 bg-transparent px-3 py-3 text-base outline-none"
         />
 
       </div>

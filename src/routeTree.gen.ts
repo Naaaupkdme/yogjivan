@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookOnlineYogaRouteImport } from './routes/book-online-yoga'
+import { Route as ClassPassRouteImport } from './routes/class-pass'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ContactUsRouteImport } from './routes/contact-us'
 import { Route as CorporateRouteImport } from './routes/corporate'
@@ -70,6 +71,7 @@ import { Route as ViYogaHocDuongRouteImport } from './routes/vi.yoga-hoc-duong'
 import { Route as ViYogaTreEmHaiDuongRouteImport } from './routes/vi.yoga-tre-em-hai-duong'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as ApiPublicClassPassRouteImport } from './routes/api/public/class-pass'
 import { Route as ApiPublicN8nCrmControlRouteImport } from './routes/api/public/n8n-crm-control'
 import { Route as ViCuaHangIndexRouteImport } from './routes/vi.cua-hang.index'
 import { Route as ViCuaHangSlugRouteImport } from './routes/vi.cua-hang.$slug'
@@ -100,6 +102,11 @@ const AuthRoute = AuthRouteImport.update({
 const BookOnlineYogaRoute = BookOnlineYogaRouteImport.update({
   id: '/book-online-yoga',
   path: '/book-online-yoga',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClassPassRoute = ClassPassRouteImport.update({
+  id: '/class-pass',
+  path: '/class-pass',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -394,6 +401,11 @@ const Char91DotmcpChar93InvokeToolToolRoute =
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicClassPassRoute = ApiPublicClassPassRouteImport.update({
+  id: '/api/public/class-pass',
+  path: '/api/public/class-pass',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicN8nCrmControlRoute = ApiPublicN8nCrmControlRouteImport.update({
   id: '/api/public/n8n-crm-control',
   path: '/api/public/n8n-crm-control',
@@ -456,6 +468,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book-online-yoga': typeof BookOnlineYogaRoute
+  '/class-pass': typeof ClassPassRoute
   '/contact': typeof ContactRoute
   '/contact-us': typeof ContactUsRoute
   '/corporate': typeof CorporateRoute
@@ -513,6 +526,7 @@ export interface FileRoutesByFullPath {
   '/vi/': typeof ViIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/class-pass': typeof ApiPublicClassPassRoute
   '/api/public/n8n-crm-control': typeof ApiPublicN8nCrmControlRoute
   '/vi/cua-hang/$slug': typeof ViCuaHangSlugRoute
   '/vi/cua-hang/': typeof ViCuaHangIndexRoute
@@ -530,6 +544,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book-online-yoga': typeof BookOnlineYogaRoute
+  '/class-pass': typeof ClassPassRoute
   '/contact': typeof ContactRoute
   '/contact-us': typeof ContactUsRoute
   '/corporate': typeof CorporateRoute
@@ -586,6 +601,7 @@ export interface FileRoutesByTo {
   '/vi': typeof ViIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/class-pass': typeof ApiPublicClassPassRoute
   '/api/public/n8n-crm-control': typeof ApiPublicN8nCrmControlRoute
   '/vi/cua-hang/$slug': typeof ViCuaHangSlugRoute
   '/vi/cua-hang': typeof ViCuaHangIndexRoute
@@ -604,6 +620,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/book-online-yoga': typeof BookOnlineYogaRoute
+  '/class-pass': typeof ClassPassRoute
   '/contact': typeof ContactRoute
   '/contact-us': typeof ContactUsRoute
   '/corporate': typeof CorporateRoute
@@ -661,6 +678,7 @@ export interface FileRoutesById {
   '/vi/': typeof ViIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/class-pass': typeof ApiPublicClassPassRoute
   '/api/public/n8n-crm-control': typeof ApiPublicN8nCrmControlRoute
   '/vi/cua-hang/$slug': typeof ViCuaHangSlugRoute
   '/vi/cua-hang/': typeof ViCuaHangIndexRoute
@@ -680,6 +698,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/book-online-yoga'
+    | '/class-pass'
     | '/contact'
     | '/contact-us'
     | '/corporate'
@@ -737,6 +756,7 @@ export interface FileRouteTypes {
     | '/vi/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/class-pass'
     | '/api/public/n8n-crm-control'
     | '/vi/cua-hang/$slug'
     | '/vi/cua-hang/'
@@ -754,6 +774,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/book-online-yoga'
+    | '/class-pass'
     | '/contact'
     | '/contact-us'
     | '/corporate'
@@ -810,6 +831,7 @@ export interface FileRouteTypes {
     | '/vi'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/class-pass'
     | '/api/public/n8n-crm-control'
     | '/vi/cua-hang/$slug'
     | '/vi/cua-hang'
@@ -827,6 +849,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/book-online-yoga'
+    | '/class-pass'
     | '/contact'
     | '/contact-us'
     | '/corporate'
@@ -884,6 +907,7 @@ export interface FileRouteTypes {
     | '/vi/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/class-pass'
     | '/api/public/n8n-crm-control'
     | '/vi/cua-hang/$slug'
     | '/vi/cua-hang/'
@@ -902,6 +926,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   BookOnlineYogaRoute: typeof BookOnlineYogaRoute
+  ClassPassRoute: typeof ClassPassRoute
   ContactRoute: typeof ContactRoute
   ContactUsRoute: typeof ContactUsRoute
   CorporateRoute: typeof CorporateRoute
@@ -959,6 +984,7 @@ export interface RootRouteChildren {
   ViIndexRoute: typeof ViIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicClassPassRoute: typeof ApiPublicClassPassRoute
   ApiPublicN8nCrmControlRoute: typeof ApiPublicN8nCrmControlRoute
   ApiPublicCareersApplyRoute: typeof ApiPublicCareersApplyRoute
   ApiPublicHelpAskRoute: typeof ApiPublicHelpAskRoute
@@ -998,6 +1024,13 @@ declare module '@tanstack/react-router' {
       path: '/book-online-yoga'
       fullPath: '/book-online-yoga'
       preLoaderRoute: typeof BookOnlineYogaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/class-pass': {
+      id: '/class-pass'
+      path: '/class-pass'
+      fullPath: '/class-pass'
+      preLoaderRoute: typeof ClassPassRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1399,6 +1432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/class-pass': {
+      id: '/api/public/class-pass'
+      path: '/api/public/class-pass'
+      fullPath: '/api/public/class-pass'
+      preLoaderRoute: typeof ApiPublicClassPassRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/n8n-crm-control': {
       id: '/api/public/n8n-crm-control'
       path: '/api/public/n8n-crm-control'
@@ -1498,6 +1538,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   BookOnlineYogaRoute: BookOnlineYogaRoute,
+  ClassPassRoute: ClassPassRoute,
   ContactRoute: ContactRoute,
   ContactUsRoute: ContactUsRoute,
   CorporateRoute: CorporateRoute,
@@ -1557,6 +1598,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViIndexRoute: ViIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicClassPassRoute: ApiPublicClassPassRoute,
   ApiPublicN8nCrmControlRoute: ApiPublicN8nCrmControlRoute,
   ApiPublicCareersApplyRoute: ApiPublicCareersApplyRoute,
   ApiPublicHelpAskRoute: ApiPublicHelpAskRoute,

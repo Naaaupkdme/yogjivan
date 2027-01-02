@@ -2,7 +2,7 @@ import { RepeatEnquiry } from "./RepeatEnquiry";
 import { waHref } from "@/lib/wa";
 import { detectMarket } from "@/lib/attribution";
 import { defaultCountries, parseCountry, type CountryIso2 } from "react-international-phone";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Check, ShieldCheck, Sparkles, Clock, Heart, MessageCircle } from "lucide-react";
 import { z } from "zod";
@@ -56,6 +56,7 @@ export function SmartConsultation() {
   const [done, setDone] = useState(false);
   const [repeat, setRepeat] = useState(false);
   const submission = useLeadSubmission();
+  const focusingError = useRef(false);
   const [country, setCountry] = useState<CountryIso2>("vn");
   useEffect(() => {
     const hint = detectMarket();
@@ -76,6 +77,11 @@ export function SmartConsultation() {
       const next: typeof errors = {};
       parsed.error.issues.forEach((i) => { next[i.path[0] as keyof FormState] = i.message; });
       setErrors(next);
+      const target = e.currentTarget.elements.namedItem(Object.keys(next)[0]);
+      if (target instanceof HTMLElement) {
+        focusingError.current = true;
+        try { target.focus(); } finally { focusingError.current = false; }
+      }
       return;
     }
     setErrors({});
@@ -107,7 +113,7 @@ export function SmartConsultation() {
           setForm(empty);
         },
         onError: (err) => {
-          console.error(err);
+
           toast.error(leadErrorMessage(err));
         },
       });
@@ -120,7 +126,7 @@ export function SmartConsultation() {
 
   return (
     <div className="glass-luxe relative mx-auto max-w-3xl overflow-hidden rounded-[1.75rem] p-4 sm:p-10">
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         {done ? (
           <motion.div
             key="done"
@@ -151,15 +157,20 @@ export function SmartConsultation() {
         ) : (
           <motion.form
             key="form"
+            noValidate
             onSubmit={onSubmit}
-            onFocusCapture={() => trackFormStart("smart_consultation")}
-            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+            onFocusCapture={(event) => {
+              if (!focusingError.current && event.target.matches("input:not([type=hidden]), select, textarea")) {
+                trackFormStart("smart_consultation");
+              }
+            }}
+            initial={false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.4 }}
           >
             <LeadGuardFields />
-            <h3 className="font-display text-3xl sm:text-4xl leading-tight">Book your free consultation.</h3>
+            <h3 className="font-display text-3xl sm:text-4xl leading-tight">Request a free consultation</h3>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground leading-relaxed">
-              Share a few details — our team will follow up on WhatsApp.
+              Tell us which class interests you. We’ll reply on WhatsApp to agree on a time.
             </p>
 
             <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -173,7 +184,7 @@ export function SmartConsultation() {
                 error={errors.name}
               />
               <div>
-                <label htmlFor="whatsapp" className="block text-[0.6rem] uppercase tracking-[0.26em] text-muted-foreground mb-2">
+                <label htmlFor="whatsapp" className="block text-sm font-semibold text-foreground mb-2">
                   WhatsApp Number *
                 </label>
                 <SearchablePhoneInput
@@ -181,11 +192,13 @@ export function SmartConsultation() {
                   onChange={(v) => update("whatsapp", v)}
                   defaultCountry={country}
                   placeholder="912 345 678"
+                  errorId={errors.whatsapp ? "consultation-phone-error" : undefined}
+                  required
                   name="whatsapp"
                   ariaLabel="WhatsApp number (search country or dial code)"
                 />
                 {errors.whatsapp && (
-                  <p className="mt-1.5 text-[0.65rem] text-red-400">{errors.whatsapp}</p>
+                  <p id="consultation-phone-error" role="alert" className="mt-1.5 text-sm font-medium text-red-800">{errors.whatsapp}</p>
                 )}
               </div>
               <Field
@@ -200,16 +213,19 @@ export function SmartConsultation() {
               />
 
               <div>
-                <label htmlFor="consultation-service" className="block text-[0.6rem] uppercase tracking-[0.26em] text-muted-foreground mb-2">
+                <label htmlFor="consultation-service" className="block text-sm font-semibold text-foreground mb-2">
                   What are you interested in? *
                 </label>
                 <select
                   id="consultation-service"
                   name="service"
                   aria-label="What are you interested in?"
+                  aria-required="true"
+                  aria-invalid={!!errors.service}
+                  aria-describedby={errors.service ? "consultation-service-error" : undefined}
                   value={form.service}
                   onChange={(e) => update("service", e.target.value)}
-                  className="w-full rounded-[1rem] border border-white/10 bg-white/[0.04] px-4 py-3 text-sm outline-none transition-colors focus:border-[color:var(--gold)]/60"
+                  className="w-full rounded-[1rem] border border-foreground/60 bg-background px-4 py-3 text-base outline-none transition-colors focus:ring-2 focus:ring-primary"
                 >
                   <option value="" className="bg-[color:var(--onyx)]">Select an option…</option>
                   {SERVICES.map((s) => (
@@ -217,33 +233,33 @@ export function SmartConsultation() {
                   ))}
                 </select>
                 {errors.service && (
-                  <p className="mt-1.5 text-[0.65rem] text-red-400">{errors.service}</p>
+                  <p id="consultation-service-error" role="alert" className="mt-1.5 text-sm font-medium text-red-800">{errors.service}</p>
                 )}
               </div>
             </div>
 
             <div className="mt-4">
-              <label htmlFor="consultation-message" className="block text-[0.6rem] uppercase tracking-[0.26em] text-muted-foreground mb-2">
-                Your goal or any health notes (optional)
+              <label htmlFor="consultation-message" className="block text-sm font-semibold text-foreground mb-2">
+                Question or preferred time (optional)
               </label>
               <textarea
                 id="consultation-message"
                 name="message"
-                aria-label="Your goal or any health notes (optional)"
+                aria-label="Question or preferred time (optional)"
                 value={form.message}
                 onChange={(e) => update("message", e.target.value)}
                 rows={3}
                 maxLength={1000}
-                placeholder="Tell us your goal or any health notes we should be mindful of…"
-                className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm outline-none transition-colors focus:border-[color:var(--gold)]/60"
+                placeholder="For example, do you have evening classes in my time zone?"
+                className="w-full rounded-xl border border-foreground/60 bg-background px-4 py-3 text-base outline-none transition-colors focus:ring-2 focus:ring-primary"
               />
             </div>
 
             <button type="submit" disabled={busy} className="btn-gold mt-7 w-full justify-center disabled:opacity-60">
-              {busy ? "Sending…" : "Book My Free Consultation"} <ArrowRight className="h-4 w-4" />
+              {busy ? "Sending…" : "Request my free consultation"} <ArrowRight className="h-4 w-4" />
             </button>
-            <p className="mt-3 text-center text-[0.6rem] uppercase tracking-[0.22em] text-muted-foreground">
-              Your information is secure and private.
+            <p className="mt-3 text-center text-sm leading-relaxed text-muted-foreground">
+              Please leave medical and payment details out of this form.
             </p>
           </motion.form>
         )}
@@ -268,18 +284,21 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="block text-[0.6rem] uppercase tracking-[0.26em] text-muted-foreground mb-2">{label}</label>
+      <label htmlFor={name} className="block text-sm font-semibold text-foreground mb-2">{label}</label>
       <input
         id={name}
         name={name}
         type={type}
+        aria-required={name === "name"}
+        aria-invalid={!!error}
+        aria-describedby={error ? name + "-error" : undefined}
         autoComplete={autoComplete}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-[1rem] border border-white/10 bg-white/[0.04] px-4 py-3 text-sm outline-none transition-colors focus:border-[color:var(--gold)]/60"
+        className="w-full rounded-[1rem] border border-foreground/60 bg-background px-4 py-3 text-base outline-none transition-colors focus:ring-2 focus:ring-primary"
       />
-      {error ? <p className="mt-1.5 text-[0.65rem] text-red-400">{error}</p> : null}
+      {error ? <p id={name + "-error"} role="alert" className="mt-1.5 text-sm font-medium text-red-800">{error}</p> : null}
     </div>
   );
 }

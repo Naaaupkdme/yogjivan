@@ -30,8 +30,8 @@ export function Hero() {
             <em>Guided at home.</em>
           </h1>
           <p>
-            Practise one-to-one or in a group of up to eight. Your teacher can see each pose and
-            suggest a change as you move.
+            Choose a private lesson, practise with your partner or family, or join a group of up to
+            eight. Your teacher can suggest adjustments as you move.
           </p>
           <div className="yj-actions">
             <Link

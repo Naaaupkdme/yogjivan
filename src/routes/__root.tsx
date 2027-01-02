@@ -23,7 +23,7 @@ import { LanguageSuggestionBanner } from "@/components/site/LanguageSuggestionBa
 import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { CareersStickyCTA } from "@/components/careers/CareersStickyCTA";
-import { planDestination, bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, CONSENT_DEFAULTS, QA_SOURCE, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
+import { isAccountPath, whatsappClassFormat, planDestination, bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, CONSENT_DEFAULTS, QA_SOURCE, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
 import { captureAttribution, onConsentAttributionSync } from "@/lib/attribution";
 import { pageViewKey } from "@/lib/group-navigation";
 import { LanguageProvider } from "@/lib/language";
@@ -293,16 +293,17 @@ function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const publicOrigin = isPublicAnalyticsOrigin(useRouter().origin);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
+  const isMember = isAccountPath(pathname);
   return (
     <html data-theme="ivory" lang={isViPath(pathname) ? "vi" : "en"}>
       <head>
         {/* Google Tag Manager — container infrastructure only. */}
-        {!isRecruitment && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
+        {!isMember && !isRecruitment && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
         <HeadContent />
       </head>
       <body>
         {/* Google Tag Manager (noscript) */}
-        {publicOrigin && !isRecruitment && <noscript>
+        {publicOrigin && !isMember && !isRecruitment && <noscript>
           <iframe
             src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
             height="0"
@@ -324,14 +325,17 @@ function RootComponent() {
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  const isMember = isAccountPath(pathname);
   // Google Advanced Consent Mode v2: denied defaults are set before gtag.js
   // loads (cookieless measurement), Meta Pixel stays blocked until marketing
   // consent. See src/lib/analytics.ts.
   useEffect(() => {
+    if (isMember) return;
     initAnalytics();
     captureAttribution();
     let lastKey = "";
     const sendPageView = () => {
+      if (isAccountPath(window.location.pathname)) return;
       captureAttribution();
       const key = pageViewKey(window.location);
       if (key === lastKey) return; // ignore hash-only / repeat resolutions
@@ -349,7 +353,7 @@ function RootComponent() {
       unsub();
       unsubConsent();
     };
-  }, [router]);
+  }, [router, isMember]);
 
 
   // Global hash-scroll: after any navigation or on initial load, if the URL has
@@ -402,6 +406,7 @@ function RootComponent() {
   // CTA location and destination type are sent. Meta "Lead" is NOT fired here —
   // it only fires after a confirmed lead insert (see SmartConsultation).
   useEffect(() => {
+    if (isMember) return;
     const WHATSAPP_RE = /wa\.me|api\.whatsapp\.com|whatsapp\.com\/send|\/go\/whatsapp/i;
     const TRIAL_RE = /(book\s+(a\s+)?free\s+trial|free\s+trial|book\s+trial|personal\s+consultation|personalize\s+my\s+recommendation)/i;
     let lastKey = "";
@@ -428,7 +433,7 @@ function RootComponent() {
       const el = target.closest("a,button") as HTMLElement | null;
       if (!el) return;
       // Recruitment links track their own aggregate event and never reach Meta.
-      if (el.closest("[data-recruitment]")) return;
+      if (el.closest("[data-recruitment]") || /^\/careers(?:\/|$)/i.test(window.location.pathname)) return;
       const href = (el as HTMLAnchorElement).href || el.getAttribute("href") || "";
       const aria = el.getAttribute("aria-label") || "";
       const label = `${aria} ${el.textContent || ""}`.trim();
@@ -437,7 +442,9 @@ function RootComponent() {
       if (WHATSAPP_RE.test(href) || /whatsapp/i.test(aria)) {
         if (deduped(`wa:${href}`)) return;
         // device_type + language_preference are added inside trackCta.
+        const format = whatsappClassFormat(href, window.location.origin);
         trackCta("whatsapp_click", where, {
+          ...(format ? { class_format: format } : {}),
           contact_method: "whatsapp",
           page_group: window.location.pathname.startsWith("/private-online-yoga")
             ? "private_online_yoga"
@@ -504,7 +511,7 @@ function RootComponent() {
       uninstallWa();
       uninstallReplay();
     };
-  }, []);
+  }, [isMember]);
 
   // Paid-traffic landing pages run without site navigation, footer or floating
   // widgets so the page has exactly one conversion path.
@@ -514,6 +521,7 @@ function RootComponent() {
   const publicOrigin = isPublicAnalyticsOrigin(useRouter().origin);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
 
+  if (pathname.replace(/\/+$/, "") === "/class-pass") return <QueryClientProvider client={queryClient}><Outlet /></QueryClientProvider>;
   if (isBareLanding) {
     return (
       <QueryClientProvider client={queryClient}>

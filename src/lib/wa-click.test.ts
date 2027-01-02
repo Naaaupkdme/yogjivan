@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { waIntentForPath } from "./wa";
+import { whatsappClassFormat } from "./analytics";
 import { clickRowFromForm, isNonHumanRequest, newWaRef, waDestination, WA_REF_RE } from "./wa-click";
 
 describe("/go/whatsapp helpers", () => {
@@ -48,5 +50,21 @@ describe("/go/whatsapp helpers", () => {
     expect(isNonHumanRequest(new Headers({ "sec-purpose": "prefetch" }))).toBe(true);
     expect(isNonHumanRequest(new Headers({ "user-agent": "Googlebot/2.1" }))).toBe(true);
     expect(isNonHumanRequest(new Headers({ "user-agent": "Mozilla/5.0 (iPhone) Safari" }))).toBe(false);
+  });
+});
+
+describe("WhatsApp class intent", () => {
+  const origin = "https://www.yogjivan.com";
+  it.each(["group","couples","private","family"])("recognizes %s without forwarding link details", format => {
+    expect(whatsappClassFormat("/go/whatsapp?i=" + format + "&text=example",origin)).toBe(format);
+  });
+  it.each(["https://example.org/go/whatsapp?i=private","/go/whatsapp?i=private&i=group",
+    "/go/whatsapp?i=general","/go/whatsapp?i=wellbeing","/careers?i=group","not a link"])
+  ("ignores %s", href => expect(whatsappClassFormat(href,origin)).toBeUndefined());
+  it("does not imply a purchase decision from a comparison or camera question", () => {
+    expect(waIntentForPath("/blog/private-online-yoga-vs-group-classes")).toBe("general");
+    expect(waIntentForPath("/blog/online-yoga-camera-setup")).toBe("general");
+    expect(waIntentForPath("/online-yoga-classes")).toBe("group");
+    expect(waIntentForPath("/private-online-yoga")).toBe("private");
   });
 });

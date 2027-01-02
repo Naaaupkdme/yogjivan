@@ -64,7 +64,16 @@ export function postsByDate(): BlogPost[] {
 }
 
 export function relatedPosts(post: BlogPost, limit = 3): BlogPost[] {
-  const linked = new Set(post.related.map((link) => link.to));
+  // Reserve recommendation cards for guides the reader hasn't already seen.
+  const pathOf = (url: string) =>
+    url.replace(/^https?:\/\/(?:www\.)?yogjivan\.com\//, "/").split(/[?#]/)[0];
+  const linked = new Set(post.related.map((link) => pathOf(link.to)));
+  for (const block of post.body) {
+    if (block.type !== "p") continue;
+    for (const match of block.text.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+      linked.add(pathOf(match[1]));
+    }
+  }
   const others = BLOG_POSTS.filter(
     (p) =>
       p.slug !== post.slug &&

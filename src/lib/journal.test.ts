@@ -24,6 +24,9 @@ describe("Journal navigation", () => {
       for (const item of recommended) {
         expect(isVietnamesePost(item)).toBe(vi);
         expect(item.slug).not.toBe(p.slug);
+        for (const block of p.body) {
+          if (block.type === "p") expect(block.text).not.toContain("](/blog/" + item.slug + ")");
+        }
         expect(p.related.some((l) => l.to === "/blog/" + item.slug)).toBe(false);
       }
     }

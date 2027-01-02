@@ -609,7 +609,7 @@ function PrivateYogaPage() {
       <PageHero
         eyebrow="60 minutes · Live online"
         title="Private Online Yoga Classes, One-to-One"
-        sub="Try a private yoga lesson on video. Your instructor can watch you move, answer questions and adjust the pace. Tell us your preferred time and we’ll confirm it with you."
+        sub="Start with one goal and a time that suits you. In your free demo, your teacher can watch you move, suggest a variation and check how it feels. We’ll confirm your time before class."
         image768="/assets/hero/private-online-yoga-live-1to1-768.webp"
         image1400="/assets/hero/private-online-yoga-live-1to1-1440.webp"
         frame16x9

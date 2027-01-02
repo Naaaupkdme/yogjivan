@@ -84,6 +84,16 @@ describe("Direct-WhatsApp Lead Capture — authenticated internal intake", () =>
     expect(capturedPayload.health_notes).toBeNull();
   });
 
+  it.each([undefined, "", "   "])("does not invent private class interest when service is %s", async service => {
+    const acceptLead = vi.fn();
+    const result = await handleInternalCapture(
+      { authorization: `Bearer ${SECRET}`, body: { ...validBody, service } },
+      { secret: SECRET, acceptLead },
+    );
+    expect(result.status).toBe(400);
+    expect(acceptLead).not.toHaveBeenCalled();
+  });
+
   it("handles duplicate retries gracefully via idempotency outcome", async () => {
     const mockAcceptLead = vi.fn().mockResolvedValue({
       status: 200,

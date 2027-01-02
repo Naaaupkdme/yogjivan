@@ -3,7 +3,7 @@ import { normalizePhone, waMeLink } from "./phone";
 import { generateReply, safeGoals } from "./reply";
 import { buildLeadPayload, type LeadRow } from "./payload";
 import { formatTelegramAlert } from "./telegram-format";
-import { planSheetUpsert, MANUAL_HEADERS, colLetter } from "./sheet-plan";
+import { formOwnedValues, planSheetUpsert, MANUAL_HEADERS, colLetter } from "./sheet-plan";
 import { telegramOutcome, sheetOutcome } from "./outcomes";
 
 const HEADER = [
@@ -209,6 +209,20 @@ describe("sheet upsert plan", () => {
     expect(plan.isNew).toBe(true);
     expect(plan.row).toBe(6);
     expect(plan.missingHeaders).toEqual([]);
+  });
+  it("initializes CRM Status only on a fresh append, even with reordered columns", () => {
+    const header = ["CRM Status", ...HEADER];
+    const plan = planSheetUpsert([header], payload);
+    expect(plan.writes.filter((w) => w.col === 0)).toEqual([{ col: 0, row: 2, value: "New" }]);
+  });
+  it.each(["", "Contacted", "Paid", "Lost"])("preserves an existing CRM Status of %s on retry", (status) => {
+    const header = [...HEADER, "CRM Status"];
+    const row = header.map((h) => (h === "Source UUID" ? payload.lead_id : h === "CRM Status" ? status : ""));
+    expect(planSheetUpsert([header, row], payload).writes.some((w) => w.col === HEADER.length)).toBe(false);
+  });
+  it("does not guess between duplicate CRM Status headers", () => {
+    const header = [...HEADER, "CRM Status", "CRM Status"];
+    expect(planSheetUpsert([header], payload).writes.every((w) => w.col < HEADER.length)).toBe(true);
   });
   it("updates matched row by UUID and never touches manual columns", () => {
     const row = HEADER.map(() => "");
@@ -452,5 +466,20 @@ describe("mirror metadata permissions & private service classification", () => {
       expect(meta).not.toHaveProperty("shared_format");
       expect(meta).not.toHaveProperty("participant_count");
     });
+  });
+});
+
+describe("Missing website form attribution", () => {
+  it("flags missing form attribution in Sheet and Telegram without guessing a demo", () => {
+    const {payload, reply} = buildLeadPayload(lead({meta:{ lead_event_id: "synthetic", funnel: " " }}));
+    expect(formOwnedValues(payload).Funnel).toBe("website_form_unclassified");
+    expect(payload.service).toBe("private");
+    expect(formatTelegramAlert(payload, reply, null).text).toContain("Check which form");
+    expect(payload.landing_page).toBeNull();
+  });
+  it("does not relabel other sources, legacy rows or known forms", () => {
+    expect(buildLeadPayload(lead()).payload.funnel).toBeNull();
+    expect(buildLeadPayload(lead({source:"mcp",meta:{lead_event_id:"x"}})).payload.funnel).toBeNull();
+    expect(buildLeadPayload(lead({meta:{funnel:"private_yoga_demo",lead_event_id:"x"}})).payload.funnel).toBe("private_yoga_demo");
   });
 });

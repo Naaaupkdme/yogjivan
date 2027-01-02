@@ -25,7 +25,7 @@ export function Programs() {
       label: "Small group",
       to: "/online-yoga-classes",
       hash: "pricing",
-      description: "Up to 8 students in a live English class.",
+      description: `${group.classes / group.weeks} live classes a week in English. Up to 8 students.`,
       total: group.priceUSD,
       unit: "per person",
       details: groupDescription(group),
@@ -45,9 +45,9 @@ export function Programs() {
       label: "Yoga for two",
       to: "/online-couples-yoga",
       hash: "couples-plans",
-      description: "Practise together with one teacher for both of you.",
+      description: "Two adults can follow different variations with the same teacher.",
       total: sharedTotal("couples"),
-      unit: "for two",
+      unit: "total for two",
       details: "12 sessions for two adults",
       action: "See couples plans",
     },
@@ -57,7 +57,7 @@ export function Programs() {
       hash: "family-plans",
       description: "Share a private class with your household.",
       total: sharedTotal("family3"),
-      unit: "for three",
+      unit: "total for three",
       details: "12 sessions · US" + formatUSD(sharedTotal("family4")) + " for four",
       action: "See family plans",
     },
@@ -69,7 +69,7 @@ export function Programs() {
         Yoga programs &amp; pricing
       </h1>
       <p className="mt-3 text-base text-foreground/85">
-        Compare live online packages or{" "}
+        Compare prices in US dollars for the full package or{" "}
         <a href="#studio-rates" className="font-semibold underline underline-offset-4">
           ask about classes in Hai Duong
         </a>
@@ -101,6 +101,22 @@ export function Programs() {
             </span>
           </Link>
         ))}
+      </div>
+      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
+        <Link
+          to="/blog/$slug"
+          params={{ slug: "how-much-do-online-yoga-classes-cost" }}
+          className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          Compare the cost per person and per class
+        </Link>
+        <Link
+          to="/online-family-yoga"
+          hash="parent-child"
+          className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          Practising with a child? See parent and child options
+        </Link>
       </div>
       {privatePhase !== "regular" && (
         <p className="mt-4 text-sm">

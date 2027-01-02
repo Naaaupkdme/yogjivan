@@ -1,5 +1,5 @@
 // Pure planning for the Google Sheet upsert.
-// Database owns form fields; the Sheet owns manual sales fields, which are never written.
+// The database owns form fields. Manual sales decisions belong to the CRM.
 
 import type { LeadPayload } from "./payload";
 import { waMeLink } from "./phone";
@@ -117,6 +117,12 @@ export function planSheetUpsert(values: string[][], p: LeadPayload): SheetPlan {
     const c = idx(h);
     if (c < 0) { missingHeaders.push(h); continue; }
     if (String(existing[c] ?? "").trim() === "" && v) writes.push({ col: c, row: sheetRow, value: v });
+  }
+  // Optional on legacy sheets. A replay must never reset a manual decision
+  // or fill a status the operator deliberately cleared.
+  const crmStatus = idx("CRM Status");
+  if (isNew && crmStatus >= 0 && crmStatus === header.lastIndexOf("CRM Status")) {
+    writes.push({ col: crmStatus, row: sheetRow, value: "New" });
   }
   return { row: sheetRow, isNew, writes, missingHeaders };
 }
