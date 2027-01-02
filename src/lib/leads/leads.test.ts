@@ -210,6 +210,20 @@ describe("sheet upsert plan", () => {
     expect(plan.row).toBe(6);
     expect(plan.missingHeaders).toEqual([]);
   });
+  it("initializes CRM Status only on a fresh append, even with reordered columns", () => {
+    const header = ["CRM Status", ...HEADER];
+    const plan = planSheetUpsert([header], payload);
+    expect(plan.writes.filter((w) => w.col === 0)).toEqual([{ col: 0, row: 2, value: "New" }]);
+  });
+  it.each(["", "Contacted", "Paid", "Lost"])("preserves an existing CRM Status of %s on retry", (status) => {
+    const header = [...HEADER, "CRM Status"];
+    const row = header.map((h) => (h === "Source UUID" ? payload.lead_id : h === "CRM Status" ? status : ""));
+    expect(planSheetUpsert([header, row], payload).writes.some((w) => w.col === HEADER.length)).toBe(false);
+  });
+  it("does not guess between duplicate CRM Status headers", () => {
+    const header = [...HEADER, "CRM Status", "CRM Status"];
+    expect(planSheetUpsert([header], payload).writes.every((w) => w.col < HEADER.length)).toBe(true);
+  });
   it("updates matched row by UUID and never touches manual columns", () => {
     const row = HEADER.map(() => "");
     row[HEADER.indexOf("Source UUID")] = payload.lead_id;
