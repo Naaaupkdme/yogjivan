@@ -1,3 +1,4 @@
+import { FAMILY_CHECKLIST } from "./blog/family-checklist";
 import { INDIA_TIMETABLE } from "./blog/india-timetable";
 import { PARTNER_GUIDE } from "./blog/partner-guide";
 import { MAKEUP_GUIDE } from "./blog/makeup";
@@ -17,6 +18,7 @@ import type { BlogPost } from "@/lib/blog/types";
 export type { BlogPost, BlogFaq, BlogBlock, BlogCluster, BlogCta } from "@/lib/blog/types";
 
 export const BLOG_POSTS: BlogPost[] = [
+  FAMILY_CHECKLIST,
   INDIA_TIMETABLE,
   PARTNER_GUIDE,
   SHIFT_GUIDE,
@@ -74,9 +76,14 @@ export function relatedPosts(post: BlogPost, limit = 3): BlogPost[] {
       linked.add(pathOf(match[1]));
     }
   }
+  // An edit date alone is not a reason to send a reader to a specific market or household.
+  const familyReader = linked.has("/online-family-yoga") || post.cat === "Family yoga";
+  const scheduleReader = post.cat === INDIA_TIMETABLE.cat || linked.has("/online-yoga-classes");
   const others = BLOG_POSTS.filter(
     (p) =>
       p.slug !== post.slug &&
+      (p !== FAMILY_CHECKLIST || familyReader) &&
+      (p !== INDIA_TIMETABLE || scheduleReader) &&
       isVietnamesePost(p) === isVietnamesePost(post) &&
       !linked.has("/blog/" + p.slug),
   );

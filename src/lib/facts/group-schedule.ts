@@ -37,7 +37,30 @@ export const cities: Record<string, string> = {
   Delhi: "Asia/Kolkata",
   Bengaluru: "Asia/Kolkata",
   Mumbai: "Asia/Kolkata",
+  Seattle: "America/Los_Angeles",
+  Portland: "America/Los_Angeles",
+  "San Diego": "America/Los_Angeles",
+  Austin: "America/Chicago",
+  Atlanta: "America/New_York",
+  Miami: "America/New_York",
+  "Washington DC": "America/New_York",
+  Halifax: "America/Halifax",
+  Mississauga: "America/Toronto",
+  Ahmedabad: "Asia/Kolkata",
+  Gurugram: "Asia/Kolkata",
+  Noida: "Asia/Kolkata",
+  Jaipur: "Asia/Kolkata",
+  Adelaide: "Australia/Adelaide",
+  Canberra: "Australia/Sydney",
+  "Gold Coast": "Australia/Brisbane",
+  Edinburgh: "Europe/London",
+  Bristol: "Europe/London",
+  Singapore: "Asia/Singapore",
   Hanoi: "Asia/Ho_Chi_Minh",
+  "Ho Chi Minh City": "Asia/Ho_Chi_Minh",
+  "Da Nang": "Asia/Ho_Chi_Minh",
+  "Hai Phong": "Asia/Ho_Chi_Minh",
+  "Hai Duong": "Asia/Ho_Chi_Minh",
 };
 export const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export const countries: Record<string, string> = {
@@ -59,6 +82,9 @@ export const countries: Record<string, string> = {
   "Asia/Riyadh": "Saudi Arabia",
   "Asia/Kolkata": "India",
   "Asia/Ho_Chi_Minh": "Vietnam",
+  "Asia/Singapore": "Singapore",
+  "Australia/Adelaide": "Australia",
+  "America/Halifax": "Canada",
 };
 // One UTC instant per room. Local dates may fall on the next day.
 // Offsets keep Monday, Tuesday, Thursday and Friday in the anchor city.

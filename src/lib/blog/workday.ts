@@ -10,7 +10,7 @@ export const WORKDAY_POSTS: BlogPost[] = [
     primaryKeyword: "online yoga classes for office workers",
     title: "Online yoga before or after work? Try the commute test",
     seoTitle: "Online Yoga Before or After Work? Local Class Times",
-    updated: "2026-12-22",
+    updated: "2027-01-02",
     excerpt:
       "Use your real departure time, the last meeting of the day and a four-week calendar to choose a live yoga class you can keep.",
     metaDescription:
@@ -53,6 +53,27 @@ export const WORKDAY_POSTS: BlogPost[] = [
         ],
       },
       { type: "p", text: "Each class lasts 60 minutes. Select a start time to check your local weekdays. The team confirms seats on WhatsApp. If a 05:30 start in Chicago or Brisbane is too early, check the evening time against your commute. A 17:00 class only works if you can already be on the mat by then." },
+      { type: "h2", text: "Which two days would I actually attend?" },
+      {
+        type: "p",
+        text: "On the eight-class plan you need two clear hours each week for four weeks. In January 2027, the same Monday class starts at 7 pm in New York and 4 pm in Seattle. If you work until five on the West Coast, check a different time before buying a plan.",
+      },
+      {
+        type: "table",
+        headers: ["City", "Two days each week", "Local start and dates"],
+        rows: [
+          ["New York", "Monday and Thursday", "[19:00 from 4 Jan](/online-yoga-classes?city=New+York&batch=A&plan=essential8#schedule)"],
+          ["Austin", "Monday and Thursday", "[18:00 from 4 Jan](/online-yoga-classes?city=Austin&batch=A&plan=essential8#schedule)"],
+          ["Toronto", "Monday and Thursday", "[06:30 from 11 Jan](/online-yoga-classes?city=Toronto&batch=C&plan=essential8#schedule)"],
+          ["London", "Friday and Tuesday", "[19:30 from 15 Jan](/online-yoga-classes?city=London&batch=D&plan=essential8#schedule)"],
+          ["Sydney", "Saturday and Wednesday", "[06:30 from 16 Jan](/online-yoga-classes?city=Sydney&batch=D&plan=essential8#schedule)"],
+          ["Singapore", "Monday and Thursday", "[19:30 from 11 Jan](/online-yoga-classes?city=Singapore&batch=C&plan=essential8#schedule)"],
+        ],
+      },
+      {
+        type: "p",
+        text: "These are examples from the January timetable. Check the start date and remaining classes with the team. If your city has no suitable time, [suggest a different hour in Seattle](/online-yoga-classes?city=Seattle&batch=custom&plan=essential8#schedule) or change the city first. For an individual schedule, [ask a teacher about a private demo](/private-online-yoga#private-enquiry).",
+      },
       { type: "h2", text: "What if I finish work at 6 pm in Dubai, Delhi or Hanoi?" },
       { type: "p", text: "The same January class starts at [3:30 pm in Dubai](/online-yoga-classes?city=Dubai&batch=C#schedule), [5 pm in Delhi](/online-yoga-classes?city=Delhi&batch=C#schedule) and [6:30 pm in Hanoi](/online-yoga-classes?city=Hanoi&batch=C#schedule). That leaves half an hour in Hanoi to get home and set up. In Dubai and Delhi the class would already be over by the time you finish work." },
       { type: "p", text: "In India, compare the [January timetable in IST](/blog/live-online-yoga-class-times-india). In Texas, check [Dallas](/online-yoga-classes?city=Dallas&batch=A#schedule) or [Houston](/online-yoga-classes?city=Houston&batch=A#schedule) for a 6 pm start. On the US West Coast, that class starts at 4 pm. If you work until five, [suggest a later time in California](/online-yoga-classes?city=Los%20Angeles&batch=custom#schedule)." },

@@ -2,6 +2,24 @@ import { cities, countries } from "./facts/group-schedule";
 
 // Search hints only. The selected city and its IANA zone still drive the server validation.
 const regions: Record<string, string> = {
+  Seattle: "Washington",
+  Portland: "Oregon",
+  "San Diego": "California",
+  Austin: "Texas",
+  Atlanta: "Georgia",
+  Miami: "Florida",
+  "Washington DC": "District of Columbia",
+  Halifax: "Nova Scotia",
+  Mississauga: "Ontario",
+  Ahmedabad: "Gujarat",
+  Gurugram: "Haryana",
+  Noida: "Uttar Pradesh",
+  Jaipur: "Rajasthan",
+  Adelaide: "South Australia",
+  Canberra: "Australian Capital Territory",
+  "Gold Coast": "Queensland",
+  Edinburgh: "Scotland",
+  Bristol: "England",
   Toronto: "Ontario",
   Ottawa: "Ontario",
   Montréal: "Quebec",
@@ -37,6 +55,15 @@ const aliases: Record<string, string> = {
   "United Kingdom": "uk britain england",
   "United Arab Emirates": "uae",
   Vietnam: "viet nam",
+  "Ho Chi Minh City": "saigon sai gon hcmc tphcm",
+  Hanoi: "ha noi",
+  "Da Nang": "da nang danang",
+  "Hai Duong": "hai duong",
+  Gurugram: "gurgaon ncr",
+  Noida: "ncr",
+  Singapore: "sg",
+  Seattle: "wa",
+  Austin: "tx",
   "New York": "nyc",
   "Los Angeles": "la",
   "San Francisco": "sf",
@@ -54,6 +81,7 @@ const aliases: Record<string, string> = {
 };
 const words = (v: string) =>
   v
+    .replace(/[Đđ]/g, "d")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()

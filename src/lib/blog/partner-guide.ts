@@ -6,13 +6,13 @@ export const PARTNER_GUIDE: BlogPost = {
   cluster: "beginner",
   cat: "Yoga for two",
   primaryKeyword: "partner yoga poses",
-  title: "Three partner yoga poses for beginners on separate mats",
-  seoTitle: "3 Easy Partner Yoga Poses for Beginners | Yog Jivan",
+  title: "3 easy yoga poses for two beginners on separate mats",
+  seoTitle: "3 Easy Yoga Poses for Two Beginners | Yog Jivan",
   excerpt:
-    "One of you practises every week. The other has never unrolled a mat. Here’s how to share a first session without pulling, lifting or trying to match each other.",
+    "Start with mountain pose, a seated side bend or a supported tree. One person leads, the other follows, and each of you stays on your own mat or chair.",
   read: "3 min",
   date: "2026-12-17",
-  updated: "2027-01-01",
+  updated: "2027-01-02",
   metaDescription:
     "Try mountain pose, a seated side bend and supported tree together. Each person keeps their own balance, even when you practise at different levels.",
   keyTakeaways: [
@@ -20,15 +20,10 @@ export const PARTNER_GUIDE: BlogPost = {
     "Agree on a word for pause before starting. Either person can sit out any movement.",
   ],
   body: [
-    { type: "h2", id: "choose-a-pose", text: "Which pose should we try first?" },
+    { type: "h2", id: "choose-a-pose", text: "Which partner yoga pose should we try first?" },
     {
       type: "p",
       text: "For easy partner yoga, start with a movement you can both do independently. If one of you prefers to sit, try the seated side bend together. You can still take turns leading, even when your movements look different.",
-    },
-    { type: "h2", text: "Can we practise together at different levels?" },
-    {
-      type: "p",
-      text: "Yes. Try the mirror cue with one person standing and the other sitting. Take turns leading one slow movement each. Afterwards, ask each other which version felt easier to follow. That answer gives you a starting point for the next round.",
     },
     { type: "h2", text: "Make room for two different versions" },
     {
@@ -38,14 +33,6 @@ export const PARTNER_GUIDE: BlogPost = {
     {
       type: "p",
       text: "Pick a caller for the first movement. The caller asks “Ready?” and waits for an answer. Switch roles for the next one. No one needs to adjust the other person’s body.",
-    },
-    {
-      type: "p",
-      text: "If you want feedback on both mats, [see how a private class for two adults works](/online-couples-yoga). When one person is a child, [ask about a parent and child session](/online-family-yoga#parent-child) so the teacher can plan for their age.",
-    },
-    {
-      type: "p",
-      text: "More than two people on the mat? [Compare family class options by headcount](/blog/choose-family-yoga-booking) before booking a shared hour.",
     },
     { type: "h2", id: "mirror", text: "1. Mountain pose with a mirror cue" },
     {
@@ -65,6 +52,24 @@ export const PARTNER_GUIDE: BlogPost = {
     {
       type: "p",
       text: "Keep the movements comfortable. Stop if you feel pain or dizziness. Skip standing balance if you don’t have steady support. Ask a qualified professional for individual guidance if you’re unsure whether a movement is suitable.",
+    },
+    { type: "h2", text: "Can we practise together at different levels?" },
+    {
+      type: "p",
+      text: "Yes. Try the mirror cue with one person standing and the other sitting. Take turns leading one slow movement each. Afterwards, ask each other which version felt easier to follow. That answer gives you a starting point for the next round.",
+    },
+    {
+      type: "p",
+      text: "If you want feedback on both mats, [see how a private class for two adults works](/online-couples-yoga). When one person is a child, [ask about a parent and child session](/online-family-yoga#parent-child) so the teacher can plan for their age.",
+    },
+    {
+      type: "p",
+      text: "More than two people on the mat? [Compare family class options by headcount](/blog/choose-family-yoga-booking) before booking a shared hour.",
+    },
+    { type: "h2", text: "Do we need two group places or one private booking?" },
+    {
+      type: "p",
+      text: "If you both want the same weekly routine, [compare group times in your city](/online-yoga-classes?plan=essential8#schedule). Group prices are per person. Ask about two places before making plans together. If you want the teacher to move between your two versions of each pose, [check the total price for two adults](/online-couples-yoga#couples-plans).",
     },
     { type: "h2", text: "Decide what to ask your teacher" },
     {

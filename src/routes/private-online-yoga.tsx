@@ -434,7 +434,7 @@ const PT_FAQS = [
   },
   {
     q: "How are session times and languages arranged?",
-    a: "Times are agreed directly with you rather than fixed to a group timetable, so your session is scheduled around your local time zone. Yog Jivan offers teacher matching across English, Vietnamese and Hindi, subject to teacher availability.",
+    a: "When we reply to your demo request, tell us your city, two possible dates with local times and your preferred language. For example, “I’m in Seattle. Could we meet on Tuesday or Thursday at 6 pm Pacific time?” We’ll check the teacher’s availability and confirm the date and time with you. You can request English, Vietnamese or Hindi.",
   },
 ];
 
@@ -1509,6 +1509,10 @@ function PrivateYogaPage() {
             >
               Before you book a private session
             </h2>
+            <p className="mt-4 text-sm leading-relaxed">
+              If you work different hours each week, <a className="font-semibold underline underline-offset-4" href="/blog/online-yoga-for-shift-workers">check two weeks of your rota</a> before choosing a regular time.
+              If you prefer fixed days, <a className="font-semibold underline underline-offset-4" href="/online-yoga-classes?plan=essential8#schedule">see the twice-weekly group schedule</a>.
+            </p>
             <Accordion type="single" collapsible className="mt-6 w-full">
               {PT_FAQS.map((f, i) => (
                 <AccordionItem key={f.q} value={`pt-${i}`}>

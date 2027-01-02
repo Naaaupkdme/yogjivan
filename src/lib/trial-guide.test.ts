@@ -35,12 +35,12 @@ describe("public booking guidance", () => {
           expect(choice.city).toBe(city);
           expect(choice.slot).toBe(url.searchParams.get("batch"));
           if (choice.slot === "custom") throw Error("Expected an open January group");
-          const first = calendar(choice.slot, ONLINE_PLANS[1], cities[city]).list[0];
+          const first = calendar(choice.slot, choice.plan, cities[city]).list[0];
           expect(cell).toContain(first.time);
           expect(cell).toContain(first.date);
           n++;
         }
-    expect(n).toBe(16);
+    expect(n).toBe(22);
   });
   it("keeps the four Gulf links and Los Angeles as requests instead of assigned seats", () => {
     const urls =
