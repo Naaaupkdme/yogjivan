@@ -23,8 +23,8 @@ export const LOCATIONS = {
     aerialYoga: true,
     googleMaps: "https://maps.app.goo.gl/9GymWfE5M164VfDE8?g_st=ac",
     googleMapsEmbed: "https://www.google.com/maps?cid=13987151036375826076&output=embed",
-    lat: 20.9373,
-    lng: 106.3316,
+    lat: 20.932428,
+    lng: 106.3297075,
   },
   studio2: {
     id: "wellness",
@@ -41,8 +41,8 @@ export const LOCATIONS = {
     aerialYoga: false,
     googleMaps: "https://maps.app.goo.gl/dRBFCrbmcX4yhEt9A",
     googleMapsEmbed: "https://www.google.com/maps?cid=15652925256648780054&output=embed",
-    lat: 20.9410,
-    lng: 106.3260,
+    lat: 20.9403125,
+    lng: 106.3150625,
   },
 } as const;
 

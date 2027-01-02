@@ -7,6 +7,20 @@ import { readSelection } from "./group-selection";
 import { calendar, cities, slots } from "./facts/group-schedule";
 
 describe("membership discovery", () => {
+  it("links the camera setup table to a relevant guide for each household", () => {
+    const post = getPostBySlug("online-yoga-camera-setup")!;
+    const table = post.body.find((block) => block.type === "table");
+    if (table?.type !== "table") throw Error("Missing setup table");
+    const guides = [
+      "how-to-choose-a-private-online-yoga-teacher",
+      "online-yoga-for-two-camera-setup",
+      "first-family-yoga-class-checklist",
+    ];
+    guides.forEach((slug, index) => {
+      expect(getPostBySlug(slug)?.slug).toBe(slug);
+      expect(table.rows[index][2]).toContain("](/blog/" + slug + ")");
+    });
+  });
   it("keeps family recommendations on relevant reading paths", () => {
     const slug = "first-family-yoga-class-checklist";
     const suggestions = (id: string) => relatedPosts(getPostBySlug(id)!).map((p) => p.slug);

@@ -562,7 +562,7 @@ export const GROWTH_POSTS: BlogPost[] = [
       "Keep lighting in front of you rather than behind to avoid becoming a dark silhouette.",
       "Use recommended distances as starting points: 2–2.5 m for solo, ~3 m for two adults, and 3.5–4.5 m for family.",
     ],
-    updated: "2027-01-01",
+    updated: "2027-01-02",
     body: [
       {
         type: "h2",
@@ -654,7 +654,7 @@ export const GROWTH_POSTS: BlogPost[] = [
           [
             "Solo",
             "One mat, a diagonal view and enough room for standing and floor work.",
-            "[See private online yoga](/private-online-yoga#private-enquiry)",
+            "[See private online yoga](/private-online-yoga#private-enquiry) · [Choosing a teacher](/blog/how-to-choose-a-private-online-yoga-teacher)",
           ],
           [
             "Two adults",
@@ -664,7 +664,7 @@ export const GROWTH_POSTS: BlogPost[] = [
           [
             "Three or four",
             "Stagger the mats so one person does not block another. Try a slightly higher camera and start 3.5 to 4.5 metres back if there is room.",
-            "[See family yoga](/online-family-yoga#plan-session)",
+            "[See family yoga](/online-family-yoga#plan-session) · [Family class checklist](/blog/first-family-yoga-class-checklist)",
           ],
         ],
       },
