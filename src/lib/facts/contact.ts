@@ -13,7 +13,7 @@ export const CONTACT = {
   email: "hello@yogjivan.com",
   responseTime: "Usually within a few hours",
   social: {
-    facebook: "https://www.facebook.com/share/18ixNUN1J1/",
+    facebook: "https://www.facebook.com/yogjivan369",
     instagram: "https://www.instagram.com/yogjivan.yoga/",
     youtube: "https://youtube.com/@yogjivanvietnam",
   },

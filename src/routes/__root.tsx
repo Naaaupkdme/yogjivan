@@ -1,3 +1,5 @@
+import { LOCATIONS } from "@/lib/facts/locations";
+import { CONTACT } from "@/lib/facts/contact";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { isNotFoundShell } from "@/lib/seo/not-found-robots";
 import {
@@ -23,7 +25,20 @@ import { LanguageSuggestionBanner } from "@/components/site/LanguageSuggestionBa
 import { ExitIntentModal } from "@/components/site/ExitIntentModal";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { CareersStickyCTA } from "@/components/careers/CareersStickyCTA";
-import { isAccountPath, whatsappClassFormat, planDestination, bookingDestination, initAnalytics, isPublicAnalyticsOrigin, PUBLIC_ANALYTICS_HOSTS, CONSENT_DEFAULTS, QA_SOURCE, trackPageView, trackCta, metaEvent } from "@/lib/analytics";
+import {
+  isAccountPath,
+  whatsappClassFormat,
+  planDestination,
+  bookingDestination,
+  initAnalytics,
+  isPublicAnalyticsOrigin,
+  PUBLIC_ANALYTICS_HOSTS,
+  CONSENT_DEFAULTS,
+  QA_SOURCE,
+  trackPageView,
+  trackCta,
+  metaEvent,
+} from "@/lib/analytics";
 import { captureAttribution, onConsentAttributionSync } from "@/lib/attribution";
 import { pageViewKey } from "@/lib/group-navigation";
 import { LanguageProvider } from "@/lib/language";
@@ -31,7 +46,6 @@ import { PricingAsOfProvider } from "@/lib/pricing/phase";
 import { isViPath } from "@/lib/locale-routes";
 import { installWaClickHandler } from "@/lib/wa-click-client";
 import { CAPTURE_SCRIPT, installPreHydrationReplay } from "@/lib/pre-hydration-input";
-
 
 // Factual sitewide fallback metadata. Page-specific head() entries override
 // title/description/og/twitter by name+property merge.
@@ -63,25 +77,33 @@ const GTM_HEAD_SCRIPT = `(function(w,d){
   d.head.appendChild(j);
 })(window,document);`;
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-lg text-center">
         <p className="eyebrow justify-center">404</p>
         <h1 className="mt-4 text-5xl">Page not found</h1>
-        <p className="mt-3 text-sm text-muted-foreground">This path drifted beyond the sanctuary. Try one of these instead.</p>
+        <p className="mt-3 text-sm text-muted-foreground">
+          This path drifted beyond the sanctuary. Try one of these instead.
+        </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link to="/" className="btn-gold">Go home</Link>
-          <Link to="/programs" className="btn-ghost-gold">Programs</Link>
-          <Link to="/online-yoga-classes" className="btn-ghost-gold">Online classes</Link>
-          <Link to="/contact" className="btn-ghost-gold">Contact</Link>
+          <Link to="/" className="btn-gold">
+            Go home
+          </Link>
+          <Link to="/programs" className="btn-ghost-gold">
+            Programs
+          </Link>
+          <Link to="/online-yoga-classes" className="btn-ghost-gold">
+            Online classes
+          </Link>
+          <Link to="/contact" className="btn-ghost-gold">
+            Contact
+          </Link>
         </div>
       </div>
     </div>
   );
 }
-
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
@@ -95,8 +117,18 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <h1 className="text-3xl">Something paused mid-breath</h1>
         <p className="mt-3 text-sm text-muted-foreground">Try refreshing or return home.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button onClick={() => { router.invalidate(); reset(); }} className="btn-gold">Try again</button>
-          <a href="/" className="btn-ghost-gold">Go home</a>
+          <button
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
+            className="btn-gold"
+          >
+            Try again
+          </button>
+          <a href="/" className="btn-ghost-gold">
+            Go home
+          </a>
         </div>
       </div>
     </div>
@@ -136,8 +168,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preload", href: "/fonts/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-      { rel: "preload", href: "/fonts/xn7gYHE41ni1AdIRggexSvfedN4.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      {
+        rel: "preload",
+        href: "/fonts/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/xn7gYHE41ni1AdIRggexSvfedN4.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "preconnect", href: "https://www.googletagmanager.com" },
       { rel: "preconnect", href: "https://connect.facebook.net" },
     ],
@@ -164,13 +208,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "Yog Jivan",
           url: "https://www.yogjivan.com",
           logo: "https://www.yogjivan.com/favicon.ico",
-          description: "Yoga studios serving the Hai Duong urban area of Hai Phong, Vietnam, plus live small-group and private online yoga classes taught by the Yog Jivan teaching team, founded and led by Master Anil Choudhary — Hatha, Ashtanga, pranayama, meditation and beginner yoga.",
+          description:
+            "Yoga studios serving the Hai Duong urban area of Hai Phong, Vietnam, plus live small-group and private online yoga classes taught by the Yog Jivan teaching team, founded and led by Master Anil Choudhary — Hatha, Ashtanga, pranayama, meditation and beginner yoga.",
           founder: { "@id": "https://www.yogjivan.com/#master-anil-choudhary" },
 
           telephone: "+84782046066",
           email: "hello@yogjivan.com",
           sameAs: [
-            "https://www.facebook.com/share/18ixNUN1J1/",
+            CONTACT.social.facebook,
             "https://www.instagram.com/yogjivan.yoga/",
             "https://youtube.com/@yogjivanvietnam",
             "https://zalo.me/84782046066",
@@ -193,14 +238,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                 postalCode: "170000",
                 addressCountry: "VN",
               },
-              geo: { "@type": "GeoCoordinates", latitude: 20.9373, longitude: 106.3316 },
-              openingHoursSpecification: [{
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-                opens: "05:00", closes: "21:00",
-              }],
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: LOCATIONS.studio1.lat,
+                longitude: LOCATIONS.studio1.lng,
+              },
+              openingHoursSpecification: [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                  opens: "05:00",
+                  closes: "21:00",
+                },
+              ],
               sameAs: [
-                "https://www.facebook.com/share/18ixNUN1J1/",
+                CONTACT.social.facebook,
                 "https://www.instagram.com/yogjivan.yoga/",
                 "https://youtube.com/@yogjivanvietnam",
                 "https://zalo.me/84782046066",
@@ -224,14 +276,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                 postalCode: "170000",
                 addressCountry: "VN",
               },
-              geo: { "@type": "GeoCoordinates", latitude: 20.9410, longitude: 106.3260 },
-              openingHoursSpecification: [{
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-                opens: "05:00", closes: "21:00",
-              }],
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: LOCATIONS.studio2.lat,
+                longitude: LOCATIONS.studio2.lng,
+              },
+              openingHoursSpecification: [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                  opens: "05:00",
+                  closes: "21:00",
+                },
+              ],
               sameAs: [
-                "https://www.facebook.com/share/18ixNUN1J1/",
+                CONTACT.social.facebook,
                 "https://www.instagram.com/yogjivan.yoga/",
                 "https://youtube.com/@yogjivanvietnam",
                 "https://zalo.me/84782046066",
@@ -250,7 +309,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "Master Anil Choudhary",
           jobTitle: "Founder & Lead Yoga Teacher",
           worksFor: { "@id": ORG_ID },
-          description: "Founder & Lead Yoga Teacher at Yog Jivan, with 12+ years of teaching in the classical Indian tradition — Hatha, Ashtanga, pranayama and meditation. Studios in the Hai Duong urban area of Hai Phong, Vietnam, and live online classes worldwide.",
+          description:
+            "Founder & Lead Yoga Teacher at Yog Jivan, with 12+ years of teaching in the classical Indian tradition — Hatha, Ashtanga, pranayama and meditation. Studios in the Hai Duong urban area of Hai Phong, Vietnam, and live online classes worldwide.",
           image: "https://www.yogjivan.com/og-master-anil.jpg",
           url: "https://www.yogjivan.com/about",
           nationality: "Indian",
@@ -268,7 +328,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
           knowsLanguage: ["English", "Hindi", "Vietnamese"],
           sameAs: [
-            "https://www.facebook.com/share/18ixNUN1J1/",
+            CONTACT.social.facebook,
             "https://www.instagram.com/yogjivan.yoga/",
             "https://youtube.com/@yogjivanvietnam",
           ],
@@ -298,20 +358,24 @@ function RootShell({ children }: { children: ReactNode }) {
     <html data-theme="ivory" lang={isViPath(pathname) ? "vi" : "en"}>
       <head>
         {/* Google Tag Manager — container infrastructure only. */}
-        {!isMember && !isRecruitment && <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />}
+        {!isMember && !isRecruitment && (
+          <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />
+        )}
         <HeadContent />
       </head>
       <body>
         {/* Google Tag Manager (noscript) */}
-        {publicOrigin && !isMember && !isRecruitment && <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-            title="Google Tag Manager"
-          />
-        </noscript>}
+        {publicOrigin && !isMember && !isRecruitment && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        )}
         {children}
         <Scripts />
       </body>
@@ -354,7 +418,6 @@ function RootComponent() {
       unsubConsent();
     };
   }, [router, isMember]);
-
 
   // Global hash-scroll: after any navigation or on initial load, if the URL has
   // a #hash, smoothly scroll that element into view once it exists in the DOM.
@@ -399,7 +462,10 @@ function RootComponent() {
     // In-page hash changes (same route)
     const onHash = () => scrollToHash(window.location.hash);
     window.addEventListener("hashchange", onHash);
-    return () => { unsub(); window.removeEventListener("hashchange", onHash); };
+    return () => {
+      unsub();
+      window.removeEventListener("hashchange", onHash);
+    };
   }, [router]);
 
   // Unified CTA tracking (GA4 + Meta Contact). No PII: only page path,
@@ -408,13 +474,15 @@ function RootComponent() {
   useEffect(() => {
     if (isMember) return;
     const WHATSAPP_RE = /wa\.me|api\.whatsapp\.com|whatsapp\.com\/send|\/go\/whatsapp/i;
-    const TRIAL_RE = /(book\s+(a\s+)?free\s+trial|free\s+trial|book\s+trial|personal\s+consultation|personalize\s+my\s+recommendation)/i;
+    const TRIAL_RE =
+      /(book\s+(a\s+)?free\s+trial|free\s+trial|book\s+trial|personal\s+consultation|personalize\s+my\s+recommendation)/i;
     let lastKey = "";
     let lastAt = 0;
     const deduped = (key: string) => {
       const now = Date.now();
       if (key === lastKey && now - lastAt < 800) return true;
-      lastKey = key; lastAt = now;
+      lastKey = key;
+      lastAt = now;
       return false;
     };
     const locationOf = (el: HTMLElement): string => {
@@ -433,7 +501,8 @@ function RootComponent() {
       const el = target.closest("a,button") as HTMLElement | null;
       if (!el) return;
       // Recruitment links track their own aggregate event and never reach Meta.
-      if (el.closest("[data-recruitment]") || /^\/careers(?:\/|$)/i.test(window.location.pathname)) return;
+      if (el.closest("[data-recruitment]") || /^\/careers(?:\/|$)/i.test(window.location.pathname))
+        return;
       const href = (el as HTMLAnchorElement).href || el.getAttribute("href") || "";
       const aria = el.getAttribute("aria-label") || "";
       const label = `${aria} ${el.textContent || ""}`.trim();
@@ -478,7 +547,11 @@ function RootComponent() {
         const destinationUrl = new URL(window.location.href);
         if (el instanceof HTMLAnchorElement) {
           if (!el.href) return;
-          try { destinationUrl.href = el.href; } catch { return; }
+          try {
+            destinationUrl.href = el.href;
+          } catch {
+            return;
+          }
         } else {
           const id = el.getAttribute("aria-controls");
           destinationUrl.hash = id === "start-live-online-yoga" ? "schedule" : id || "";
@@ -491,7 +564,9 @@ function RootComponent() {
         const destination = bookingDestination(destinationUrl, window.location.origin);
         if (destination) {
           if (deduped("booking:" + destinationUrl.href)) return;
-          const action = destination.form_id.startsWith("shared_yoga_") ? "shared_enquiry_click" : "book_trial_click";
+          const action = destination.form_id.startsWith("shared_yoga_")
+            ? "shared_enquiry_click"
+            : "book_trial_click";
           trackCta(action, where, destination);
           return;
         }
@@ -499,7 +574,11 @@ function RootComponent() {
       if (TRIAL_RE.test(label) || /#consultation$/.test(href)) {
         if (deduped(`trial:${label || href}`)) return;
         trackCta("book_trial_click", where, {
-          destination_type: /#consultation$/.test(href) ? "form_anchor" : href ? "internal_link" : "in_page",
+          destination_type: /#consultation$/.test(href)
+            ? "form_anchor"
+            : href
+              ? "internal_link"
+              : "in_page",
         });
       }
     };
@@ -517,21 +596,27 @@ function RootComponent() {
   // widgets so the page has exactly one conversion path.
   const isBareLanding = pathname.replace(/\/+$/, "") === "/book-online-yoga";
   // Careers and recruitment admin replace student widgets with a role-aware CTA.
-  const isCareersPublic = /^\/careers(\/|$)/.test(pathname) && !/^\/careers\/(apply|application-received)/.test(pathname);
+  const isCareersPublic =
+    /^\/careers(\/|$)/.test(pathname) && !/^\/careers\/(apply|application-received)/.test(pathname);
   const publicOrigin = isPublicAnalyticsOrigin(useRouter().origin);
   const isRecruitment = /^\/(careers|admin)(\/|$)/.test(pathname);
 
-  if (pathname.replace(/\/+$/, "") === "/class-pass") return <QueryClientProvider client={queryClient}><Outlet /></QueryClientProvider>;
+  if (pathname.replace(/\/+$/, "") === "/class-pass")
+    return (
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+      </QueryClientProvider>
+    );
   if (isBareLanding) {
     return (
       <QueryClientProvider client={queryClient}>
         <LanguageProvider>
-        <PricingAsOfProvider asOf={pricingAsOf}>
-          <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
-            <Outlet />
-            <CookieConsent />
-          </div>
-        </PricingAsOfProvider>
+          <PricingAsOfProvider asOf={pricingAsOf}>
+            <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
+              <Outlet />
+              <CookieConsent />
+            </div>
+          </PricingAsOfProvider>
         </LanguageProvider>
       </QueryClientProvider>
     );
@@ -541,28 +626,31 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <PricingAsOfProvider asOf={pricingAsOf}>
-        <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
-          <SiteHeader />
-          <main>
-            <Outlet />
-          </main>
-          <SiteFooter />
-          {pathname === "/auth" ? null : isRecruitment ? (
-            isCareersPublic ? <CareersStickyCTA /> : null
-          ) : (
-            <>
-              <FloatingWhatsApp />
-              <nav aria-label={isViPath(pathname) ? "Tư vấn" : "Consultation"}><FloatingConsultationCTA /></nav>
-              <LanguageSuggestionBanner />
-              <ExitIntentModal />
-              <MobileStickyCTA />
-            </>
-          )}
-          <CookieConsent />
-        </div>
+          <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
+            <SiteHeader />
+            <main>
+              <Outlet />
+            </main>
+            <SiteFooter />
+            {pathname === "/auth" ? null : isRecruitment ? (
+              isCareersPublic ? (
+                <CareersStickyCTA />
+              ) : null
+            ) : (
+              <>
+                <FloatingWhatsApp />
+                <nav aria-label={isViPath(pathname) ? "Tư vấn" : "Consultation"}>
+                  <FloatingConsultationCTA />
+                </nav>
+                <LanguageSuggestionBanner />
+                <ExitIntentModal />
+                <MobileStickyCTA />
+              </>
+            )}
+            <CookieConsent />
+          </div>
         </PricingAsOfProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );
 }
-

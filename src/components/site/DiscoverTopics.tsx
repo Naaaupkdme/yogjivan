@@ -34,9 +34,9 @@ const TOPICS: { title: string; href: string; text: string }[] = [
     text: "Slower, breath-led sessions focused on relaxation and calm.",
   },
   {
-    title: "Programs & Pricing",
-    href: "/programs",
-    text: "Compare studio membership, online plans and private sessions by enquiry.",
+    title: "Online Yoga Prices",
+    href: "/blog/how-much-do-online-yoga-classes-cost",
+    text: "Compare the cost of a group place, a private lesson and a shared family booking.",
   },
   {
     title: "Meet Master Anil",
@@ -51,11 +51,22 @@ export function DiscoverTopics() {
       <div className="container-luxe">
         <div className="max-w-2xl">
           <p className="eyebrow">Find your practice</p>
-          <h2 id="discover-topics-heading" className="mt-4 text-[clamp(1.7rem,3.2vw,2.6rem)] leading-[1.1]">
+          <h2
+            id="discover-topics-heading"
+            className="mt-4 text-[clamp(1.7rem,3.2vw,2.6rem)] leading-[1.1]"
+          >
             What are you <span className="italic text-gold-gradient">looking for?</span>
           </h2>
           <p className="mt-3 text-sm text-muted-foreground md:text-base">
-            Choose a starting point or search the full Yog Jivan website.
+            Choosing a teacher?{" "}
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "how-to-choose-a-private-online-yoga-teacher" }}
+              className="font-semibold text-foreground underline underline-offset-4"
+            >
+              See nine questions to ask before booking a private class
+            </Link>
+            .
           </p>
         </div>
 
@@ -66,14 +77,20 @@ export function DiscoverTopics() {
               to={t.href}
               className="group rounded-2xl border border-white/8 bg-[color:var(--onyx)]/40 p-5 transition-colors hover:border-[color:var(--gold)]/35 hover:bg-[color:var(--onyx)]/60"
             >
-              <div className="font-display text-base text-foreground group-hover:text-[color:var(--gold)]">{t.title}</div>
+              <div className="font-display text-base text-foreground group-hover:text-[color:var(--gold)]">
+                {t.title}
+              </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t.text}</p>
             </Link>
           ))}
         </div>
 
         <div className="mt-8">
-          <button type="button" onClick={openSiteSearch} className="btn-ghost-gold inline-flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openSiteSearch}
+            className="btn-ghost-gold inline-flex items-center gap-2"
+          >
             <Search className="h-4 w-4" strokeWidth={1.5} />
             Search all topics
           </button>

@@ -29,12 +29,16 @@ export function ViScheduleSection() {
   return (
     <section id="lich-lop" className="section-tight">
       <div className="container-luxe max-w-5xl">
-        <h2 className="font-display leading-tight" style={{ fontSize: "clamp(1.4rem, 3vw, 2.1rem)" }}>
+        <h2
+          className="font-display leading-tight"
+          style={{ fontSize: "clamp(1.4rem, 3vw, 2.1rem)" }}
+        >
           Lịch lớp Yoga Hải Dương tuần này
         </h2>
         <p className="mt-5 text-sm leading-relaxed text-foreground/85">
-          Yog Jivan có các khung giờ lớp nhóm từ sáng sớm đến buổi tối tại cả hai cơ sở yoga Hải Dương. Chủ đề lớp và
-          giáo viên có thể thay đổi theo từng tuần; hãy nhắn Zalo để nhận lịch lớp yoga Hải Dương mới nhất.
+          Yog Jivan có các khung giờ lớp nhóm từ sáng sớm đến buổi tối tại cả hai cơ sở yoga Hải
+          Dương. Chủ đề lớp và giáo viên có thể thay đổi theo từng tuần; hãy nhắn Zalo để nhận lịch
+          lớp yoga Hải Dương mới nhất.
         </p>
         <p className="mt-2 flex items-center gap-2 text-sm text-foreground/85">
           <Clock className="h-4 w-4 shrink-0 text-[color:var(--gold)]" />
@@ -45,7 +49,10 @@ export function ViScheduleSection() {
           {STUDIO_LIST.map((studio, i) => {
             const id = (i === 0 ? "studio1" : "studio2") as StudioScheduleId;
             return (
-              <div key={studio.id} className="glass-soft rounded-2xl border border-white/10 p-5 sm:p-6">
+              <div
+                key={studio.id}
+                className="glass-soft rounded-2xl border border-white/10 p-5 sm:p-6"
+              >
                 <h3 className="font-display text-lg leading-tight">
                   Cơ sở {i + 1} — {studio.name}
                 </h3>
@@ -68,7 +75,9 @@ export function ViScheduleSection() {
                   ))}
                 </ul>
                 {studio.aerialYoga && (
-                  <p className="mt-3 text-xs text-foreground/70">Lớp Aerial Yoga chỉ có tại cơ sở này.</p>
+                  <p className="mt-3 text-xs text-foreground/70">
+                    Lớp Aerial Yoga chỉ có tại cơ sở này.
+                  </p>
                 )}
               </div>
             );
@@ -86,13 +95,17 @@ export function ViScheduleSection() {
               </h3>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-foreground/65">
-              Đây là lịch của riêng tuần {WEEKLY_TIMETABLE.weekLabelVi}. Tuần sau chủ đề lớp và giáo viên có thể khác.
+              Đây là lịch của riêng tuần {WEEKLY_TIMETABLE.weekLabelVi}. Tuần sau chủ đề lớp và giáo
+              viên có thể khác.
             </p>
             {closedDays.length > 0 && (
               <p className="mt-3 rounded-xl border border-[color:var(--gold)]/30 bg-[color:var(--gold)]/10 px-4 py-3 text-sm leading-relaxed text-foreground/90">
                 Tuần này nghỉ:{" "}
                 {closedDays
-                  .map((d) => `${DAY_LABELS_VI[d.day]} ${d.status.date} — ${d.status.noteVi ?? "Nghỉ"}`)
+                  .map(
+                    (d) =>
+                      `${DAY_LABELS_VI[d.day]} ${d.status.date} — ${d.status.noteVi ?? "Nghỉ"}`,
+                  )
                   .join(" · ")}
                 . Các ngày còn lại vẫn học bình thường.
               </p>
@@ -106,8 +119,8 @@ export function ViScheduleSection() {
           </div>
         ) : (
           <p className="mt-6 text-sm leading-relaxed text-foreground/85">
-            Lịch chi tiết theo từng buổi (chủ đề lớp và giáo viên) được cập nhật theo tuần. Hãy nhắn Zalo để nhận lịch
-            tuần hiện tại.
+            Lịch chi tiết theo từng buổi (chủ đề lớp và giáo viên) được cập nhật theo tuần. Hãy nhắn
+            Zalo để nhận lịch tuần hiện tại.
           </p>
         )}
 
@@ -117,7 +130,6 @@ export function ViScheduleSection() {
             target="_blank"
             rel="noreferrer"
             data-cta-location="vi_schedule_zalo"
-            aria-label="Nhắn Zalo để nhận lịch lớp yoga Hải Dương tuần mới"
             className="btn-gold min-h-[44px] inline-flex items-center gap-2"
           >
             <ZaloIcon className="h-4 w-4" />
@@ -143,7 +155,9 @@ function WeekTable({ id, title }: { id: StudioScheduleId; title: string }) {
   return (
     <div className="glass-soft rounded-2xl border border-white/10 p-4 sm:p-5">
       <h4 className="font-display text-base leading-tight">{title}</h4>
-      <p className="mt-1 text-[0.7rem] text-foreground/60 sm:hidden">Vuốt ngang để xem đủ các ngày →</p>
+      <p className="mt-1 text-[0.7rem] text-foreground/60 sm:hidden">
+        Vuốt ngang để xem đủ các ngày →
+      </p>
       <div className="mt-3 -mx-1 overflow-x-auto overscroll-x-contain px-1">
         <table className="w-full min-w-[640px] border-collapse text-left text-xs">
           <thead>
@@ -169,7 +183,10 @@ function WeekTable({ id, title }: { id: StudioScheduleId; title: string }) {
           <tbody>
             {rows.map((row) => (
               <tr key={row.slot} className="border-t border-white/10 align-top">
-                <th scope="row" className="whitespace-nowrap py-2.5 pr-3 font-medium tabular-nums text-foreground/90">
+                <th
+                  scope="row"
+                  className="whitespace-nowrap py-2.5 pr-3 font-medium tabular-nums text-foreground/90"
+                >
                   {row.slot}
                 </th>
                 {DAY_KEYS.map((d) => {
@@ -191,7 +208,6 @@ function WeekTable({ id, title }: { id: StudioScheduleId; title: string }) {
                 })}
               </tr>
             ))}
-
           </tbody>
         </table>
       </div>
