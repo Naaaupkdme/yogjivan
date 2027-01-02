@@ -1,3 +1,4 @@
+import { FAMILY_CHECKLIST } from "./blog/family-checklist";
 import { INDIA_TIMETABLE } from "./blog/india-timetable";
 import { PARTNER_GUIDE } from "./blog/partner-guide";
 import { MAKEUP_GUIDE } from "./blog/makeup";
@@ -17,6 +18,7 @@ import type { BlogPost } from "@/lib/blog/types";
 export type { BlogPost, BlogFaq, BlogBlock, BlogCluster, BlogCta } from "@/lib/blog/types";
 
 export const BLOG_POSTS: BlogPost[] = [
+  FAMILY_CHECKLIST,
   INDIA_TIMETABLE,
   PARTNER_GUIDE,
   SHIFT_GUIDE,

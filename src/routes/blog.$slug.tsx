@@ -2,6 +2,7 @@ import { SessionComparison } from "@/components/site/SessionComparison";
 import { formatJournalDate, readingTime } from "@/lib/blog-posts";
 import { Fragment, type ReactNode } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { FamilyChecklist } from "@/components/site/FamilyChecklist";
 import { PracticeChoice, CameraViews } from "@/components/site/GuideAids";
 import { ArrowLeft } from "lucide-react";
 import { getPostBySlug, relatedPosts, type BlogPost } from "@/lib/blog-posts";
@@ -221,6 +222,7 @@ function BlogArticle() {
               <Fragment key={i}>
                 <h2 id={block.id} className="scroll-mt-28 font-display text-2xl md:text-3xl leading-tight mt-10">{block.text}</h2>
                 {block.id === "choose-a-pose" && <PracticeChoice />}
+                {block.id === "family-check" && <FamilyChecklist />}
                 {block.id === "frame-check" && <CameraViews />}
                 {block.id === "session-totals" && <SessionComparison />}
               </Fragment>

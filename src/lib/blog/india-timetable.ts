@@ -13,6 +13,7 @@ export const INDIA_TIMETABLE: BlogPost = {
   metaDescription:
     "Check January 2027 group yoga times in IST, plan around your commute and compare an English group trial with a private class in Hindi.",
   date: "2026-12-17",
+  updated: "2027-01-02",
   read: "3 min",
   keyTakeaways: [
     "Delhi, Bengaluru and Mumbai use the same clock. Your commute makes the difference.",
@@ -53,6 +54,10 @@ export const INDIA_TIMETABLE: BlogPost = {
     {
       type: "p",
       text: "At [5:30 am in Pune](/online-yoga-classes?city=Pune&batch=A&plan=essential8#schedule), the eight-class plan meets on Tuesday and Friday. At [5 pm in Hyderabad](/online-yoga-classes?city=Hyderabad&batch=C&plan=essential8#schedule), it meets on Monday and Thursday. The dates change with the class you choose, even though the total is still eight classes over four weeks.",
+    },
+    {
+      type: "p",
+      text: "If your office days are Tuesday and Friday, the early class may be the hardest one to keep. Compare [Monday and Thursday in Gurugram](/online-yoga-classes?city=Gurugram&batch=C&plan=essential8#schedule) with [Tuesday and Friday in Noida](/online-yoga-classes?city=Noida&batch=A&plan=essential8#schedule). Both schedules use IST. Pick the days you can keep even on a busy week.",
     },
     { type: "h2", text: "My office closes at six. Can I ask for a later class?" },
     {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   defaultSlot,
@@ -12,6 +12,7 @@ import { ONLINE_PLANS, groupDescription, type Plan } from "@/lib/facts/pricing";
 import {
   calendar,
   cities,
+  countries,
   days,
   slots,
   slotEnd,
@@ -141,30 +142,11 @@ const classSteps = [
     "Rest, then pick a movement or breathing cue to revisit next time.",
   ],
 ];
-const markets = [
-  ["Canada", ["Toronto", "Montréal", "Ottawa", "Winnipeg", "Calgary", "Edmonton", "Vancouver"]],
-  [
-    "United States",
-    [
-      "New York",
-      "Philadelphia",
-      "Boston",
-      "Buffalo",
-      "Minneapolis",
-      "Chicago",
-      "Dallas",
-      "Houston",
-      "San Francisco",
-      "Denver",
-      "Los Angeles",
-    ],
-  ],
-  ["United Kingdom", ["London", "Birmingham", "Manchester"]],
-  ["Australia", ["Sydney", "Melbourne", "Brisbane", "Perth"]],
-  ["United Arab Emirates, Qatar & Saudi Arabia", ["Dubai", "Abu Dhabi", "Doha", "Riyadh"]],
-  ["India", ["Delhi", "Bengaluru", "Mumbai", "Pune", "Hyderabad", "Chennai", "Kolkata"]],
-  ["Vietnam", ["Hanoi"]],
-] as [string, string[]][];
+// Use the same place names as the picker and the booking validator.
+const markets = Array.from(new Set(Object.values(countries))).map((region) => {
+  const places = Object.keys(cities).filter((city) => countries[cities[city]] === region).sort();
+  return [region, places] as const;
+});
 export function GroupSchedule() {
   const navigate = useNavigate();
   const search = useRouterState({ select: (s) => s.location.searchStr });
@@ -196,6 +178,24 @@ export function GroupSchedule() {
   const [more, setMore] = useState(false);
   const showAll = more || primary.length === sorted.length;
   const visible = showAll ? sorted : primary;
+  // A city search or form keystroke should not reformat every class in the directory.
+  const directory = useMemo(() => {
+    const zones = new Map<string, Record<string, string>>();
+    return markets.map(([region, places]) => ({
+      region,
+      places: places.map((place) => {
+        const zone = cities[place];
+        const times = workingSlots(place);
+        if (!zones.has(zone)) {
+          zones.set(zone, Object.fromEntries(
+            times.map(({ id }) => [id, calendar(id, plan, zone).days]),
+          ));
+        }
+        const weekdays = zones.get(zone)!;
+        return { place, times: times.map((item) => ({ ...item, days: weekdays[item.id] })) };
+      }),
+    }));
+  }, [plan]);
   const request: GroupChoice = {
     group_cycle: choice ? "2027-01" : "future",
     group_city: name,
@@ -258,6 +258,11 @@ export function GroupSchedule() {
           <p className={"mb-4 " + muted}>
             Start with 2 or 4 classes a week. Prices are per person for the full plan.
           </p>
+          {open.length > 0 && (
+            <a className="mb-4 inline-block font-semibold underline underline-offset-4" href="#local-guide">
+              Compare local times by country and city
+            </a>
+          )}
           <GroupPlans selected={plan} onSelect={(plan) => select({ plan })} />
           <div id="plan-summary" className="yj-tier-panel mt-4 p-4 sm:p-5">
             <div role="status" aria-atomic="true">
@@ -466,7 +471,7 @@ export function GroupSchedule() {
             )}
           </div>
         </div>
-        {chosenZone === "Asia/Kolkata" && open.length === 4 && (
+        {chosenZone === "Asia/Kolkata" && open.length > 0 && (
           <p className="mt-4 text-sm">
             <a className="underline underline-offset-4" href="/blog/live-online-yoga-class-times-india">
               Compare January class days and times in India
@@ -615,7 +620,7 @@ export function GroupSchedule() {
 
           <QuickEnquiryForm group={request} />
         </div>
-        {open.length === 4 && (
+        {open.length > 0 && (
           <section id="local-guide" className="yj-atlas scroll-mt-24">
             <p className="yj-eyebrow">January 2027 · Local start times</p>
             <h2 className={h}>Online yoga classes by city</h2>
@@ -624,9 +629,9 @@ export function GroupSchedule() {
               first date and weekdays. All groups meet online in English.
             </p>
             <p>
-              A Friday evening in London is already Saturday morning in Sydney and Melbourne.
-              Brisbane starts an hour earlier on the clock in January. Toronto, Montréal and
-              New York share the same local time. Check your dates again when clocks change.
+              For two classes a week, choose Bronze and check both days in your city. A Friday
+              evening in London can fall on Saturday morning in Sydney. If the times miss your
+              working hours, <a href="/private-online-yoga#private-enquiry" className="underline">ask about a private class in your time zone</a>.
             </p>
             <p className="mt-2">
               <a href="/blog/live-online-yoga-class-times-india" className="underline underline-offset-4">
@@ -634,38 +639,47 @@ export function GroupSchedule() {
               </a>{" · "}
               <a href="/blog/live-online-yoga-canadian-winter" className="underline underline-offset-4">
                 Compare Canadian evening classes
+              </a>{" · "}
+              <a href="/blog/online-yoga-before-or-after-work" className="underline underline-offset-4">
+                Check a class against your commute
+              </a>{" · "}
+              <a href="/vi/lop-yoga-online" lang="vi" className="underline underline-offset-4">
+                Xem lịch học theo giờ Việt Nam
               </a>
             </p>
-            {markets.map(([region, places]) => (
-              <details key={region} open={places.includes(city)}>
+            {directory.map(({ region, places }) => (
+              <details key={region} open={places.some(({ place }) => place === city)}>
                 <summary>{region}</summary>
                 <div className="yj-region">
-                  {places.map((place) => (
-                    <div key={place}>
-                      <strong>{place}</strong>
-                      <span>
-                        {workingSlots(place).map((item) => (
-                          <a
-                            key={item.id}
-                            href={scheduleHref({ city: place, slot: item.id, plan })}
-                            onClick={(e) => followCity(e, place, item.id)}
-                            aria-label={item.time + " in " + place + ", Batch " + item.id}
-                          >
-                            {item.time}
-                          </a>
-                        ))}
-                        {workingSlots(place).length < 2 && (
-                          <a
-                            href={scheduleHref({ city: place, slot: "custom", plan })}
-                            onClick={(e) => followCity(e, place, "custom")}
-                            aria-label={"Suggest time in " + place}
-                          >
-                            Suggest time
-                          </a>
-                        )}
-                      </span>
-                    </div>
-                  ))}
+                  {places.map(({ place, times }) => {
+                    const starts = times.filter(({ id }) => open.includes(id));
+                    return (
+                      <div key={place}>
+                        <strong>{place}</strong>
+                        <span>
+                          {starts.map((item) => (
+                            <a
+                              key={item.id}
+                              href={scheduleHref({ city: place, slot: item.id, plan })}
+                              onClick={(e) => followCity(e, place, item.id)}
+                              aria-label={item.time + " · " + item.days + " in " + place + ", Batch " + item.id}
+                            >
+                              {item.time} · {item.days}
+                            </a>
+                          ))}
+                          {starts.length < 2 && (
+                            <a
+                              href={scheduleHref({ city: place, slot: "custom", plan })}
+                              onClick={(e) => followCity(e, place, "custom")}
+                              aria-label={"Suggest time in " + place}
+                            >
+                              Suggest time
+                            </a>
+                          )}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </details>
             ))}

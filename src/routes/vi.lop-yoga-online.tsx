@@ -66,8 +66,17 @@ function ViOnlineGroup() {
 
       <ViSection heading="Tìm giờ học theo múi giờ của bạn">
         <p>
-          Lớp nhóm có giờ học cố định. Hãy cho Yog Jivan biết thành phố và những ngày bạn có thể tập để đội ngũ xác nhận
-          lịch hiện tại và gửi giờ học theo múi giờ của bạn.
+          Hà Nội, Đà Nẵng và TP.HCM cùng múi giờ. Ví dụ, trong lịch tháng 1/2027, gói 8 buổi
+          học hai buổi mỗi tuần trong 4 tuần. Bạn có thể chọn 7 giờ sáng thứ Ba và thứ Sáu
+          hoặc 18 giờ 30 thứ Hai và thứ Năm. Lớp nhóm dạy bằng tiếng Anh.
+        </p>
+        <p>
+          Xem ngày học cụ thể trên lịch tiếng Anh tại{" "}
+          <a href="/online-yoga-classes?city=Hanoi&batch=A&plan=essential8#schedule" className="underline">Hà Nội buổi sáng</a>,{" "}
+          <a href="/online-yoga-classes?city=Da+Nang&batch=C&plan=essential8#schedule" className="underline">Đà Nẵng buổi tối</a> hoặc{" "}
+          <a href="/online-yoga-classes?city=Ho+Chi+Minh+City&batch=C&plan=essential8#schedule" className="underline">TP.HCM buổi tối</a>.
+          Nếu nhóm đã kết thúc, hãy đề xuất giờ học mới. Yog Jivan sẽ xác nhận trước khi bạn tham gia.
+          Muốn tập trực tiếp tại phòng tập? Xem <a className="underline" href="/vi/yoga-hai-duong">lớp yoga ở Hải Dương</a>.
         </p>
       </ViSection>
 

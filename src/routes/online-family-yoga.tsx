@@ -366,7 +366,10 @@ function FamilyYogaPage() {
                 <Link to="/blog/$slug" params={{ slug: "online-yoga-camera-setup" }} className="text-[color:var(--gold)] hover:underline">
                   online yoga camera and space setup guide
                 </Link>{" "}
-                for full positioning instructions.
+                for full positioning instructions.{" "}
+                <Link to="/blog/$slug" params={{ slug: "first-family-yoga-class-checklist" }} className="font-semibold underline underline-offset-4">
+                  Try the five family setup checks
+                </Link> before you book.
               </p>
               <ul className="mt-4 space-y-2.5 text-xs text-foreground/80">
                 <li className="flex items-start gap-2">

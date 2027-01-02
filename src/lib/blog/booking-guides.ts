@@ -101,7 +101,7 @@ export const BOOKING_GUIDES: BlogPost[] = [
       "Choose a parent–child, three-person or four-person online yoga session. Compare household prices and see what to include in an adult-led enquiry.",
     read: "3 min",
     date: "2026-11-22",
-    updated: "2027-01-01",
+    updated: "2027-01-02",
     faqs: [
       {
         q: "Is a family pack a pool of individual lessons?",
@@ -156,6 +156,10 @@ export const BOOKING_GUIDES: BlogPost[] = [
       {
         type: "h2",
         text: "Send one enquiry from the participating adult",
+      },
+      {
+        type: "p",
+        text: "Unsure whether the same hour will work for everyone? Use the [first family yoga class checklist](/blog/first-family-yoga-class-checklist) to check the room, choose a pause signal and decide what to ask before you book.",
       },
       {
         type: "p",
