@@ -1,12 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FamilyChecklist } from "@/components/site/FamilyChecklist";
-import { BLOG_POSTS } from "./blog-posts";
+import { BLOG_POSTS, relatedPosts, getPostBySlug } from "./blog-posts";
 import { matchingCities } from "./group-city-search";
 import { readSelection } from "./group-selection";
 import { calendar, cities, slots } from "./facts/group-schedule";
 
 describe("membership discovery", () => {
+  it("keeps family recommendations on relevant reading paths", () => {
+    const slug = "first-family-yoga-class-checklist";
+    const suggestions = (id: string) => relatedPosts(getPostBySlug(id)!).map((p) => p.slug);
+    expect(suggestions("beginners-guide-to-20-minutes-of-stillness")).not.toContain(slug);
+    expect(suggestions("partner-yoga-poses-for-two-beginners")).toContain(slug);
+    expect(suggestions("choose-family-yoga-booking")).not.toContain(slug);
+  });
   it.each([
     ["Sài Gòn", "Ho Chi Minh City"],
     ["Đà Nẵng", "Da Nang"],
